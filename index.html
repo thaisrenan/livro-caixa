@@ -1555,7 +1555,8 @@ html.privacy .story-card .v { filter: blur(10px); }
       // em que mês do app está essa fatura: o que tiver mais valores iguais
       const vym = ymOf(venc), cand = [shiftMonth(vym, -2), shiftMonth(vym, -1), vym];
       const score = (M) => { const pool = cardItemsOf(M, card).map(i => i.amount); return lines.filter(l => { const k = pool.indexOf(l.amount); if (k < 0) return false; pool.splice(k, 1); return true; }).length; };
-      recon.M = cand.reduce((best, M) => score(M) >= score(best) ? M : best, cand[0]);
+      recon.hasVenc = !!vm;
+      recon.M = vm ? salaryMonthOf(venc) : cand.reduce((best, M) => score(M) >= score(best) ? M : best, cand[0]);
       renderRecon();
     } catch (err) { $("rcBody").innerHTML = `<p class="hint">Não consegui ler esse arquivo. Confira a internet (na primeira vez o app baixa o leitor de PDF e de imagem) e tente de novo.</p>`; }
   });
@@ -1580,6 +1581,13 @@ html.privacy .story-card .v { filter: blur(10px); }
       if (near.length !== 1) near = app.filter(a => a.d && Math.abs(a.d - f.d) <= 3 * 864e5);
       if (near.length === 1) { diff.push({ f, a: near[0] }); app.splice(app.indexOf(near[0]), 1); pdfLeft.splice(pdfLeft.indexOf(f), 1); }
     }
+    // 3) o que falta aqui pode estar lançado na fatura de outro mês (mesmo valor e mesma data): dá para trazer
+    const moved = [];
+    for (const f of pdfLeft.slice()) for (const om of [shiftMonth(M, 1), shiftMonth(M, -1), shiftMonth(M, 2)]) {
+      const hit = cardItemsOf(om, card).find(i => i.amount === f.l.amount && i.day && Math.abs(itemDate(i, om) - f.d) <= 864e5 && !moved.some(x => x.i.id === i.id));
+      if (hit) { moved.push({ f, i: hit, ym: om }); pdfLeft.splice(pdfLeft.indexOf(f), 1); break; }
+    }
+    recon.moved = moved;
     const pdfTot = lines.reduce((a, l) => a + l.amount, 0), appTot = cardItemsOf(M, card).reduce((a, i) => a + i.amount, 0);
     const dd = (d) => d ? ddmm(d) : "sem data";
     const row = (left, name, meta, val, actions) => `<div class="rc-row">${left}<div><div class="name">${name}</div><div class="meta">${meta}</div></div><span class="val num">${val}</span>${actions ? `<div class="row">${actions}</div>` : ""}</div>`;
@@ -1592,7 +1600,8 @@ html.privacy .story-card .v { filter: blur(10px); }
     else h += `<div class="rc-diff">Diferença de ${fmt(Math.abs(appTot - (recon.total ?? pdfTot)))}. Veja abaixo o que não bateu.</div>`;
     if (app.length) h += `<div class="rc-sec"><h3>No app, mas não na fatura (${app.length})</h3>${app.map(({ i, d }) => row(`<span class="dchip">${d ? `<b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}` : "—"}</span>`, esc(i.desc) + (i.inst ? ` <small>${esc(i.inst)}</small>` : ""), "pode ter sido cobrado em outro cartão ou em outra fatura", fmt(i.amount),
       `<button class="btn small" type="button" data-rc-edit="${i.id}">Abrir</button><button class="btn small danger" type="button" data-rc-del="${i.id}">Apagar deste mês</button>`)).join("")}</div>`;
-    if (pdfLeft.length) h += `<div class="rc-sec"><h3>Na fatura, mas falta no app (${pdfLeft.length})</h3>${pdfLeft.map(({ l, d }, k) => row(`<span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}</span>`, esc(l.desc), "não achei no app", fmt(l.amount),
+    if (moved.length) h += `<div class="rc-sec"><h3>Lançadas na fatura errada (${moved.length})</h3><p class="hint">Estão no app, mas na fatura de ${monthOnly(moved[0].ym)}. O certo é esta (vence ${ddmm(recon.venc)}).</p><div class="row" style="margin:6px 0"><button class="btn small primary" type="button" data-rc-moveall>Trazer todas para esta fatura</button></div>${moved.map(({ f, i, ym }) => row(`<span class="dchip"><b>${pad(f.d.getDate())}</b>${MES3[f.d.getMonth()]}</span>`, esc(i.desc), `hoje na fatura de ${monthOnly(ym)}`, fmt(i.amount), "")).join("")}</div>`;
+    if (pdfLeft.length) h += `<div class="rc-sec"><h3>Na fatura, mas falta no app (${pdfLeft.length})</h3>${pdfLeft.length > 1 ? `<div class="row" style="margin:6px 0"><button class="btn small primary" type="button" data-rc-addall="${pdfLeft.map(({ l }) => lines.indexOf(l)).join(",")}">Lançar todas no app</button></div>` : ""}${pdfLeft.map(({ l, d }, k) => row(`<span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}</span>`, esc(l.desc), "não achei no app", fmt(l.amount),
       `<button class="btn small primary" type="button" data-rc-add="${lines.indexOf(l)}">Lançar no app</button>`)).join("")}</div>`;
     if (diff.length) h += `<div class="rc-sec"><h3>Valor diferente (${diff.length})</h3>${diff.map(({ f, a }) => row(`<span class="dchip"><b>${pad(f.d.getDate())}</b>${MES3[f.d.getMonth()]}</span>`, `${esc(a.i.desc)} <small>· ${esc(f.l.desc)}</small>`, `no app ${fmt(a.i.amount)} · na fatura ${fmt(f.l.amount)}`, fmt(f.l.amount - a.i.amount),
       `<button class="btn small primary" type="button" data-rc-fix="${a.i.id}" data-rc-val="${f.l.amount}">Usar ${fmt(f.l.amount)}</button>`)).join("")}</div>`;
@@ -1605,19 +1614,32 @@ html.privacy .story-card .v { filter: blur(10px); }
     recon.card = cardsList().find(c => c.id === e.target.value);
     const vym = ymOf(recon.venc), cand = [shiftMonth(vym, -2), shiftMonth(vym, -1), vym];
     const score = (M) => { const pool = cardItemsOf(M, recon.card).map(i => i.amount); return recon.lines.filter(l => { const k = pool.indexOf(l.amount); if (k < 0) return false; pool.splice(k, 1); return true; }).length; };
-    recon.M = cand.reduce((best, M) => score(M) >= score(best) ? M : best, cand[0]);
+    recon.M = recon.hasVenc ? salaryMonthOf(recon.venc) : cand.reduce((best, M) => score(M) >= score(best) ? M : best, cand[0]);
     renderRecon();
   });
   $("rcBody").addEventListener("click", async (e) => {
     if (!recon || !store) return;
+    if (e.target.closest("[data-rc-moveall]")) {
+      const M = recon.M, by = {};
+      (recon.moved || []).forEach(({ i, ym }) => { (by[ym] = by[ym] || []).push(i); });
+      for (const [ym, list] of Object.entries(by)) { const ids = new Set(list.map(i => i.id)); await save(ym, itemsOf(ym).filter(i => !ids.has(i.id))); }
+      const all = Object.values(by).flat();
+      await save(M, itemsOf(M).concat(all.map(i => ({ ...i, pm: i.day && ymOf(itemDate(i, Object.keys(by).find(k => by[k].includes(i)))) !== M ? ymOf(itemDate(i, Object.keys(by).find(k => by[k].includes(i)))) : null }))));
+      toast(`${all.length} ${all.length === 1 ? "compra movida" : "compras movidas"} para a fatura certa.`); renderRecon(); return;
+    }
     const M = recon.M, del = e.target.closest("[data-rc-del]"), add = e.target.closest("[data-rc-add]"), fix = e.target.closest("[data-rc-fix]"), ed = e.target.closest("[data-rc-edit]");
     if (ed) { $("reconDlg").close(); openForm(M, ed.dataset.rcEdit); return; }
     if (del) { const it = itemsOf(M).find(i => i.id === del.dataset.rcDel); await save(M, itemsOf(M).filter(i => i.id !== del.dataset.rcDel)); toast(`${it ? it.desc : "Compra"} apagada deste mês.`); }
-    if (add) {
-      const l = recon.lines[+add.dataset.rcAdd], d = lineDate(l), ym = ymOf(d);
-      const desc = l.desc.replace(/^[A-Z0-9]{2,5}\s?\*\s?/, "").replace(/\s+/g, " ").trim();
-      await save(M, itemsOf(M).concat({ id: newId(), kind: "var", desc, amount: l.amount, method: recon.card.method, renan: 0, paid: false, inst: null, day: d.getDate(), pm: ym !== M ? ym : null, cat: window.LivroCaixaImport ? LivroCaixaImport.guessCat(desc) : "Outros" }));
-      toast(`${desc} lançado na fatura.`);
+    const addAll = e.target.closest("[data-rc-addall]");
+    if (add || addAll) {
+      const idx = addAll ? addAll.dataset.rcAddall.split(",").map(Number) : [+add.dataset.rcAdd];
+      const novos = idx.map(k => {
+        const l = recon.lines[k], d = lineDate(l), ym = ymOf(d), desc = l.desc.replace(/^[A-Z0-9]{2,5}\s?\*\s?/, "").replace(/\s+/g, " ").trim();
+        return { id: newId(), kind: "var", desc, amount: l.amount, method: recon.card.method, renan: 0, paid: false, inst: null, day: d.getDate(), pm: ym !== M ? ym : null, cat: window.LivroCaixaImport ? LivroCaixaImport.guessCat(desc) : "Outros" };
+      });
+      const before = itemsOf(M);
+      await save(M, before.concat(novos));
+      toast(novos.length === 1 ? `${novos[0].desc} lançado na fatura.` : `${novos.length} compras lançadas na fatura.`, () => save(M, before));
     }
     if (fix) {
       const v = +fix.dataset.rcVal;

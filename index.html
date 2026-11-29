@@ -277,6 +277,10 @@ details.how p, details.how small { display: block; margin: 4px 0 0; }
 /* 12 meses e anos */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 7px 13px; font-weight: 500; font-size: var(--fs-sm); color: var(--muted); transition: all .15s; }
+.mchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -2px 10px; padding: 2px; }
+.mchips::-webkit-scrollbar { display: none; }
+.mchips button { flex: none; }
+.mchips button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
 .chips button:hover { color: var(--ink); border-color: var(--neutral); }
 .chips button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .ychips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 1px 4px; scrollbar-width: none; }
@@ -935,6 +939,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   <section class="block" aria-labelledby="hRenan">
     <div class="block-head"><h2 id="hRenan">Acerto da divisão</h2></div>
     <div class="renan-box">
+      <div class="chips mchips" id="renanMonths" role="group" aria-label="Escolher o mês"></div>
       <span class="hint" id="owedLbl">Te deve hoje</span>
       <span class="owed num" id="owed">—</span>
       <span class="hint" id="owedSub"></span>
@@ -1401,8 +1406,28 @@ html.privacy .story-card .v { filter: blur(10px); }
     const pending = open.filter(x => x.left > 0);
     return { cut, pending, done, pays, upcoming, paid, extra: rest, total: pending.reduce((a, x) => a + x.left, 0) - rest };
   }
+  function renderRenanMonth(L, list) {
+    const open = list.filter(x => !x.i.renanPaid), owe = open.reduce((a, x) => a + (x.left != null ? x.left : x.i.renan), 0), paid = list.filter(x => x.i.renanPaid).reduce((a, x) => a + x.i.renan, 0);
+    const mo = monthOnly(renanM) + (renanM.slice(0, 4) !== String(today0().getFullYear()) ? " de " + renanM.slice(0, 4) : "");
+    countTo($("owed"), owe);
+    $("owedLbl").textContent = `${P()} te deve em ${mo}`;
+    $("owedSub").textContent = !list.length ? "Nada dividido neste mês." : `${list.length} ${list.length === 1 ? "conta" : "contas"} · ${paid ? `${fmt(paid)} já pago` : "nada pago ainda"}${owe ? ` · falta ${fmt(owe)}` : " · tudo pago ✓"}`;
+    const share = (i) => { const ip = instOf(i); return (i.renan === i.amount ? `tudo de ${P()}, de ${fmt(i.amount)}` : i.renan === Math.round(i.amount / 2) ? `metade de ${fmt(i.amount)}` : `${Math.round(i.renan / i.amount * 100)}% de ${fmt(i.amount)}`) + (ip ? ` · ${ip[0] === ip[1] ? "última parcela" : `parcela ${ip[0]} de ${ip[1]}`}` : isSub(i) ? " · assinatura" : ""); };
+    const iOwe = acertoLists().iOwe.filter(r => r[0].slice(0, 7) === renanM), mine = iOwe.reduce((a, r) => a + r[2], 0);
+    let h = list.slice().sort((a, b) => a.d - b.d).map(({ i, d, ym, left }) => `<div class="line${i.renanPaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.renanPaid}" aria-label="${esc(P())} pagou ${esc(i.desc)}" data-rpaid="${ym}|${i.id}">${i.renanPaid ? "✓" : ""}</button>
+        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(instOf(i) ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${share(i)}</div></div><span class="val num">${fmt(i.renan)}</span></div>`).join("");
+    if (mine) h += `<div class="line nocheck"><div><div class="name">Você deve a ${esc(P())} em ${monthOnly(renanM)}</div><div class="meta">${iOwe.length} ${iOwe.length === 1 ? "anotação" : "anotações"}${mine <= owe ? ` · no acerto, ${esc(P())} te manda ${fmt(owe - mine)}` : ` · no acerto, você manda ${fmt(mine - owe)}`}</div></div><span class="val num" style="color:var(--out)">− ${fmt(mine)}</span></div>`;
+    $("renanLists").innerHTML = h;
+  }
+  let renanM = null; // null = agora (até o próximo pagamento); "AAAA-MM" = mês de pagamento escolhido
   function renderRenan() {
     const L = renanLedger();
+    // meses de pagamento que têm alguma conta dividida
+    const all = [...L.pending, ...L.done, ...L.upcoming], mon = (x) => ymOf(x.d), y0 = String(today0().getFullYear());
+    const months = [...new Set(all.map(mon))].sort().slice(-18);
+    if (renanM && !months.includes(renanM)) renanM = null;
+    $("renanMonths").innerHTML = months.length ? `<button type="button" data-rm="" aria-pressed="${!renanM}">Agora</button>` + months.map(m => `<button type="button" data-rm="${m}" aria-pressed="${m === renanM}">${MES3[+m.slice(5) - 1]}${m.slice(0, 4) !== y0 ? " " + m.slice(2, 4) : ""}</button>`).join("") : "";
+    if (renanM) { renderRenanMonth(L, all.filter(x => mon(x) === renanM)); return; }
     countTo($("owed"), Math.max(0, L.total));
     $("owedLbl").textContent = `${P()} te deve até ${ddmm(L.cut)}`;
     $("owedSub").textContent = L.total < 0 ? `${P()} te pagou ${fmt(-L.total)} a mais.` : L.pending.length ? `${L.pending.length} ${L.pending.length === 1 ? "conta pendente" : "contas pendentes"}. Marque o quadradinho quando ${esc(P())} pagar.` : "Nada pendente.";
@@ -1418,6 +1443,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     h += group("upcoming", `Ainda vai vencer (${fmt(L.upcoming.reduce((a, x) => a + x.i.renan, 0))})`, L.upcoming, L.upcoming.map(line).join(""));
     $("renanLists").innerHTML = h;
   }
+  $("renanMonths").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; renanM = b.dataset.rm || null; renderRenan(); });
   $("reportBtn").addEventListener("click", () => {
     const L = renanLedger();
     const lines = L.pending.map(({ i, d, left }) => `• ${ddmm(d)} ${i.desc}: ${left < i.renan ? `falta ${fmt(left)} de ${fmt(i.renan)}` : fmt(left)}`);

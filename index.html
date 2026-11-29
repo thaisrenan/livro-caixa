@@ -383,6 +383,8 @@ button.tile:not(.w2)::after { content: "›"; position: absolute; top: 10px; rig
 .banknote { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 16px; border: 1px solid var(--tint-violet-line); background: linear-gradient(135deg, var(--accent-soft), var(--sheet) 80%); font-size: var(--fs-sm); line-height: 1.45; }
 .banknote .icon-btn { flex: none; }
 .revnote { width: 100%; text-align: left; color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.revnote.quiet { background: var(--sheet); border-color: var(--line); color: var(--muted); }
+.revnote.quiet b { color: var(--ink); font-weight: 600; }
 .revnote .en-go { margin-left: auto; color: var(--muted); font-size: 1.2rem; }
 .rv-item { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
 .rv-item:last-child { border-bottom: 0; }
@@ -1057,7 +1059,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     <section class="set-sec">
       <h3>Meu perfil</h3>
       <p class="hint" id="pfSummary"></p>
-      <div class="row"><button class="btn" id="pfOpen" type="button">Editar salário, cartões e divisão</button></div>
+      <div class="row"><button class="btn" id="pfOpen" type="button">Editar salário, cartões e divisão</button><button class="btn" id="revOpen" type="button">🔎 Revisar lançamentos e datas</button></div>
     </section>
     <section class="set-sec">
       <h3>Segurança</h3>
@@ -1601,8 +1603,10 @@ html.privacy .story-card .v { filter: blur(10px); }
   }
   function renderReview() {
     const n = reviewIssues().length;
-    $("revNote").hidden = !n;
-    if (n) $("revNote").innerHTML = `<span class="en-ic">🔎</span><span><b>${n} lançamento${n > 1 ? "s" : ""} para revisar.</b> ${n > 1 ? "Podem deixar" : "Pode deixar"} a sobra ou o acerto errados.</span><span class="en-go">›</span>`;
+    // sempre à mão na aba Mês: destaca quando há algo a revisar
+    $("revNote").hidden = false; $("revNote").classList.toggle("quiet", !n);
+    $("revNote").innerHTML = n ? `<span class="en-ic">🔎</span><span><b>${n} lançamento${n > 1 ? "s" : ""} para revisar.</b> ${n > 1 ? "Podem deixar" : "Pode deixar"} a sobra ou o acerto errados.</span><span class="en-go">›</span>`
+      : `<span class="en-ic">🔎</span><span><b>Revisar lançamentos e datas</b> · tudo certo por enquanto</span><span class="en-go">›</span>`;
     if ($("revDlg").open) renderReviewList();
   }
   function renderReviewList() {
@@ -1614,6 +1618,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   }
   $("revNote").addEventListener("click", () => { renderReviewList(); $("revDlg").showModal(); });
   $("rvClose").addEventListener("click", () => $("revDlg").close());
+  $("revOpen").addEventListener("click", () => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); renderReviewList(); $("revDlg").showModal(); });
   $("rvBody").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-rv-fix],[data-rv-ok],[data-rv-open]"); if (!b || !store) return;
     const x = state._rev[+(b.dataset.rvFix ?? b.dataset.rvOk ?? b.dataset.rvOpen)]; if (!x) return;

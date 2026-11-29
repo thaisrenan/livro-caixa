@@ -1234,9 +1234,9 @@ html.privacy .story-card .v { filter: blur(10px); }
   // o mês N é vivido com o salário de M = N − 1: nesse dia saem as faturas de M, as contas de M e as contas de N pagas adiantado
   // saldo negativo passa para o mês seguinte: a partir do mês que acabou de fechar, o que ficou no vermelho sai do próximo salário
   const baseCache = new Map();
-  // salário que paga uma dívida anotada: o que cai no mês seguinte ao da data (o que se deve em novembro sai do salário de dezembro).
-  // Dá para trocar em cada dívida (payOn = mês em que cai esse salário)
-  const owePayDefault = (i, ym) => shiftMonth(ymOf(itemDate(i, ym)), 1);
+  // salário que paga uma dívida anotada: o primeiro que cai pelo menos 7 dias depois da data (como o fechamento do cartão:
+  // até 23/11 sai no salário de 30/11; de 24/11 em diante, no de dezembro). Dá para trocar em cada dívida (payOn = mês em que cai esse salário)
+  const owePayDefault = (i, ym) => { const d = itemDate(i, ym), c = new Date(d); c.setDate(c.getDate() + 7); const m0 = salaryMonthOf(c), M = +lastBizDay(m0) >= +c ? m0 : shiftMonth(m0, 1); return ymOf(lastBizDay(M)); };
   const owePayM = (i, ym) => { const C = i.payOn || owePayDefault(i, ym); return [shiftMonth(C, -1), C].find(M => ymOf(lastBizDay(M)) === C) || C; };
   function monthView(N) {
     if (!baseCache.has(N)) baseCache.set(N, baseMonth(N));

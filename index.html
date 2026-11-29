@@ -1271,8 +1271,10 @@ html.privacy .story-card .v { filter: blur(10px); }
     v.myBills = v.totBills - renanOf(cardItems) - renanOf(v.bills.map(x => x[0]));
     v.mySpent = v.spent - renanOf(v.daily);
     // o que você anotou que deve à outra pessoa sai no primeiro dia de salário a partir da data anotada
-    v.owe = [-3, -2, -1, 0, 1].flatMap(k => { const ym = shiftMonth(M, k); return itemsOf(ym).filter(i => i.kind === "owe" && owePayM(i, ym) === M); }); v.oweOut = full(v.owe);
-    v.left = v.totIn + v.renan - v.totBills - v.spent - full(v.saved) + full(v.taken) - v.oweOut;
+    // e aparece nas contas do dia junto com o cartão da outra pessoa ("Cartão de Fulana"): é dinheiro que você manda nesse dia
+    v.oweYm = {}; v.owe = [-3, -2, -1, 0, 1].flatMap(k => { const ym = shiftMonth(M, k); return itemsOf(ym).filter(i => i.kind === "owe" && owePayM(i, ym) === M && (v.oweYm[i.id] = ym)); }); v.oweOut = full(v.owe);
+    v.totBills += v.oweOut; v.myBills += v.oweOut;
+    v.left = v.totIn + v.renan - v.totBills - v.spent - full(v.saved) + full(v.taken);
     // quanto você quer guardar neste mês (bloco "Guardar no mês"): sai da sobra, só neste mês
     v.plan = (state.settings.savePlans || {})[N] || 0; // só o mês em que você definiu
     v.planLeft = v.plan; // o valor digitado sai inteiro da sobra deste mês
@@ -1342,7 +1344,6 @@ html.privacy .story-card .v { filter: blur(10px); }
     }).join("");
     if (!v.income.length) h += `<p class="empty">Nenhum salário lançado para ${ddmm(v.payday)}.</p>`;
     if (v.carry < 0) h += `<div class="line nocheck carry"><div><div class="name">Saldo negativo de ${monthOnly(v.carryFrom)}</div><div class="meta">o que faltou no mês passado sai deste salário</div></div><span class="val num" style="color:var(--out)">− ${fmt(-v.carry)}</span></div>`;
-    if (v.oweOut) h += `<div class="line nocheck carry"><div><div class="name">O que você deve a ${esc(P())}</div><div class="meta">${v.owe.length === 1 ? esc(v.owe[0].desc) : `${v.owe.length} anotações`} · sai desta sobra</div></div><span class="val num" style="color:var(--out)">− ${fmt(v.oweOut)}</span></div>`;
     $("listIn").innerHTML = h;
     $("totIn").textContent = fmt(v.totIn);
 
@@ -1350,7 +1351,19 @@ html.privacy .story-card .v { filter: blur(10px); }
     $("hBills").textContent = `Contas do dia ${ddmm(v.payday)}`;
     const tick = (checked, attrs, label) => `<button type="button" class="tick" role="checkbox" aria-checked="${checked}" aria-label="${esc(label)}" ${attrs}>${checked === "true" ? "✓" : checked === "mixed" ? "–" : ""}</button>`;
     const order = cardsList().map(c => c.method);
-    const names = Object.keys(v.cards).sort((a, b) => ((order.indexOf(a) + 1) || 9) - ((order.indexOf(b) + 1) || 9));
+    const pcm = (partnerCard() || {}).method;
+    const names = Object.keys(v.cards).filter(m => !(pcm && m === pcm && v.owe.length)).sort((a, b) => ((order.indexOf(a) + 1) || 9) - ((order.indexOf(b) + 1) || 9));
+    // cartão da outra pessoa: compras no cartão dela + o que você anotou que deve, pago neste salário
+    let pcGroup = "";
+    if (v.owe.length) {
+      const cardL = pcm ? (v.cards[pcm] || []) : [], all = [...cardL.map(i => [i, v.M, !!i.paid]), ...v.owe.map(i => [i, v.oweYm[i.id], !!i.owePaid])];
+      const np = all.filter(x => x[2]).length, st = np === all.length ? "true" : np ? "mixed" : "false", open = state.open["card:pc"];
+      const title = pcm ? cardName(pcm) : `Cartão de ${esc(P())}`, tot = full(cardL) - renanOf(cardL) + v.oweOut;
+      pcGroup = `<div class="line${st === "true" ? " done" : ""}">${tick(st, `data-pcard="${v.M}"`, title + " pago")}
+          <div class="tap" data-toggle="card:pc"><div class="name">${pcm ? badge(pcm) : ""}${title}</div><div class="meta">${all.length} ${all.length === 1 ? "item" : "itens"} · o que você manda a ${esc(P())} · ${open ? "fechar" : "ver"}</div></div>
+          <span class="val num">${fmt(tot)}</span></div>` +
+        (open ? `<div class="sublist fatura">${all.map(([i, ym]) => [i, ym, i.day ? itemDate(i, ym) : null]).sort((a, b) => (a[2] || 9e15) - (b[2] || 9e15)).map(([i, ym, d]) => dateRow(i, ym, d)).join("")}</div>` : "");
+    }
     h = names.map(m => {
       const list = v.cards[m], paid = list.filter(i => i.paid).length, st = paid === list.length ? "true" : paid ? "mixed" : "false";
       const open = state.open["card:" + m];
@@ -1361,7 +1374,7 @@ html.privacy .story-card .v { filter: blur(10px); }
           // fatura em ordem de data, como no extrato do banco; a data fica numa etiqueta à esquerda
           return dateRow(i, v.M, i.day ? itemDate(i, v.M) : null);
         }).join("")}</div>` : "");
-    }).join("");
+    }).join("") + pcGroup;
     h += v.bills.map(([i, ym]) => `<div class="line${i.paid ? " done" : ""}">${tick(String(!!i.paid), `data-paid="${ym}|${i.id}"`, i.desc + " paga")}
         <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${esc(i.desc)}</div>${i.renan ? `<div class="meta">conta toda ${fmt(i.amount)} · ${esc(P())} ${fmt(i.renan)}</div>` : ""}</div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`).join("");
     $("listBills").innerHTML = h || `<p class="empty">Nada lançado para pagar em ${ddmm(v.payday)}.</p>`;
@@ -2517,7 +2530,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   function overview(N0) {
     return Array.from({ length: 12 }, (_, k) => {
       const v = monthView(shiftMonth(N0, k)), taken = full(v.taken), saved = full(v.saved);
-      return { N: v.N, M: v.M, entra: v.totIn + taken, gasta: v.myBills + v.mySpent + v.oweOut, saved, planLeft: v.planLeft, savePlan: v.plan, sobra: v.left, noIncome: !v.income.length };
+      return { N: v.N, M: v.M, entra: v.totIn + taken, gasta: v.myBills + v.mySpent, saved, planLeft: v.planLeft, savePlan: v.plan, sobra: v.left, noIncome: !v.income.length };
     });
   }
   // ---------- anos: resumo de cada ano (meses de janeiro a dezembro, como na aba Mês), comparação e arquivo ----------
@@ -2791,7 +2804,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   })();
 
   // ---------- cliques na tela ----------
-  document.querySelector(".wrap").addEventListener("click", (e) => {
+  document.querySelector(".wrap").addEventListener("click", async (e) => {
     const cp = e.target.closest("[data-cardpay]");
     if (cp) {
       const ym = cp.dataset.cardpay;
@@ -2818,6 +2831,17 @@ html.privacy .story-card .v { filter: blur(10px); }
       return;
     }
     const card = e.target.closest("[data-card]"), paid = e.target.closest("[data-paid]"), tog = e.target.closest("[data-toggle]"), ed = e.target.closest("[data-edit]");
+    const pcard = e.target.closest("[data-pcard]");
+    if (pcard) {
+      // marca tudo o que vai para a outra pessoa neste salário: compras no cartão dela e as anotações
+      const v = monthView(state.month), pcm = (partnerCard() || {}).method, M = pcard.dataset.pcard;
+      const cardL = pcm ? itemsOf(M).filter(i => (i.kind === "fixed" || i.kind === "var") && i.method === pcm) : [];
+      const to = ![...cardL.map(i => i.paid), ...v.owe.map(i => i.owePaid)].every(Boolean), byYm = {};
+      v.owe.forEach(i => (byYm[v.oweYm[i.id]] = byYm[v.oweYm[i.id]] || new Set()).add(i.id));
+      if (cardL.length) await save(M, itemsOf(M).map(i => cardL.includes(i) ? { ...i, paid: to } : i));
+      for (const ym of Object.keys(byYm)) await save(ym, itemsOf(ym).map(i => byYm[ym].has(i.id) ? { ...i, owePaid: to } : i));
+      return;
+    }
     if (card) {
       const M = shiftMonth(state.month, -1), m = card.dataset.card;
       const list = itemsOf(M).filter(i => (i.kind === "fixed" || i.kind === "var") && i.method === m);

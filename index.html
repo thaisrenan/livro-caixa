@@ -1408,9 +1408,11 @@ html.privacy .story-card .v { filter: blur(10px); }
   function renanLedger() {
     // conta tudo o que sai na mesma remessa: até o próximo dia de salário (hoje, se hoje for o dia)
     const t0 = today0(), due = [], pays = [], upcoming = [], sm = salaryMonthOf(t0);
-    const cut = +lastBizDay(sm) === +t0 ? t0 : lastBizDay(shiftMonth(sm, 1));
+    const cut = +lastBizDay(sm) === +t0 ? t0 : lastBizDay(shiftMonth(sm, 1)), pcMethod = (partnerCard() || {}).method;
     for (const ym of Object.keys(state.months).sort()) for (const i of itemsOf(ym)) {
       if (i.kind !== "settle" && !i.renan) continue;
+      // no cartão da outra pessoa quem paga a fatura é ela: a parte dela não é dívida com você (você é que manda a sua parte)
+      if (i.kind !== "settle" && pcMethod && i.method === pcMethod) continue;
       const d = payDate(i, ym), x = { i, d, ym };
       if (i.kind === "settle") { if (d <= t0) pays.push(x); }
       else (d <= cut ? due : upcoming).push(x);
@@ -2500,16 +2502,17 @@ html.privacy .story-card .v { filter: blur(10px); }
     const owes = []; for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) if (i.kind === "owe" && owePayM(i, ym) === M) owes.push({ i, ym, d: itemDate(i, ym) });
     owes.sort((a, b) => a.d - b.d);
     const pc = partnerCard(), cardItems = pc ? itemsOf(M).filter(i => (i.kind === "fixed" || i.kind === "var") && i.method === pc.method) : [], cardOpen = cardItems.filter(i => !i.paid);
-    const mine = full(owes.filter(x => !x.i.owePaid).map(x => x.i)) + full(cardOpen), net = his - mine;
+    const myPart = (l) => l.reduce((a, i) => a + i.amount - (i.renan || 0), 0);
+    const mine = full(owes.filter(x => !x.i.owePaid).map(x => x.i)) + myPart(cardOpen), net = his - mine;
     const share = (i) => i.renan === i.amount ? `tudo de ${P()}` : i.renan === Math.round(i.amount / 2) ? `metade de ${fmt(i.amount)}` : `${Math.round(i.renan / i.amount * 100)}% de ${fmt(i.amount)}`;
     const hisLine = ({ i, d, ym, left }) => { const ip = instOf(i); return `<div class="line${i.renanPaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.renanPaid}" aria-label="${esc(P())} pagou ${esc(i.desc)}" data-rpaid="${ym}|${i.id}">${i.renanPaid ? "✓" : ""}</button>
         <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${share(i)}${ip ? ` · parcela ${ip[0]} de ${ip[1]}` : ""}</div></div><span class="val num">${fmt(left != null && !i.renanPaid ? left : i.renan)}</span></div>`; };
     const tickOwe = ({ i, d, ym }) => `<div class="line${i.owePaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.owePaid}" aria-label="Paguei ${esc(i.desc)} a ${esc(P())}" data-opaid="${ym}|${i.id}">${i.owePaid ? "✓" : ""}</button>
         <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(i.desc)}</div><div class="meta">${i.owePaid ? "você já pagou" : `<button type="button" class="linkbtn" style="padding:0" data-opay="${ym}|${i.id}">trocar o salário</button>`}</div></div><span class="val num">${fmt(i.amount)}</span></div>`;
     const cardLine = cardItems.length ? `<div class="line${cardOpen.length ? "" : " done"}"><button type="button" class="tick" role="checkbox" aria-checked="${!cardOpen.length}" aria-label="Mandei o dinheiro do ${esc(cardLabel(pc))}" data-cardpay="${M}">${cardOpen.length ? "" : "✓"}</button>
-        <div class="tap" data-toggle="balCard"><div class="name">${badge(pc.method)}${esc(cardLabel(pc))}</div><div class="meta">${cardItems.length} ${cardItems.length === 1 ? "compra" : "compras"} · ${cardOpen.length ? "marque quando mandar o dinheiro" : "já mandou"} · ${state.open.balCard ? "fechar" : "ver compras"}</div></div><span class="val num">${fmt(full(cardItems))}</span></div>` +
+        <div class="tap" data-toggle="balCard"><div class="name">${badge(pc.method)}${esc(cardLabel(pc))}</div><div class="meta">${cardItems.length} ${cardItems.length === 1 ? "compra" : "compras"} · ${cardOpen.length ? "marque quando mandar o dinheiro" : "já mandou"} · ${state.open.balCard ? "fechar" : "ver compras"}</div></div><span class="val num">${fmt(myPart(cardItems))}</span></div>` +
       (state.open.balCard ? `<div class="sublist">${cardItems.slice().sort((a, b) => (a.day ? itemDate(a, M) : 9e15) - (b.day ? itemDate(b, M) : 9e15)).map(i => { const ip = instOf(i), d = i.day ? itemDate(i, M) : null;
-        return `<div class="line nocheck tap" data-edit="${M}|${i.id}"><div><div class="name">${d ? ddmm(d) + " · " : ""}${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div>${ip ? `<div class="meta">parcela ${ip[0]} de ${ip[1]}</div>` : ""}</div><span class="val num">${fmt(i.amount)}</span></div>`; }).join("")}</div>` : "") : "";
+        return `<div class="line nocheck tap" data-edit="${M}|${i.id}"><div><div class="name">${d ? ddmm(d) + " · " : ""}${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div>${ip || i.renan ? `<div class="meta">${[ip ? `parcela ${ip[0]} de ${ip[1]}` : "", i.renan ? `sua parte de ${fmt(i.amount)}` : ""].filter(Boolean).join(" · ")}</div>` : ""}</div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`; }).join("")}</div>` : "") : "";
     h += `<div class="line nocheck tap renan" data-toggle="balHis"><div><div class="name">${esc(P())} te deve</div><div class="meta">${hisAll.length} ${hisAll.length === 1 ? "conta" : "contas"} · ${state.open.balHis ? "fechar" : "ver quais"}</div></div><span class="val num">${fmt(his)}</span></div>`;
     if (state.open.balHis) h += `<div class="sublist">${hisAll.map(hisLine).join("") || `<p class="empty">Nada neste salário.</p>`}</div>`;
     const nMine = owes.length + (cardItems.length ? 1 : 0);

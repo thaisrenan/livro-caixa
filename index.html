@@ -1234,8 +1234,10 @@ html.privacy .story-card .v { filter: blur(10px); }
   // o mês N é vivido com o salário de M = N − 1: nesse dia saem as faturas de M, as contas de M e as contas de N pagas adiantado
   // saldo negativo passa para o mês seguinte: a partir do mês que acabou de fechar, o que ficou no vermelho sai do próximo salário
   const baseCache = new Map();
-  // salário que paga uma dívida anotada: o primeiro dia de salário no dia ou depois da data dela
-  const owePayM = (i, ym) => { const d = itemDate(i, ym), m0 = salaryMonthOf(d); return +lastBizDay(m0) >= +d ? m0 : shiftMonth(m0, 1); };
+  // salário que paga uma dívida anotada: o que cai no mês seguinte ao da data (o que se deve em novembro sai do salário de dezembro).
+  // Dá para trocar em cada dívida (payOn = mês em que cai esse salário)
+  const owePayDefault = (i, ym) => shiftMonth(ymOf(itemDate(i, ym)), 1);
+  const owePayM = (i, ym) => { const C = i.payOn || owePayDefault(i, ym); return [shiftMonth(C, -1), C].find(M => ymOf(lastBizDay(M)) === C) || C; };
   function monthView(N) {
     if (!baseCache.has(N)) baseCache.set(N, baseMonth(N));
     const v = { ...baseCache.get(N) }, from = shiftMonth(shiftMonth(salaryMonthOf(today0()), 1), -1);
@@ -1269,7 +1271,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     v.myBills = v.totBills - renanOf(cardItems) - renanOf(v.bills.map(x => x[0]));
     v.mySpent = v.spent - renanOf(v.daily);
     // o que você anotou que deve à outra pessoa sai no primeiro dia de salário a partir da data anotada
-    v.owe = [...iM.filter(i => i.kind === "owe" && owePayM(i, M) === M), ...iN.filter(i => i.kind === "owe" && owePayM(i, N) === M)]; v.oweOut = full(v.owe);
+    v.owe = [-3, -2, -1, 0, 1].flatMap(k => { const ym = shiftMonth(M, k); return itemsOf(ym).filter(i => i.kind === "owe" && owePayM(i, ym) === M); }); v.oweOut = full(v.owe);
     v.left = v.totIn + v.renan - v.totBills - v.spent - full(v.saved) + full(v.taken) - v.oweOut;
     // quanto você quer guardar neste mês (bloco "Guardar no mês"): sai da sobra, só neste mês
     v.plan = (state.settings.savePlans || {})[N] || 0; // só o mês em que você definiu
@@ -2481,7 +2483,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     const his = Math.max(0, L.total), mine = full(open.map(x => x.i)) + cardDue.reduce((a, x) => a + x.amount, 0), net = his - mine;
     const nMine = open.length + cardDue.length;
     const tickOwe = ({ i, d, ym }) => `<div class="line${i.owePaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.owePaid}" aria-label="Paguei ${esc(i.desc)} a ${esc(P())}" data-opaid="${ym}|${i.id}">${i.owePaid ? "✓" : ""}</button>
-        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(i.desc)}</div><div class="meta">${i.owePaid ? "você já pagou" : `paga com o salário de ${ddmm(lastBizDay(owePayM(i, ym)))} · toque no quadradinho quando pagar`}</div></div><span class="val num">${fmt(i.amount)}</span></div>`;
+        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(i.desc)}</div><div class="meta">${i.owePaid ? "você já pagou" : `paga com o salário de ${ddmm(lastBizDay(owePayM(i, ym)))} · <button type="button" class="linkbtn" data-opay="${ym}|${i.id}">trocar</button>`}</div></div><span class="val num">${fmt(i.amount)}</span></div>`;
     const hisLines = L.pending.map(({ i, d, left }) => { const ip = instOf(i); return `<div class="line nocheck"><span class="name">${ddmm(d)} · ${esc(ip ? cleanInstDesc(i.desc) : i.desc)}${ip ? ` <small class="cat-n">(${ip[0]}/${ip[1]})</small>` : ""}</span><span class="val num">${fmt(left)}</span></div>`; }).join("");
     let h = `<div class="line nocheck tap renan" data-toggle="balHis"><div><div class="name">${esc(P())} te deve</div><div class="meta">${L.pending.length} ${L.pending.length === 1 ? "conta pendente" : "contas pendentes"} do acerto · ${state.open.balHis ? "fechar" : "ver quais"}</div></div><span class="val num">${fmt(his)}</span></div>`;
     if (state.open.balHis) h += `<div class="sublist">${hisLines || `<p class="empty">Nada pendente.</p>`}</div>`;
@@ -2492,6 +2494,15 @@ html.privacy .story-card .v { filter: blur(10px); }
     h += `<div class="line nocheck" style="border-top:2px solid var(--ink)"><div class="name">${net > 0 ? `${esc(P())} tem que te pagar` : net < 0 ? `Você tem que pagar a ${esc(P())}` : "Vocês estão quites"}</div><span class="val num" style="font-family:var(--font-display);font-size:1.3rem;color:${net >= 0 ? "var(--renan)" : "var(--out)"}">${fmt(Math.abs(net))}</span></div>`;
     $("balBox").innerHTML = h;
   }
+  // troca o salário que paga a dívida: mês padrão, o seguinte, o anterior
+  $("balBox").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-opay]"); if (!b) return; e.stopPropagation();
+    const [ym, id] = b.dataset.opay.split("|"), it = itemsOf(ym).find(i => i.id === id); if (!it) return;
+    const def = owePayDefault(it, ym), cur = it.payOn || def, opts = [def, shiftMonth(def, 1), shiftMonth(def, -1)];
+    const nxt = opts[(opts.indexOf(cur) + 1) % 3];
+    save(ym, itemsOf(ym).map(i => i.id === id ? { ...i, payOn: nxt === def ? undefined : nxt } : i));
+    toast(`${it.desc}: paga com o salário de ${ddmm(lastBizDay(owePayM({ ...it, payOn: nxt }, ym)))}.`);
+  }, true);
   $("oweAdd").addEventListener("click", () => { form.kind = "devo"; openForm(); setTimeout(() => $("fDesc").focus(), 50); });
 
 

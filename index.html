@@ -627,13 +627,39 @@ dialog.ask .rep { text-align: center; }
 .lk-code .qr { width: 160px; }
 .lk-code textarea { width: 100%; }
 /* boas-vindas */
-.welcome { position: fixed; inset: 0; z-index: 105; overflow-y: auto; display: grid; place-items: start center; padding: max(28px, env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px));
-  background: radial-gradient(90% 50% at 85% 0%, var(--glow-a), transparent 70%), radial-gradient(80% 45% at 0% 100%, var(--glow-b), transparent 70%), var(--paper); animation: fade .25s ease-out; }
-.welcome.out { opacity: 0; transform: scale(.98); transition: opacity .25s, transform .25s; }
-.wl-inner { width: min(560px, 100%); display: grid; gap: 10px; justify-items: center; text-align: center; animation: up .5s var(--ease); }
-.wl-title { font-size: 1.6rem; letter-spacing: -.02em; }
-.wl-inner > .hint { margin-top: -6px; }
 .wl-grid > .wc:not(.big):last-child:nth-child(even) { grid-column: 1 / -1; }
+/* início */
+.home { display: grid; gap: 14px; }
+.hm-head { display: grid; gap: 2px; padding: 4px 2px 0; }
+.hm-date { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+.hm-date::first-letter { text-transform: uppercase; }
+.hm-hello { margin: 0; font-family: var(--font-display); font-size: 1.7rem; letter-spacing: -.02em; }
+.hm-search { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 16px; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet); color: var(--muted); font: inherit; font-size: var(--fs-md); text-align: left; box-shadow: var(--shadow); cursor: text; transition: border-color .15s, box-shadow .15s; }
+.hm-search:hover { border-color: var(--accent); }
+.hm-search .i { width: 19px; height: 19px; flex: none; }
+.hm-quick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.hm-quick button { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border: 1px solid var(--rule); border-radius: 16px; background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--fs-xs); font-weight: 600; box-shadow: var(--shadow); transition: transform .15s var(--ease), border-color .15s; min-width: 0; }
+.hm-quick button span:last-child { max-width: 100%; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.hm-quick button:hover { border-color: var(--accent); transform: translateY(-1px); }
+.hm-quick button:active { transform: scale(.96); }
+.hq-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+.hq-ic .i { width: 20px; height: 20px; }
+.home .wl-grid { margin-top: 0; }
+.home .wc[data-hgo] { cursor: pointer; transition: transform .15s var(--ease), border-color .15s; }
+.home .wc[data-hgo]:hover { border-color: var(--accent); transform: translateY(-1px); }
+.hm-h { margin: 6px 2px -4px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.hm-menu { display: grid; grid-template-columns: 1fr; background: var(--sheet); border: 1px solid var(--rule); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+.hm-menu button { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; }
+.hm-menu button:last-child { border-bottom: 0; }
+.hm-menu button:hover { background: var(--sheet-2); }
+.hm-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--sheet-2); color: var(--accent); flex: none; }
+.hm-ic .i { width: 19px; height: 19px; }
+.hm-tx { display: grid; min-width: 0; flex: 1; } .hm-tx b { font-weight: 600; font-size: var(--fs-md); } .hm-tx small { font-size: var(--fs-xs); color: var(--muted); }
+.hm-menu .alert .hm-ic { background: var(--out-soft); color: var(--out); } .hm-menu .alert small { color: var(--out); font-weight: 600; }
+.hm-menu .en-go { color: var(--muted); font-size: 1.2rem; }
+@media (min-width: 760px) { .hm-menu { grid-template-columns: 1fr 1fr; } .hm-menu button:nth-last-child(2):nth-child(odd) { border-bottom: 0; } .hm-menu button:nth-child(odd) { border-right: 1px solid var(--line); } }
+@media (min-width: 1000px) { .home .wl-grid { grid-template-columns: 1.6fr repeat(auto-fit, minmax(170px, 1fr)); } .home .wl-grid > .wc { grid-column: auto !important; } }
+@media (max-width: 999px) { #tabArch { display: none; } }
 .wl-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; text-align: left; }
 .wc { background: var(--sheet); border: 1px solid var(--rule); border-radius: 18px; padding: 14px; display: grid; gap: 2px; box-shadow: var(--shadow); min-width: 0; animation: up .5s var(--ease) both; }
 .wc:nth-child(2) { animation-delay: .06s; } .wc:nth-child(3) { animation-delay: .12s; } .wc:nth-child(4) { animation-delay: .18s; }
@@ -646,7 +672,6 @@ dialog.ask .rep { text-align: center; }
 .wl-tips li { background: var(--sheet); border: 1px solid var(--rule); border-left: 4px solid var(--in); border-radius: 12px; padding: 10px 12px; font-size: var(--fs-sm); color: var(--muted); line-height: 1.45; animation: up .5s var(--ease) .2s both; }
 .wl-tips li b { color: var(--ink); display: block; }
 .wl-tips li.warn { border-left-color: var(--warn); } .wl-tips li.bad { border-left-color: var(--out); }
-.wl-go { width: 100%; padding: 14px; font-size: var(--fs-base); margin-top: 8px; }
 /* perfil */
 .pf-cards { display: grid; gap: 8px; }
 .pf-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; background: var(--sheet-2); border-radius: 12px; padding: 8px 10px; }
@@ -737,6 +762,8 @@ html.privacy .story-card .v { filter: blur(10px); }
     </div>
   </header>
   <span class="sync" id="syncState" aria-live="polite">Abrindo…</span>
+
+  <div id="viewHome" class="home"></div>
 
   <div id="viewYear" class="stack" hidden>
     <section class="hero" aria-labelledby="yLbl">
@@ -849,7 +876,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     </section>
   </div>
 
-  <div id="viewMonth">
+  <div id="viewMonth" hidden>
   <div class="bento" id="bento">
   <section class="hero ringhero tile w2" id="hero" aria-live="polite">
     <div class="ring" title="Quanto do dinheiro do mês já foi usado">
@@ -977,7 +1004,8 @@ html.privacy .story-card .v { filter: blur(10px); }
 </div>
 
 <nav class="tabbar" role="tablist" aria-label="Visão">
-  <button type="button" role="tab" id="tabMonth" aria-selected="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Mês</button>
+  <button type="button" role="tab" id="tabHome" aria-selected="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>Início</button>
+  <button type="button" role="tab" id="tabMonth" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Mês</button>
   <button type="button" role="tab" id="tabYear" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>12 meses</button>
   <button class="fab" id="fab" type="button" aria-label="Lançar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="fabtxt">Lançar</span></button>
   <button type="button" role="tab" id="tabPlan" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>Planejar</button>
@@ -1222,7 +1250,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   const cardName = (m) => { const c = cardOf(m); return !c ? String(m || "").replace(/^cr[eé]dito\s*/i, "Fatura ") : c.partner ? cardLabel(c) : `Fatura ${c.name}`; };
   const badge = (m) => { const c = cardOf(m); return c ? `<span class="bk" style="background:${esc(c.color || "#5f6a76")}">${esc(c.tag || c.name.slice(0, 2).toLowerCase())}</span>` : ""; };
 
-  const state = { months: {}, settings: {}, month: null, open: {} };
+  const state = { months: {}, settings: {}, month: null, open: {}, view: "home" };
   let store = null;
   const itemsOf = (ym) => state.months[ym] || [];
   const allItems = () => Object.values(state.months).flat();
@@ -1296,9 +1324,11 @@ html.privacy .story-card .v { filter: blur(10px); }
     if (!state.month) state.month = shiftMonth(salaryMonthOf(today0()), 1);
     const v = monthView(state.month), t0 = today0();
     $("tabPartnerTxt").textContent = hasPartner() ? P() : "Ajustes";
-    $("title").innerHTML = state.view === "year" ? "12 meses" : state.view === "arch" ? "Anos" : state.view === "partner" ? esc(P()) : state.view === "plan" ? "Planejar" : `${monthOnly(v.N).replace(/^./, c => c.toUpperCase())} <span class="yr">${v.N.slice(0, 4)}</span>`;
+    $("prev").hidden = $("next").hidden = state.view !== "month";
+    $("title").innerHTML = state.view === "home" ? "Início" : state.view === "year" ? "12 meses" : state.view === "arch" ? "Anos" : state.view === "partner" ? esc(P()) : state.view === "plan" ? "Planejar" : `${monthOnly(v.N).replace(/^./, c => c.toUpperCase())} <span class="yr">${v.N.slice(0, 4)}</span>`;
     if (state.view === "year") { renderYear(); renderEnds(); }
     if (state.view === "arch") renderArch();
+    if (state.view === "home") renderHome();
     if (state.view === "plan") { renderDiag(); renderLimits(); renderMyPlans(); if (plan.last) runPlan(false); }
 
     // sobra
@@ -2741,6 +2771,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   $("yTable").addEventListener("click", (e) => { const tr = e.target.closest("[data-month]"); if (tr) { state.month = tr.dataset.month; setView("month"); } });
   function setView(vw) {
     state.view = vw;
+    $("viewHome").hidden = vw !== "home"; $("tabHome").setAttribute("aria-selected", String(vw === "home"));
     $("viewYear").hidden = vw !== "year"; $("viewMonth").hidden = vw !== "month"; $("viewArch").hidden = vw !== "arch"; $("viewPartner").hidden = vw !== "partner"; $("viewPlan").hidden = vw !== "plan";
     $("tabPlan").setAttribute("aria-selected", String(vw === "plan"));
     $("tabPartner").setAttribute("aria-selected", String(vw === "partner"));
@@ -2748,6 +2779,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     $("prev").hidden = $("next").hidden = vw !== "month";
     render(); window.scrollTo(0, 0);
   }
+  $("tabHome").addEventListener("click", () => setView("home"));
   $("tabMonth").addEventListener("click", () => setView("month"));
   $("tabYear").addEventListener("click", () => setView("year"));
   $("tabArch").addEventListener("click", () => setView("arch"));
@@ -3469,25 +3501,41 @@ html.privacy .story-card .v { filter: blur(10px); }
   });
 
   // ---------- início ----------
-  // ---------- boas-vindas: o resumão do momento, a cada vez que o app é aberto ----------
-  function showWelcome() {
-    if (!allItems().length || document.querySelector(".welcome")) return;
-    baseCache.clear();
-    const t0 = today0(), N0 = shiftMonth(salaryMonthOf(t0), 1), v = monthView(N0), h = t0.getHours ? new Date().getHours() : 12;
+  // ---------- início: o resumão do momento + atalhos para lançar, pesquisar e navegar ----------
+  const IC = {
+    gasto: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+    conta: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    entrada: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+    devo: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 8h5M19.5 5.5 22 8l-2.5 2.5"/>',
+    guardar: '<path d="M19 9a7 7 0 1 0-12 5v4h3v-2h4v2h3v-4a7 7 0 0 0 2-5z"/><path d="M12 6v3"/>',
+    mes: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
+    ano: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+    plan: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>',
+    arch: '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
+    pessoa: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
+    fatura: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    revisar: '<path d="m9 11 3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
+    busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+  };
+  const ico = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+  function renderHome() {
+    if (!store) { $("viewHome").innerHTML = ""; return; }
+    const t0 = today0(), N0 = shiftMonth(salaryMonthOf(t0), 1), v = monthView(N0), h = new Date().getHours();
     const nome = (profile().name || (store && store.account()) || "").replace(/^./, c => c.toUpperCase()).replace(/[._-].*$/, "");
-    const hello = `${h < 5 || h >= 18 ? "Boa noite" : h < 12 ? "Bom dia" : "Boa tarde"}${nome ? ", " + nome : ""}`;
+    const hello = `${h < 5 || h >= 18 ? "Boa noite" : h < 12 ? "Bom dia" : "Boa tarde"}${nome ? ", " + esc(nome) : ""}`;
     const daysLeft = Math.max(1, days(t0, v.next));
     const cards = [];
     // sobra
-    cards.push(`<div class="wc big ${v.left < 0 ? "neg" : ""}"><span class="wk">Sobra para ${monthOnly(N0)}</span><b class="num">${fmt(v.left)}</b><small>${v.left > 0 ? `${fmt(Math.floor(v.left / daysLeft))} por dia${daysLeft >= 7 ? ` · ${fmt(Math.floor(v.left / daysLeft * 7))} por semana` : ""} · faltam ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"} para o salário` : "o mês está no vermelho: segure os gastos do dia a dia"}</small></div>`);
+    cards.push(`<div data-hgo="month" class="wc big ${v.left < 0 ? "neg" : ""}"><span class="wk">Sobra para ${monthOnly(N0)}</span><b class="num">${fmt(v.left)}</b><small>${v.left > 0 ? `${fmt(Math.floor(v.left / daysLeft))} por dia${daysLeft >= 7 ? ` · ${fmt(Math.floor(v.left / daysLeft * 7))} por semana` : ""} · faltam ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"} para o salário` : "o mês está no vermelho: segure os gastos do dia a dia"}</small></div>`);
     // próximo dia de pagamento: contas e faturas que saem no próximo salário
     const nv = monthView(shiftMonth(N0, 1)), unpaid = [...Object.values(nv.cards).flat(), ...nv.bills.map(x => x[0])].filter(i => !i.paid);
-    cards.push(`<div class="wc"><span class="wk">📅 ${ddmm(nv.payday)}, dia do salário</span><b class="num">${kfmt(nv.myBills)}</b><small>em contas e faturas (${unpaid.length} ${unpaid.length === 1 ? "item" : "itens"})</small></div>`);
+    cards.push(`<div data-hgo="bills" class="wc"><span class="wk">📅 ${ddmm(nv.payday)}, dia do salário</span><b class="num">${kfmt(nv.myBills)}</b><small>em contas e faturas (${unpaid.length} ${unpaid.length === 1 ? "item" : "itens"})</small></div>`);
     // acerto com a outra pessoa
-    if (hasPartner()) { const L = renanLedger(); cards.push(`<div class="wc"><span class="wk">🤝 ${esc(P())} te deve</span><b class="num" style="color:var(--renan)">${kfmt(Math.max(0, L.total))}</b><small>${L.pending.length ? `${L.pending.length} ${L.pending.length === 1 ? "conta pendente" : "contas pendentes"}` : "tudo acertado"}</small></div>`); }
+    if (hasPartner()) { const L = renanLedger(); cards.push(`<div data-hgo="partner" class="wc"><span class="wk">🤝 ${esc(P())} te deve</span><b class="num" style="color:var(--renan)">${kfmt(Math.max(0, L.total))}</b><small>${L.pending.length ? `${L.pending.length} ${L.pending.length === 1 ? "conta pendente" : "contas pendentes"}` : "tudo acertado"}</small></div>`); }
     // reserva
     const res = reserveBalance();
-    if (res != null) cards.push(`<div class="wc"><span class="wk">🐷 Reserva</span><b class="num" style="color:var(--accent)">${kfmt(res)}</b><small>+ ${kfmt(Math.round(res * (Math.pow(1 + yearRate(), 21 / 252) - 1)))} por mês rendendo</small></div>`);
+    if (res != null) cards.push(`<div data-hgo="res" class="wc"><span class="wk">🐷 Reserva</span><b class="num" style="color:var(--accent)">${kfmt(res)}</b><small>+ ${kfmt(Math.round(res * (Math.pow(1 + yearRate(), 21 / 252) - 1)))} por mês rendendo</small></div>`);
     // alertas: o mais importante do diagnóstico, parcelas acabando e planos prontos
     const tips = [];
     const dg = diagnose(), worst = (dg.out || []).find(o => o.st === "bad") || (dg.out || []).find(o => o.st === "warn");
@@ -3497,16 +3545,33 @@ html.privacy .story-card .v { filter: blur(10px); }
     const ready = myPlans().filter(x => { const r = runPlan(false, x, true); return r && r.best; });
     if (ready.length) tips.push(`<li class="ok"><b>💡 ${ready.length === 1 ? `Dá para comprar ${esc(ready[0].desc)}` : `${ready.length} planos já cabem no seu orçamento`}</b> veja em Planejar.</li>`);
     if (dg.score != null) tips.unshift(`<li class="${dg.score >= 75 ? "ok" : dg.score >= 50 ? "warn" : "bad"}"><b>Saúde financeira: ${dg.score >= 75 ? "saudável" : dg.score >= 50 ? "atenção" : "cuidado"} (${dg.score}/100)</b></li>`);
-    const el = document.createElement("div"); el.className = "welcome"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Resumo");
-    el.innerHTML = `<div class="wl-inner"><img class="lock-icon" src="icon-192.png" alt=""><p class="lock-hello">${esc(hello)} 👋</p><h1 class="wl-title">Seu resumo de hoje</h1><p class="hint">${t0.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase())}</p>
-      <div class="wl-grid">${cards.join("")}</div>${tips.length ? `<ul class="wl-tips">${tips.join("")}</ul>` : ""}
-      <button class="btn primary wl-go" type="button">Entrar</button></div>`;
-    document.body.appendChild(el);
-    const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 250); };
-    el.querySelector(".wl-go").onclick = close;
-    el.addEventListener("click", (e) => { if (e.target === el) close(); });
-    setTimeout(() => el.querySelector(".wl-go").focus(), 50);
+    const quick = [["gasto", "Gasto"], ["conta", "Conta"], ["entrada", "Entrada"], ...(hasPartner() ? [["devo", `Devo a ${esc(P())}`]] : []), ["guardar", "Guardar"]];
+    const nRev = reviewIssues().length;
+    const menu = [["month", "mes", "Mês", "sobra, contas e gastos"], ["year", "ano", "12 meses", "previsto x real"], ["plan", "plan", "Planejar", "compras e saúde financeira"],
+      ...(hasPartner() ? [["partner", "pessoa", `Acerto com ${esc(P())}`, "quem deve quanto"]] : []), ["arch", "arch", "Anos", "histórico por ano"],
+      ["recon", "fatura", "Conferir fatura", "PDF ou print do banco"], ["review", "revisar", "Revisar lançamentos", nRev ? `${nRev} para revisar` : "tudo certo"], ["settings", "perfil", "Perfil e ajustes", "salário, cartões, backup"]];
+    $("viewHome").innerHTML = `<header class="hm-head"><p class="hm-date">${t0.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p><h2 class="hm-hello">${hello} 👋</h2></header>
+      <button type="button" class="hm-search" data-hgo="search">${ico("busca")}<span>Pesquisar gasto, conta, categoria ou valor</span></button>
+      <div class="hm-quick" role="group" aria-label="Lançar">${quick.map(([k, t]) => `<button type="button" data-hnew="${k}"><span class="hq-ic">${ico(k)}</span><span>${t}</span></button>`).join("")}</div>
+      <div class="wl-grid">${cards.join("")}</div>
+      ${tips.length ? `<ul class="wl-tips">${tips.join("")}</ul>` : ""}
+      <h3 class="hm-h">Tudo no app</h3>
+      <div class="hm-menu">${menu.map(([k, ic, t, sub]) => `<button type="button" data-hgo="${k}"${k === "review" && nRev ? ' class="alert"' : ""}><span class="hm-ic">${ico(ic)}</span><span class="hm-tx"><b>${t}</b><small>${sub}</small></span><span class="en-go">›</span></button>`).join("")}</div>`;
   }
+  $("viewHome").addEventListener("click", (e) => {
+    const n = e.target.closest("[data-hnew]"); if (n) { form.kind = n.dataset.hnew; openForm(); return; }
+    const g = e.target.closest("[data-hgo]"); if (!g) return;
+    const k = g.dataset.hgo;
+    if (k === "search") return $("srchBtn").click();
+    if (k === "settings") return $("settingsBtn").click();
+    if (k === "review") { renderReviewList(); return $("revDlg").showModal(); }
+    if (k === "recon") return $("reconBtn").click();
+    if (k === "partner") return $("tabPartner").click();
+    if (["year", "plan", "arch", "month"].includes(k)) return setView(k);
+    // cartões do resumo: abrem o mês atual já no bloco certo
+    state.month = shiftMonth(salaryMonthOf(today0()), 1); setView("month");
+    const tile = document.querySelector(`#viewMonth [data-open="${k === "bills" ? "hBills" : "hRes"}"]`); if (tile) setTimeout(() => tile.click(), 60);
+  });
   const onData = (months) => { state.months = months; render(); linkSoon(); };
   const onSettings = (s) => { state.settings = s || {}; baseCache.clear(); render(); };
   render();
@@ -3514,7 +3579,6 @@ html.privacy .story-card .v { filter: blur(10px); }
     store = s; render(); refreshCdi(); setTimeout(() => linkSync(false), 1500);
     let onboard = false; try { onboard = JSON.parse(localStorage.getItem("lc:onboard")); } catch (e) {}
     if (onboard && !state.settings.profile) openProfile(true);
-    else if (!new URLSearchParams(location.search).get("a")) setTimeout(showWelcome, 450);
     // atalhos do ícone do app: ?a=gasto | conta | entrada | guardar
     const a = new URLSearchParams(location.search).get("a");
     if (a && ["gasto", "conta", "entrada", "guardar"].includes(a)) { history.replaceState(null, "", location.pathname); form.kind = a; openForm(); }

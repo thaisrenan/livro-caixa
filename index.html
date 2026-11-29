@@ -627,51 +627,50 @@ dialog.ask .rep { text-align: center; }
 .lk-code .qr { width: 160px; }
 .lk-code textarea { width: 100%; }
 /* boas-vindas */
-.wl-grid > .wc:not(.big):last-child:nth-child(even) { grid-column: 1 / -1; }
 /* início */
 .home { display: grid; gap: 14px; }
-.hm-head { display: grid; gap: 2px; padding: 4px 2px 0; }
-.hm-date { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+.hm-date { margin: -6px 2px 0; font-size: var(--fs-sm); color: var(--muted); }
 .hm-date::first-letter { text-transform: uppercase; }
-.hm-hello { margin: 0; font-family: var(--font-display); font-size: 1.7rem; letter-spacing: -.02em; }
-.hm-search { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 16px; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet); color: var(--muted); font: inherit; font-size: var(--fs-md); text-align: left; box-shadow: var(--shadow); cursor: text; transition: border-color .15s, box-shadow .15s; }
+.hm-search { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet); color: var(--muted); font: inherit; font-size: var(--fs-md); text-align: left; cursor: text; transition: border-color .15s; }
 .hm-search:hover { border-color: var(--accent); }
-.hm-search .i { width: 19px; height: 19px; flex: none; }
-.hm-quick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
-.hm-quick button { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border: 1px solid var(--rule); border-radius: 16px; background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--fs-xs); font-weight: 600; box-shadow: var(--shadow); transition: transform .15s var(--ease), border-color .15s; min-width: 0; }
-.hm-quick button span:last-child { max-width: 100%; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
-.hm-quick button:hover { border-color: var(--accent); transform: translateY(-1px); }
-.hm-quick button:active { transform: scale(.96); }
-.hq-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
-.hq-ic .i { width: 20px; height: 20px; }
-.home .wl-grid { margin-top: 0; }
-.home .wc[data-hgo] { cursor: pointer; transition: transform .15s var(--ease), border-color .15s; }
-.home .wc[data-hgo]:hover { border-color: var(--accent); transform: translateY(-1px); }
-.hm-h { margin: 6px 2px -4px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.hm-menu { display: grid; grid-template-columns: 1fr; background: var(--sheet); border: 1px solid var(--rule); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
-.hm-menu button { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; }
-.hm-menu button:last-child { border-bottom: 0; }
-.hm-menu button:hover { background: var(--sheet-2); }
-.hm-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--sheet-2); color: var(--accent); flex: none; }
-.hm-ic .i { width: 19px; height: 19px; }
-.hm-tx { display: grid; min-width: 0; flex: 1; } .hm-tx b { font-weight: 600; font-size: var(--fs-md); } .hm-tx small { font-size: var(--fs-xs); color: var(--muted); }
-.hm-menu .alert .hm-ic { background: var(--out-soft); color: var(--out); } .hm-menu .alert small { color: var(--out); font-weight: 600; }
-.hm-menu .en-go { color: var(--muted); font-size: 1.2rem; }
-@media (min-width: 760px) { .hm-menu { grid-template-columns: 1fr 1fr; } .hm-menu button:nth-last-child(2):nth-child(odd) { border-bottom: 0; } .hm-menu button:nth-child(odd) { border-right: 1px solid var(--line); } }
-@media (min-width: 1000px) { .home .wl-grid { grid-template-columns: 1.6fr repeat(auto-fit, minmax(170px, 1fr)); } .home .wl-grid > .wc { grid-column: auto !important; } }
+.hm-search .i { width: 18px; height: 18px; flex: none; }
+.hm-quick { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.hm-quick::-webkit-scrollbar { display: none; }
+.hm-quick button { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px 9px 11px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--fs-sm); font-weight: 600; transition: border-color .15s, background .15s; }
+.hm-quick button .i { width: 17px; height: 17px; color: var(--accent); }
+.hm-quick button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.hm-quick button:active { transform: scale(.97); }
+.hm-card { background: radial-gradient(110% 90% at 100% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%), var(--sheet); border: 1px solid var(--rule); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+.hm-main { display: grid; gap: 4px; width: 100%; padding: 16px 16px 14px; border: 0; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.hm-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hm-score { font-size: var(--fs-xs); font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--in-soft); color: var(--in); }
+.hm-score.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); } .hm-score.bad { background: var(--out-soft); color: var(--out); }
+.hm-big { font-family: var(--font-display); font-size: 2.3rem; letter-spacing: -.03em; color: var(--in); line-height: 1.1; }
+.hm-card.neg .hm-big { color: var(--out); }
+.hm-main small { font-size: var(--fs-sm); color: var(--muted); }
+.hm-stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--line); }
+.hm-stats button { display: grid; gap: 2px; padding: 11px 16px; border: 0; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; min-width: 0; }
+.hm-stats button + button { border-left: 1px solid var(--line); }
+.hm-stats button:hover, .hm-main:hover { background: color-mix(in srgb, var(--sheet-2) 70%, transparent); }
+.hm-stats small { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-stats b { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: -.02em; }
+.hm-alerts { display: grid; background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; }
+.hm-alerts button { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 0; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.hm-alerts button + button { border-top: 1px solid var(--line); }
+.hm-alerts button:hover { background: var(--sheet-2); }
+.hm-alerts i { width: 8px; height: 8px; border-radius: 50%; background: var(--in); flex: none; }
+.hm-alerts .warn i { background: var(--warn); } .hm-alerts .bad i { background: var(--out); }
+.hm-alerts span:not(.en-go) { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.hm-alerts b { font-size: var(--fs-md); font-weight: 600; } .hm-alerts small { font-size: var(--fs-xs); color: var(--muted); line-height: 1.4; }
+.hm-alerts .en-go { color: var(--muted); }
+.hm-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.hm-tools button { position: relative; display: grid; justify-items: center; gap: 6px; padding: 12px 4px; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--fs-xs); font-weight: 600; cursor: pointer; transition: border-color .15s; }
+.hm-tools button:hover { border-color: var(--accent); }
+.hm-tools .i { width: 20px; height: 20px; color: var(--accent); }
+.hm-tools em { position: absolute; top: 6px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--out); color: #fff; font-style: normal; font-size: 11px; line-height: 18px; }
+@media (min-width: 1000px) { .hm-tools .m-only { display: none; } .hm-tools { grid-template-columns: repeat(3, 1fr); } .hm-quick { margin: 0; padding: 0; } }
 @media (max-width: 999px) { #tabArch { display: none; } }
-.wl-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; text-align: left; }
-.wc { background: var(--sheet); border: 1px solid var(--rule); border-radius: 18px; padding: 14px; display: grid; gap: 2px; box-shadow: var(--shadow); min-width: 0; animation: up .5s var(--ease) both; }
-.wc:nth-child(2) { animation-delay: .06s; } .wc:nth-child(3) { animation-delay: .12s; } .wc:nth-child(4) { animation-delay: .18s; }
-.wc.big { grid-column: 1 / -1; background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%), var(--sheet); border-color: var(--tint-violet-line); }
 .wk { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.wc b { font-family: var(--font-display); font-size: 1.35rem; letter-spacing: -.02em; }
-.wc.big b { font-size: 2.2rem; color: var(--in); } .wc.big.neg b { color: var(--out); }
-.wc small { font-size: var(--fs-xs); color: var(--muted); line-height: 1.4; }
-.wl-tips { width: 100%; list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; text-align: left; }
-.wl-tips li { background: var(--sheet); border: 1px solid var(--rule); border-left: 4px solid var(--in); border-radius: 12px; padding: 10px 12px; font-size: var(--fs-sm); color: var(--muted); line-height: 1.45; animation: up .5s var(--ease) .2s both; }
-.wl-tips li b { color: var(--ink); display: block; }
-.wl-tips li.warn { border-left-color: var(--warn); } .wl-tips li.bad { border-left-color: var(--out); }
 /* perfil */
 .pf-cards { display: grid; gap: 8px; }
 .pf-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; background: var(--sheet-2); border-radius: 12px; padding: 8px 10px; }
@@ -1325,7 +1324,8 @@ html.privacy .story-card .v { filter: blur(10px); }
     const v = monthView(state.month), t0 = today0();
     $("tabPartnerTxt").textContent = hasPartner() ? P() : "Ajustes";
     $("prev").hidden = $("next").hidden = state.view !== "month";
-    $("title").innerHTML = state.view === "home" ? "Início" : state.view === "year" ? "12 meses" : state.view === "arch" ? "Anos" : state.view === "partner" ? esc(P()) : state.view === "plan" ? "Planejar" : `${monthOnly(v.N).replace(/^./, c => c.toUpperCase())} <span class="yr">${v.N.slice(0, 4)}</span>`;
+    $("srchBtn").hidden = state.view === "home";
+    $("title").innerHTML = state.view === "home" ? homeHello() : state.view === "year" ? "12 meses" : state.view === "arch" ? "Anos" : state.view === "partner" ? esc(P()) : state.view === "plan" ? "Planejar" : `${monthOnly(v.N).replace(/^./, c => c.toUpperCase())} <span class="yr">${v.N.slice(0, 4)}</span>`;
     if (state.view === "year") { renderYear(); renderEnds(); }
     if (state.view === "arch") renderArch();
     if (state.view === "home") renderHome();
@@ -3508,55 +3508,50 @@ html.privacy .story-card .v { filter: blur(10px); }
     entrada: '<path d="M12 19V5M5 12l7-7 7 7"/>',
     devo: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 8h5M19.5 5.5 22 8l-2.5 2.5"/>',
     guardar: '<path d="M19 9a7 7 0 1 0-12 5v4h3v-2h4v2h3v-4a7 7 0 0 0 2-5z"/><path d="M12 6v3"/>',
-    mes: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
-    ano: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
-    plan: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>',
     arch: '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
-    pessoa: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
     fatura: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
     revisar: '<path d="m9 11 3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
     busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
   };
   const ico = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+  const homeHello = () => {
+    const h = new Date().getHours(), nome = (profile().name || (store && store.account()) || "").replace(/^./, c => c.toUpperCase()).replace(/[._-].*$/, "");
+    return `${h < 5 || h >= 18 ? "Boa noite" : h < 12 ? "Bom dia" : "Boa tarde"}${nome ? ", " + esc(nome) : ""}`;
+  };
   function renderHome() {
     if (!store) { $("viewHome").innerHTML = ""; return; }
-    const t0 = today0(), N0 = shiftMonth(salaryMonthOf(t0), 1), v = monthView(N0), h = new Date().getHours();
-    const nome = (profile().name || (store && store.account()) || "").replace(/^./, c => c.toUpperCase()).replace(/[._-].*$/, "");
-    const hello = `${h < 5 || h >= 18 ? "Boa noite" : h < 12 ? "Bom dia" : "Boa tarde"}${nome ? ", " + esc(nome) : ""}`;
-    const daysLeft = Math.max(1, days(t0, v.next));
-    const cards = [];
-    // sobra
-    cards.push(`<div data-hgo="month" class="wc big ${v.left < 0 ? "neg" : ""}"><span class="wk">Sobra para ${monthOnly(N0)}</span><b class="num">${fmt(v.left)}</b><small>${v.left > 0 ? `${fmt(Math.floor(v.left / daysLeft))} por dia${daysLeft >= 7 ? ` · ${fmt(Math.floor(v.left / daysLeft * 7))} por semana` : ""} · faltam ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"} para o salário` : "o mês está no vermelho: segure os gastos do dia a dia"}</small></div>`);
-    // próximo dia de pagamento: contas e faturas que saem no próximo salário
-    const nv = monthView(shiftMonth(N0, 1)), unpaid = [...Object.values(nv.cards).flat(), ...nv.bills.map(x => x[0])].filter(i => !i.paid);
-    cards.push(`<div data-hgo="bills" class="wc"><span class="wk">📅 ${ddmm(nv.payday)}, dia do salário</span><b class="num">${kfmt(nv.myBills)}</b><small>em contas e faturas (${unpaid.length} ${unpaid.length === 1 ? "item" : "itens"})</small></div>`);
-    // acerto com a outra pessoa
-    if (hasPartner()) { const L = renanLedger(); cards.push(`<div data-hgo="partner" class="wc"><span class="wk">🤝 ${esc(P())} te deve</span><b class="num" style="color:var(--renan)">${kfmt(Math.max(0, L.total))}</b><small>${L.pending.length ? `${L.pending.length} ${L.pending.length === 1 ? "conta pendente" : "contas pendentes"}` : "tudo acertado"}</small></div>`); }
-    // reserva
-    const res = reserveBalance();
-    if (res != null) cards.push(`<div data-hgo="res" class="wc"><span class="wk">🐷 Reserva</span><b class="num" style="color:var(--accent)">${kfmt(res)}</b><small>+ ${kfmt(Math.round(res * (Math.pow(1 + yearRate(), 21 / 252) - 1)))} por mês rendendo</small></div>`);
-    // alertas: o mais importante do diagnóstico, parcelas acabando e planos prontos
-    const tips = [];
-    const dg = diagnose(), worst = (dg.out || []).find(o => o.st === "bad") || (dg.out || []).find(o => o.st === "warn");
-    if (worst) tips.push(`<li class="${worst.st}"><b>${esc(worst.t)}</b> ${esc(worst.d)}</li>`);
-    const ends = endingInstallments(N0)[0];
-    if (ends) tips.push(`<li class="ok"><b>🎉 ${esc(endText(ends))}</b></li>`);
-    const ready = myPlans().filter(x => { const r = runPlan(false, x, true); return r && r.best; });
-    if (ready.length) tips.push(`<li class="ok"><b>💡 ${ready.length === 1 ? `Dá para comprar ${esc(ready[0].desc)}` : `${ready.length} planos já cabem no seu orçamento`}</b> veja em Planejar.</li>`);
-    if (dg.score != null) tips.unshift(`<li class="${dg.score >= 75 ? "ok" : dg.score >= 50 ? "warn" : "bad"}"><b>Saúde financeira: ${dg.score >= 75 ? "saudável" : dg.score >= 50 ? "atenção" : "cuidado"} (${dg.score}/100)</b></li>`);
-    const quick = [["gasto", "Gasto"], ["conta", "Conta"], ["entrada", "Entrada"], ...(hasPartner() ? [["devo", `Devo a ${esc(P())}`]] : []), ["guardar", "Guardar"]];
+    const t0 = today0(), N0 = shiftMonth(salaryMonthOf(t0), 1), v = monthView(N0), daysLeft = Math.max(1, days(t0, v.next));
+    const nv = monthView(shiftMonth(N0, 1)), dg = diagnose(), res = reserveBalance(), L = hasPartner() ? renanLedger() : null;
+    const scoreCls = dg.score == null ? "" : dg.score >= 75 ? "ok" : dg.score >= 50 ? "warn" : "bad";
+    // um número por assunto, sem repetir o que já está nas abas
+    const stats = [["bills", `Contas ${ddmm(nv.payday)}`, nv.myBills ? kfmt(nv.myBills) : "—", ""],
+      ...(L ? [["partner", `${esc(P())} te deve`, kfmt(Math.max(0, L.total)), "var(--renan)"]] : []),
+      ...(res != null ? [["res", "Reserva", kfmt(res), "var(--accent)"]] : [])];
+    // avisos: só o que pede uma ação
+    const alerts = [];
     const nRev = reviewIssues().length;
-    const menu = [["month", "mes", "Mês", "sobra, contas e gastos"], ["year", "ano", "12 meses", "previsto x real"], ["plan", "plan", "Planejar", "compras e saúde financeira"],
-      ...(hasPartner() ? [["partner", "pessoa", `Acerto com ${esc(P())}`, "quem deve quanto"]] : []), ["arch", "arch", "Anos", "histórico por ano"],
-      ["recon", "fatura", "Conferir fatura", "PDF ou print do banco"], ["review", "revisar", "Revisar lançamentos", nRev ? `${nRev} para revisar` : "tudo certo"], ["settings", "perfil", "Perfil e ajustes", "salário, cartões, backup"]];
-    $("viewHome").innerHTML = `<header class="hm-head"><p class="hm-date">${t0.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p><h2 class="hm-hello">${hello} 👋</h2></header>
-      <button type="button" class="hm-search" data-hgo="search">${ico("busca")}<span>Pesquisar gasto, conta, categoria ou valor</span></button>
-      <div class="hm-quick" role="group" aria-label="Lançar">${quick.map(([k, t]) => `<button type="button" data-hnew="${k}"><span class="hq-ic">${ico(k)}</span><span>${t}</span></button>`).join("")}</div>
-      <div class="wl-grid">${cards.join("")}</div>
-      ${tips.length ? `<ul class="wl-tips">${tips.join("")}</ul>` : ""}
-      <h3 class="hm-h">Tudo no app</h3>
-      <div class="hm-menu">${menu.map(([k, ic, t, sub]) => `<button type="button" data-hgo="${k}"${k === "review" && nRev ? ' class="alert"' : ""}><span class="hm-ic">${ico(ic)}</span><span class="hm-tx"><b>${t}</b><small>${sub}</small></span><span class="en-go">›</span></button>`).join("")}</div>`;
+    if (nRev) alerts.push(["review", "bad", `${nRev} ${nRev === 1 ? "lançamento" : "lançamentos"} para revisar`, "Podem deixar a sobra ou o acerto errados."]);
+    const worst = (dg.out || []).find(o => o.st === "bad") || (dg.out || []).find(o => o.st === "warn");
+    if (worst) alerts.push(["plan", worst.st, worst.t, worst.d]);
+    const ends = endingInstallments(N0)[0]; if (ends) alerts.push(["year", "ok", endText(ends), ""]);
+    const ready = myPlans().filter(x => { const r = runPlan(false, x, true); return r && r.best; });
+    if (ready.length) alerts.push(["plan", "ok", ready.length === 1 ? `Já dá para comprar ${ready[0].desc}` : `${ready.length} planos já cabem no orçamento`, ""]);
+    const quick = [["gasto", "Gasto"], ["conta", "Conta"], ["entrada", "Entrada"], ...(hasPartner() ? [["devo", `Devo a ${esc(P())}`]] : []), ["guardar", "Guardar"]];
+    const tools = [["recon", "fatura", "Conferir fatura"], ["review", "revisar", "Revisar"], ["arch", "arch", "Anos"], ["settings", "perfil", "Ajustes"]];
+    $("viewHome").innerHTML = `<p class="hm-date">${t0.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
+      <button type="button" class="hm-search" data-hgo="search">${ico("busca")}<span>Pesquisar gasto, conta ou valor</span></button>
+      <div class="hm-quick" role="group" aria-label="Lançar">${quick.map(([k, t]) => `<button type="button" data-hnew="${k}">${ico(k)}<span>${t}</span></button>`).join("")}</div>
+      <section class="hm-card${v.left < 0 ? " neg" : ""}">
+        <button type="button" class="hm-main" data-hgo="month">
+          <span class="hm-top"><span class="wk">Sobra para ${monthOnly(N0)}</span>${dg.score != null ? `<span class="hm-score ${scoreCls}">Saúde ${dg.score}</span>` : ""}</span>
+          <b class="hm-big num">${fmt(v.left)}</b>
+          <small>${v.left > 0 ? `${fmt(Math.floor(v.left / daysLeft))} por dia · ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"} até o salário de ${ddmm(v.next)}` : "o mês está no vermelho: segure os gastos"}</small>
+        </button>
+        ${stats.length ? `<div class="hm-stats">${stats.map(([k, t, val, c]) => `<button type="button" data-hgo="${k}"><small>${t}</small><b class="num"${c ? ` style="color:${c}"` : ""}>${val}</b></button>`).join("")}</div>` : ""}
+      </section>
+      ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 3).map(([k, st, t, d]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ""}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
+      <div class="hm-tools">${tools.map(([k, ic, t]) => `<button type="button" data-hgo="${k}" class="${k === "arch" ? "m-only" : ""}">${ico(ic)}<span>${t}</span>${k === "review" && nRev ? `<em>${nRev}</em>` : ""}</button>`).join("")}</div>`;
   }
   $("viewHome").addEventListener("click", (e) => {
     const n = e.target.closest("[data-hnew]"); if (n) { form.kind = n.dataset.hnew; openForm(); return; }

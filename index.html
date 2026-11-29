@@ -2318,23 +2318,36 @@ html.privacy .story-card .v { filter: blur(10px); }
     syncQ = { doubts, mineLeft: { owe: s1.left, his: s2.left } };
     if (doubts.length) h += `<div class="rc-sec"><h3>É a mesma coisa? (${doubts.length})</h3>${doubts.map(([m, t], k) => `<div class="sync-q"><p>No seu app: <b>${esc(m[1])}</b> ${fmt(m[2])} (${m[0].slice(8, 10)}/${m[0].slice(5, 7)})<br>No app de ${esc(other)}: <b>${esc(t[1])}</b> ${fmt(t[2])} (${t[0].slice(8, 10)}/${t[0].slice(5, 7)})</p><div class="row"><button class="btn small primary" type="button" data-sq-yes="${k}">Sim, é a mesma</button><button class="btn small" type="button" data-sq-no="${k}">Não</button></div></div>`).join("")}</div>`;
     const onlyT = s1.onlyTheirs.filter(x => !asked.has(rowKey(x)));
-    const opts = s1.left.map((m, k) => `<option value="${k}">${esc(m[1])} · ${fmt(m[2])} (${m[0].slice(8, 10)}/${m[0].slice(5, 7)})</option>`).join("");
-    if (onlyT.length) h += `<div class="rc-sec"><h3>${esc(other)} diz que você deve. Já está no seu app? (${onlyT.length})</h3>${onlyT.map(x => { const k = s1.onlyTheirs.indexOf(x); return r(x, `<div class="row">${opts ? `<select class="sq-pick" data-sq-pick="${k}"><option value="">Já está, é este…</option>${opts}</select>` : ""}<button class="btn small primary" type="button" data-sync-owe="${k}">Não está: anotar que eu devo</button>${del(x)}</div>`); }).join("")}</div>`;
+    // opções: primeiro os seus itens ainda sem par; depois qualquer lançamento seu perto da data, com o valor mais parecido primeiro
+    const optsFor = (x, left) => {
+      const a = left.map((m, k) => `<option value="${k}">${esc(m[1])} · ${fmt(m[2])} (${m[0].slice(8, 10)}/${m[0].slice(5, 7)})</option>`).join("");
+      const ym0 = x[0].slice(0, 7), more = [];
+      for (const ym of [shiftMonth(ym0, -1), ym0, shiftMonth(ym0, 1), shiftMonth(ym0, 2)]) for (const i of itemsOf(ym)) if (i.kind !== "in" && i.kind !== "invest") more.push({ i, ym, d: itemDate(i, ym) });
+      more.sort((p, q) => Math.abs(p.i.amount - x[2]) - Math.abs(q.i.amount - x[2]));
+      const b = more.slice(0, 40).map(({ i, ym, d }) => `<option value="x${ym}|${i.id}">${esc(cleanInstDesc(i.desc))} · ${fmt(i.amount)} (${pad(d.getDate())}/${pad(d.getMonth() + 1)})</option>`).join("");
+      return (a ? `<optgroup label="Sem par no acerto">${a}</optgroup>` : "") + (b ? `<optgroup label="Outros lançamentos">${b}</optgroup>` : "");
+    };
+    if (onlyT.length) h += `<div class="rc-sec"><h3>${esc(other)} diz que você deve. Já está no seu app? (${onlyT.length})</h3>${onlyT.map(x => { const k = s1.onlyTheirs.indexOf(x); return r(x, `<div class="row"><select class="sq-pick" data-sq-pick="${k}"><option value="">Já está, é este…</option>${optsFor(x, s1.left)}</select><button class="btn small primary" type="button" data-sync-owe="${k}">Não está: anotar que eu devo</button>${del(x)}</div>`); }).join("")}</div>`;
     if (om1.length) h += `<div class="rc-sec"><h3>Você anotou que deve, e não está no app de ${esc(other)} (${om1.length})</h3>${om1.map(x => r(x, del(x))).join("")}<p class="hint">Avise ${esc(other)} para lançar como dividido com você, ou confira se já foi pago.</p></div>`;
     if (om2.length) h += `<div class="rc-sec"><h3>${esc(other)} te deve no seu app, mas não no app de ${esc(other)} (${om2.length})</h3>${om2.map(x => r(x, del(x))).join("")}<p class="hint">Mande para ${esc(other)} conferir: pode faltar lançar do lado de ${esc(other)}.</p></div>`;
-    if (ot2.length) h += `<div class="rc-sec"><h3>No app de ${esc(other)} consta que te deve, e não está no seu (${ot2.length})</h3>${ot2.map(x => r(x, del(x))).join("")}<p class="hint">Pode ser algo que você ainda não lançou como dividido.</p></div>`;
+    if (ot2.length) h += `<div class="rc-sec"><h3>${esc(other)} diz que te deve. Já está no seu app? (${ot2.length})</h3>${ot2.map(x => { const k = s2.onlyTheirs.indexOf(x); return r(x, `<div class="row"><select class="sq-pick" data-sq-pick2="${k}"><option value="">Já está, é este…</option>${optsFor(x, s2.left)}</select><button class="btn small primary" type="button" data-sync-his="${k}">Não está: incluir o gasto</button>${del(x)}</div>`); }).join("")}<p class="hint">"Incluir" lança o gasto no débito, na data de ${esc(other)}, como tudo de ${esc(other)}: entra no que ${esc(other)} te deve e não muda a sua sobra.</p></div>`;
     const okN = s1.ok.length + s2.ok.length;
     const okR = [...new Map([...s1.ok, ...s2.ok].map(([a]) => [rowKey(a), a])).values()];
     if (okN) h += `<div class="rc-sec"><details><summary>Bateram (${okR.length})</summary>${okR.map(x => r(x)).join("")}</details></div>`;
     if (ign.size) h += `<p class="hint">${ign.size} diferença${ign.size > 1 ? "s excluídas" : " excluída"} · <button class="linkbtn" type="button" data-sync-unign>mostrar de novo</button></p>`;
     h += `<p class="hint">Código de ${esc(other)} gerado em ${ddmm(new Date(syncData.at + "T00:00"))}.</p>`;
-    syncData._only = s1.onlyTheirs;
+    syncData._only = s1.onlyTheirs; syncData._only2 = s2.onlyTheirs;
     $("syncOut").innerHTML = h;
   }
   const remember = async (field, m, t) => { if (!store) return; await store.putSettings({ ...state.settings, [field]: [...(state.settings[field] || []), { m: ansKey(m), t: ansKey(t) }] }); setTimeout(renderSync, 200); };
   $("syncOut").addEventListener("change", (e) => {
-    const sel = e.target.closest("[data-sq-pick]"); if (!sel || sel.value === "" || !syncData) return;
-    remember("syncPairs", syncQ.mineLeft.owe[+sel.value], syncData._only[+sel.dataset.sqPick]); toast("Certo, marcado como o mesmo lançamento.");
+    const sel = e.target.closest("[data-sq-pick],[data-sq-pick2]"); if (!sel || sel.value === "" || !syncData) return;
+    const their = sel.dataset.sqPick2 != null ? syncData._only2[+sel.dataset.sqPick2] : syncData._only[+sel.dataset.sqPick];
+    // escolheu um lançamento qualquer (fora do acerto): já está no app, então sai das diferenças
+    if (sel.value[0] === "x") { if (store) store.putSettings({ ...state.settings, syncIgnore: [...(state.settings.syncIgnore || []), ignKey(their)] }); toast("Certo, já está no app. Saiu das diferenças."); setTimeout(renderSync, 200); return; }
+    if (sel.dataset.sqPick2 != null) remember("syncPairs", syncQ.mineLeft.his[+sel.value], syncData._only2[+sel.dataset.sqPick2]);
+    else remember("syncPairs", syncQ.mineLeft.owe[+sel.value], syncData._only[+sel.dataset.sqPick]);
+    toast("Certo, marcado como o mesmo lançamento.");
   });
   $("syncOut").addEventListener("click", async (e) => {
     const y = e.target.closest("[data-sq-yes]"), n = e.target.closest("[data-sq-no]");
@@ -2343,6 +2356,13 @@ html.privacy .story-card .v { filter: blur(10px); }
     const sm = e.target.closest("[data-sm]"); if (sm) { syncM = sm.dataset.sm; renderSync(); return; }
     const ig = e.target.closest("[data-sync-ign]"), ui = e.target.closest("[data-sync-unign]");
     if ((ig || ui) && store) { await store.putSettings({ ...state.settings, syncIgnore: ui ? [] : [...(state.settings.syncIgnore || []), ig.dataset.syncIgn] }); if (ig) toast("Diferença excluída."); setTimeout(renderSync, 200); return; }
+    const hb = e.target.closest("[data-sync-his]");
+    if (hb && store && syncData) {
+      // gasto que a outra pessoa diz que te deve: entra no débito como "tudo da pessoa" (vai para o acerto, a sobra não muda)
+      const [dt, desc, v] = syncData._only2[+hb.dataset.syncHis], d = new Date(dt + "T00:00"), ym = shiftMonth(salaryMonthOf(d), 1);
+      await save(ym, itemsOf(ym).concat({ id: newId(), kind: "var", desc, amount: v, renan: v, method: debitMethod(), day: d.getDate(), pm: ymOf(d) !== ym ? ymOf(d) : null, cat: "Outros", paid: true }));
+      toast(`Incluído: ${P()} te deve ${fmt(v)} (${desc}).`); setTimeout(renderSync, 300); return;
+    }
     const b = e.target.closest("[data-sync-owe]"); if (!b || !store || !syncData) return;
     const [dt, desc, v] = syncData._only[+b.dataset.syncOwe], ym = dt.slice(0, 7);
     await save(ym, itemsOf(ym).concat({ id: newId(), kind: "owe", desc, amount: v, day: +dt.slice(8, 10), paid: false, owePaid: false }));

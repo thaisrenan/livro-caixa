@@ -567,6 +567,7 @@ dialog.ask .rep { text-align: center; }
 .mp-empty span { font-size: 2rem; }
 .mp-empty p { margin: 0; }
 /* conferir fatura */
+.rc-pick select { padding: 7px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); color: var(--ink); max-width: 60%; }
 .rc-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .rc-sum > div { background: var(--sheet-2); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; }
 .rc-sum span { font-size: var(--fs-xs); color: var(--muted); }
@@ -906,7 +907,7 @@ html.privacy .story-card .v { filter: blur(10px); }
 <dialog id="sheet" class="sheet" aria-labelledby="fTitle">
   <form class="sheet-body" id="form" novalidate>
     <div class="sheet-head"><h2 id="fTitle">Lançar</h2><button class="icon-btn" type="button" id="fClose">Fechar</button></div>
-    <div class="seg" role="group" aria-label="O que é">
+    <div class="seg" id="fKind" role="group" aria-label="O que é">
       <button type="button" data-kind="gasto" aria-pressed="true">Gasto</button>
       <button type="button" data-kind="conta" aria-pressed="false">Conta</button>
       <button type="button" data-kind="entrada" aria-pressed="false">Entrada</button>
@@ -1441,7 +1442,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   const mName = (ym) => monthOnly(ym) + (ym.slice(0, 4) !== String(today0().getFullYear()) ? ` de ${ym.slice(0, 4)}` : "");
   const endText = (e) => `Em ${mName(e.last)} ${e.items.length === 1 ? `acaba a última parcela de ${e.items[0].desc}` : `acabam ${e.items.length} parcelas`}, e sua sobra aumenta ${kfmt(e.total)} a partir de ${monthOnly(e.free)}.`;
   // bancos cuja fatura em PDF ainda não foi testada: aviso para mandar um exemplo
-  const TESTED_BANKS = /ita[uú]/i;
+  const TESTED_BANKS = /ita[uú]|inter\b|bradesco/i;
   function renderBankNote() {
     const pend = cardsList().filter(c => !c.partner && !TESTED_BANKS.test(c.name + " " + (c.alias || ""))).map(c => c.name);
     let seen = []; try { seen = JSON.parse(localStorage.getItem("lc:bankNoteOk")) || []; } catch (e) {}
@@ -1488,11 +1489,19 @@ html.privacy .story-card .v { filter: blur(10px); }
       });
       for (const r of rows) {
         // numa mesma linha podem estar duas colunas: data · estabelecimento · valor, uma depois da outra
-        const toks = r.items.sort((a, b) => a.x - b.x).flatMap(t => t.str.trim().split(/\s{2,}/).map(x => x.trim()));
+        // formatos de banco: "20 de abr. 2026" vira 20/04; "R$ 12,30" vira 12,30; "+ R$ 50,00" (crédito/pagamento) vira negativo
+        const MESES = { jan: 1, fev: 2, mar: 3, abr: 4, mai: 5, jun: 6, jul: 7, ago: 8, set: 9, out: 10, nov: 11, dez: 12 };
+        const norm = (x) => x.replace(/^(\d{1,2}) de (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?\s+\d{4}$/i, (m, d, mo) => `${String(d).padStart(2, "0")}/${String(MESES[mo.toLowerCase()]).padStart(2, "0")}`)
+          .replace(/^\+\s*R\$\s*/, "-").replace(/^-?\s*R\$\s*/, (m) => m.trim().startsWith("-") ? "-" : "");
+        // pedaços colados (mesma palavra quebrada pelo PDF, ex.: "TOTALP" + "ASS") voltam a ser uma palavra
+        const merged = [];
+        r.items.sort((a, b) => a.x - b.x).forEach(t => { const pv = merged[merged.length - 1]; if (pv && pv.w && t.x - (pv.x + pv.w) < 0.8 && !/\s$/.test(pv.str) && !/^\s/.test(t.str)) { pv.str += t.str; pv.w = t.x + (t.w || 0) - pv.x; } else merged.push({ ...t }); });
+        const toks = merged.flatMap(t => t.str.trim().split(/\s{2,}/).map(x => norm(x.trim()))).filter(Boolean);
         let cur = null;
-        for (const t of toks) {
+        for (let q = 0; q < toks.length; q++) {
+          const t = toks[q];
           if (!cur) { if (DATE.test(t)) cur = { date: t, desc: [] }; continue; }
-          if (MONEY.test(t)) { const v = Math.round(parseFloat(t.replace(/\./g, "").replace(",", ".")) * 100); if (v > 0 && cur.desc.length) out.push({ date: cur.date, desc: cur.desc.join(" ").replace(/\s+/g, " ").trim(), amount: v }); cur = null; continue; }
+          if (MONEY.test(t)) { const v = toks[q + 1] === "-" ? -1 : Math.round(parseFloat(t.replace(/\./g, "").replace(",", ".")) * 100); if (v > 0 && cur.desc.length) out.push({ date: cur.date, desc: cur.desc.filter(x => x !== "-").join(" ").replace(/\s+/g, " ").trim(), amount: v }); cur = null; continue; }
           cur.desc.push(t);
         }
       }
@@ -1510,11 +1519,14 @@ html.privacy .story-card .v { filter: blur(10px); }
   async function readPdf(file) {
     await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
     pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, pages = [];
+    // alguns arquivos chegam com lixo antes do cabeçalho "%PDF": começa a leitura dele
+    let bytes = new Uint8Array(await file.arrayBuffer());
+    for (let k = 0; k < Math.min(bytes.length - 4, 2e6); k++) if (bytes[k] === 37 && bytes[k + 1] === 80 && bytes[k + 2] === 68 && bytes[k + 3] === 70) { if (k) bytes = bytes.slice(k); break; }
+    const doc = await pdfjsLib.getDocument({ data: bytes }).promise, pages = [];
     let text = "";
     for (let n = 1; n <= doc.numPages; n++) {
       const c = await (await doc.getPage(n)).getTextContent();
-      pages.push(c.items.map(i => ({ str: i.str, x: i.transform[4], y: i.transform[5] })));
+      pages.push(c.items.map(i => ({ str: i.str, x: i.transform[4], y: i.transform[5], w: i.width })));
       text += " " + c.items.map(i => i.str).join(" ");
     }
     return { lines: parseFatura(pages), text };
@@ -1530,14 +1542,16 @@ html.privacy .story-card .v { filter: blur(10px); }
       const { lines, text } = await (isImg ? readImage(f) : readPdf(f));
       recon_img = isImg;
       if (!lines.length) { $("rcBody").innerHTML = `<p class="hint">Não encontrei compras nesse arquivo. Ele é a fatura do cartão? Se for print, tente um mais nítido ou o PDF.</p>`; return; }
-      const vm = /Vencimento:?\s*(\d{2})\/(\d{2})\/(\d{4})/i.exec(text), tm = /Total desta fatura\s*([\d.]+,\d{2})/i.exec(text);
+      const vm = /Vencimento[^\d]{0,40}(\d{2})\/(\d{2})\/(\d{4})/i.exec(text), tm = /Total (?:desta fatura|da sua fatura|da fatura em real)\s*(?:R\$\s*)?([\d.]+,\d{2})/i.exec(text);
       const venc = vm ? new Date(+vm[3], +vm[2] - 1, +vm[1]) : today0();
       // qual cartão: pelo nome do banco no PDF; se não achar, o primeiro
-      const low = text.toLowerCase(), cards = cardsList();
-      const card = cards.find(c => (c.alias && new RegExp(c.alias, "i").test(low)) || low.includes(c.name.toLowerCase())) || cards[0];
-      const lm = /Limite total de cr[ée]dito\s*(?:R\$\s*)?([\d.]+,\d{2})/i.exec(text);
+      // o cartão cujo nome (ou o da pessoa, no cartão dela) mais aparece no PDF
+      const low = text.toLowerCase(), cards = cardsList(), hits = (w) => w ? (low.match(new RegExp("\\b" + w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "g")) || []).length : 0;
+      const scored = cards.map(c => ({ c, n: hits(c.name) + (c.alias ? (low.match(new RegExp(c.alias, "gi")) || []).length : 0) + (c.partner ? hits(P()) : 0) })).sort((a, b) => b.n - a.n);
+      const card = (scored[0] && scored[0].n ? scored[0].c : cards[0]);
+      const lm = /Limite (?:total de cr[ée]dito|de cr[ée]dito total|de compras)\s*:?\s*(?:R\$\s*)?([\d.]+,\d{2})/i.exec(text);
       if (lm && card && store) { const lim = Math.round(parseFloat(lm[1].replace(/\./g, "").replace(",", ".")) * 100); if (lim > 0 && !card.limit) saveCardField(card.id, { limit: lim }); }
-      recon = { text, lines, venc, card, total: tm ? Math.round(parseFloat(tm[1].replace(/\./g, "").replace(",", ".")) * 100) : null };
+      recon = { text, lines, venc, card, file: f, total: tm ? Math.round(parseFloat(tm[1].replace(/\./g, "").replace(",", ".")) * 100) : null };
       // em que mês do app está essa fatura: o que tiver mais valores iguais
       const vym = ymOf(venc), cand = [shiftMonth(vym, -2), shiftMonth(vym, -1), vym];
       const score = (M) => { const pool = cardItemsOf(M, card).map(i => i.amount); return lines.filter(l => { const k = pool.indexOf(l.amount); if (k < 0) return false; pool.splice(k, 1); return true; }).length; };
@@ -1569,9 +1583,10 @@ html.privacy .story-card .v { filter: blur(10px); }
     const pdfTot = lines.reduce((a, l) => a + l.amount, 0), appTot = cardItemsOf(M, card).reduce((a, i) => a + i.amount, 0);
     const dd = (d) => d ? ddmm(d) : "sem data";
     const row = (left, name, meta, val, actions) => `<div class="rc-row">${left}<div><div class="name">${name}</div><div class="meta">${meta}</div></div><span class="val num">${val}</span>${actions ? `<div class="row">${actions}</div>` : ""}</div>`;
-    $("rcTitle").textContent = `Fatura ${card ? card.name : ""}`;
-    const tested = card && TESTED_BANKS.test(card.name + " " + (card.alias || ""));
-    let h = (recon_img ? `<p class="where">Lido de imagem: confira se algum valor saiu trocado. O PDF é sempre mais preciso.${recon.total == null ? " Se o print não mostra a fatura inteira, só as compras que aparecem nele são comparadas." : ""}</p>` : "") + (tested ? "" : `<p class="where">Primeira vez com este banco: a leitura foi feita do jeito genérico. Se algo não bater, mande o PDF de exemplo para a Thais encaminhar ao suporte do app e a leitura ser ajustada.</p>`) + `<p class="hint">Vence ${ddmm(recon.venc)} · comparada com as compras de ${card ? cardName(card.method) : "cartão"} pagas em ${ddmm(lastBizDay(M))}.</p>
+    $("rcTitle").textContent = `Fatura ${card ? (card.partner ? cardLabel(card) : card.name) : ""}`;
+    const tested = (card && TESTED_BANKS.test(card.name + " " + (card.alias || ""))) || /ita[uú] cart|bancointer|banco inter|bradesco/i.test(recon.text || "");
+    const pick = cardsList().length > 1 ? `<label class="close-row rc-pick"><span>Comparar com</span><select id="rcCard">${cardsList().map(c => `<option value="${c.id}"${card && c.id === card.id ? " selected" : ""}>${esc(c.partner ? cardLabel(c) : "Cartão " + c.name)}</option>`).join("")}</select></label>` : "";
+    let h = pick + (recon_img ? `<p class="where">Lido de imagem: confira se algum valor saiu trocado. O PDF é sempre mais preciso.${recon.total == null ? " Se o print não mostra a fatura inteira, só as compras que aparecem nele são comparadas." : ""}</p>` : "") + (tested ? "" : `<p class="where">Primeira vez com este banco: a leitura foi feita do jeito genérico. Se algo não bater, mande o PDF de exemplo para a Thais encaminhar ao suporte do app e a leitura ser ajustada.</p>`) + `<p class="hint">Vence ${ddmm(recon.venc)} · comparada com as compras de ${card ? cardName(card.method) : "cartão"} pagas em ${ddmm(lastBizDay(M))}.</p>
       <div class="rc-sum"><div><span>Na fatura</span><b class="num">${fmt(recon.total ?? pdfTot)}</b></div><div><span>No app</span><b class="num">${fmt(appTot)}</b></div></div>`;
     if (!app.length && !pdfLeft.length && !diff.length) h += `<div class="rc-ok">✓ Tudo bateu: ${ok.length} compras iguais.</div>`;
     else h += `<div class="rc-diff">Diferença de ${fmt(Math.abs(appTot - (recon.total ?? pdfTot)))}. Veja abaixo o que não bateu.</div>`;
@@ -1585,6 +1600,14 @@ html.privacy .story-card .v { filter: blur(10px); }
     $("rcBody").innerHTML = h;
   }
   $("rcClose").addEventListener("click", () => $("reconDlg").close());
+  $("rcBody").addEventListener("change", (e) => {
+    if (e.target.id !== "rcCard" || !recon) return;
+    recon.card = cardsList().find(c => c.id === e.target.value);
+    const vym = ymOf(recon.venc), cand = [shiftMonth(vym, -2), shiftMonth(vym, -1), vym];
+    const score = (M) => { const pool = cardItemsOf(M, recon.card).map(i => i.amount); return recon.lines.filter(l => { const k = pool.indexOf(l.amount); if (k < 0) return false; pool.splice(k, 1); return true; }).length; };
+    recon.M = cand.reduce((best, M) => score(M) >= score(best) ? M : best, cand[0]);
+    renderRecon();
+  });
   $("rcBody").addEventListener("click", async (e) => {
     if (!recon || !store) return;
     const M = recon.M, del = e.target.closest("[data-rc-del]"), add = e.target.closest("[data-rc-add]"), fix = e.target.closest("[data-rc-fix]"), ed = e.target.closest("[data-rc-edit]");
@@ -2338,8 +2361,8 @@ html.privacy .story-card .v { filter: blur(10px); }
 
   function syncForm() {
     const settle = !!SIMPLE_BASE[form.kind];
-    document.querySelector(".seg").hidden = settle; $("fDesc").closest(".field").hidden = settle && form.kind !== "devo";
-    document.querySelectorAll(".seg [data-kind]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.kind === form.kind)));
+    $("fKind").hidden = settle; $("fDesc").closest(".field").hidden = settle && form.kind !== "devo";
+    document.querySelectorAll("#fKind [data-kind]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.kind === form.kind)));
     const hows = HOWS()[form.kind];
     $("rowHow").hidden = !hows; $("rowSplit").hidden = form.kind === "entrada" || settle || !hasPartner();
     if (hows) {
@@ -2449,9 +2472,9 @@ html.privacy .story-card .v { filter: blur(10px); }
   }
   $("fab").addEventListener("click", () => { form.kind = "gasto"; form.how = "debito"; openForm(); setTimeout(() => $("fDesc").focus(), 50); });
   $("fClose").addEventListener("click", () => $("sheet").close());
-  $("sheet").addEventListener("close", () => { document.querySelector(".seg").hidden = false; $("fDesc").closest(".field").hidden = false; });
+  $("sheet").addEventListener("close", () => { $("fKind").hidden = false; $("fDesc").closest(".field").hidden = false; });
   $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) $("sheet").close(); });
-  document.querySelector(".seg").addEventListener("click", (e) => {
+  $("fKind").addEventListener("click", (e) => {
     const b = e.target.closest("[data-kind]"); if (!b) return;
     form.kind = b.dataset.kind;
     if (!form.editing) $("fDate").value = isoOf(form.kind === "conta" ? nextPayday() : today0());

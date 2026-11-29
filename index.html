@@ -1188,7 +1188,12 @@ html.privacy .story-card .v { filter: blur(10px); }
   const profile = () => state.settings.profile || LEGACY;
   const hasPartner = () => !!profile().partner;
   const P = () => profile().partner || "a outra pessoa";
-  const cardsList = () => profile().cards || [];
+  // quem divide as contas sempre pode lançar um gasto feito no cartão da outra pessoa (vai para o acerto: você manda o dinheiro)
+  const cardsList = () => {
+    const cs = profile().cards || [], n = profile().partner;
+    if (!n || cs.some(c => c.partner)) return cs;
+    return [...cs, { id: "partner", name: n, label: `Cartão de ${n}`, method: `Crédito ${n}`, closing: 25, color: "#5f6a76", tag: n.slice(0, 1).toUpperCase(), partner: true, auto: true }];
+  };
   // o nome exato do cartão; nas contas antigas, também variações como "Crédito Itau"
   const cardOf = (m) => m ? cardsList().find(c => c.method === m) || cardsList().find(c => c.alias && new RegExp(c.alias, "i").test(m)) : undefined;
   const cardMethod = (id) => (cardsList().find(c => c.id === id) || {}).method;
@@ -2232,7 +2237,8 @@ html.privacy .story-card .v { filter: blur(10px); }
     const iOwe = [];
     for (const ym of Object.keys(state.months).sort()) for (const i of itemsOf(ym)) if (i.kind === "owe" && !i.owePaid) iOwe.push([iso(new Date(+ym.slice(0, 4), +ym.slice(5) - 1, i.day || 1)), i.desc, i.amount]);
     if (partnerCard()) for (const ym of Object.keys(state.months).sort()) {
-      const pay = lastBizDay(ym); if (days(pay, t0) > 62) continue;
+      // a fatura é da outra pessoa: vale o pagamento dela (último dia útil do mês do ciclo), não o seu dia de salário
+      const pay = bizBack(new Date(+ym.slice(0, 4), +ym.slice(5), 0)); if (days(pay, t0) > 62) continue;
       for (const i of itemsOf(ym)) if ((i.kind === "fixed" || i.kind === "var") && i.method === partnerCard().method && !i.paid) {
         const mine = i.amount - (i.renan || 0); if (mine > 0) iOwe.push([iso(pay), cleanInstDesc(i.desc), mine]);
       }

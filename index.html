@@ -1377,12 +1377,14 @@ html.privacy .story-card .v { filter: blur(10px); }
     return lastBizDay(isAdvance(i) ? shiftMonth(ym, -1) : ym);
   }
   function renanLedger() {
-    const t0 = today0(), due = [], pays = [], upcoming = [];
+    // conta tudo o que sai na mesma remessa: até o próximo dia de salário (hoje, se hoje for o dia)
+    const t0 = today0(), due = [], pays = [], upcoming = [], sm = salaryMonthOf(t0);
+    const cut = +lastBizDay(sm) === +t0 ? t0 : lastBizDay(shiftMonth(sm, 1));
     for (const ym of Object.keys(state.months).sort()) for (const i of itemsOf(ym)) {
       if (i.kind !== "settle" && !i.renan) continue;
       const d = payDate(i, ym), x = { i, d, ym };
       if (i.kind === "settle") { if (d <= t0) pays.push(x); }
-      else (d <= t0 ? due : upcoming).push(x);
+      else (d <= cut ? due : upcoming).push(x);
     }
     due.sort((a, b) => a.d - b.d); upcoming.sort((a, b) => a.d - b.d); pays.sort((a, b) => b.d - a.d);
     const done = due.filter(x => x.i.renanPaid).sort((a, b) => b.d - a.d), open = due.filter(x => !x.i.renanPaid);
@@ -1390,11 +1392,12 @@ html.privacy .story-card .v { filter: blur(10px); }
     let rest = paid;
     for (const x of open) { const cover = Math.min(rest, x.i.renan); rest -= cover; x.left = x.i.renan - cover; }
     const pending = open.filter(x => x.left > 0);
-    return { pending, done, pays, upcoming, paid, extra: rest, total: pending.reduce((a, x) => a + x.left, 0) - rest };
+    return { cut, pending, done, pays, upcoming, paid, extra: rest, total: pending.reduce((a, x) => a + x.left, 0) - rest };
   }
   function renderRenan() {
     const L = renanLedger();
     countTo($("owed"), Math.max(0, L.total));
+    $("owedLbl").textContent = `${P()} te deve até ${ddmm(L.cut)}`;
     $("owedSub").textContent = L.total < 0 ? `${P()} te pagou ${fmt(-L.total)} a mais.` : L.pending.length ? `${L.pending.length} ${L.pending.length === 1 ? "conta pendente" : "contas pendentes"}. Marque o quadradinho quando ${esc(P())} pagar.` : "Nada pendente.";
     const share0 = (i) => i.renan === i.amount ? `tudo de ${P()}, de ${fmt(i.amount)}` : i.renan === Math.round(i.amount / 2) ? `metade de ${fmt(i.amount)}` : `${Math.round(i.renan / i.amount * 100)}% de ${fmt(i.amount)}`;
     const share = (i) => { const ip = instOf(i); return share0(i) + (ip ? ` · ${ip[0] === ip[1] ? "última parcela" : `parcela ${ip[0]} de ${ip[1]}`}` : isSub(i) ? " · assinatura" : ""); };

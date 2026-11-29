@@ -2151,7 +2151,9 @@ html.privacy .story-card .v { filter: blur(10px); }
     if (!syncData) return;
     const me = acertoLists(), other = syncData.n || P(), sum = (l) => l.reduce((x, r) => x + r[2], 0);
     // o que eu devo (meu app) x o que a outra pessoa diz que eu devo (app dela) — e vice-versa
-    const s1 = matchLists(me.iOwe, syncData.a || []), s2 = matchLists(me.owesMe, syncData.b || []);
+    const ign = new Set(state.settings.syncIgnore || []), keep = (l) => (l || []).filter(x => !ign.has(rowKey(x)));
+    const s1 = matchLists(keep(me.iOwe), keep(syncData.a)), s2 = matchLists(keep(me.owesMe), keep(syncData.b));
+    const del = (x) => `<button class="btn small sq-del" type="button" data-sync-ign="${esc(rowKey(x))}" title="Já está certo: tirar das diferenças">Excluir</button>`;
     const netMine = sum(me.owesMe) - sum(me.iOwe), netTheirs = sum(syncData.b || []) - sum(syncData.a || []);
     const r = (row, act) => `<div class="rc-row"><span class="dchip"><b>${row[0].slice(8, 10)}</b>${MES3[+row[0].slice(5, 7) - 1]}</span><div><div class="name">${esc(row[1])}</div></div><span class="val num">${fmt(row[2])}</span>${act || ""}</div>`;
     let h = `<div class="rc-sum"><div><span>Pelo seu app</span><b class="num">${netMine >= 0 ? `${esc(other)} te deve` : "você deve"} ${fmt(Math.abs(netMine))}</b></div><div><span>Pelo app de ${esc(other)}</span><b class="num">${netTheirs >= 0 ? `${esc(other)} te deve` : "você deve"} ${fmt(Math.abs(netTheirs))}</b></div></div>`;
@@ -2165,13 +2167,14 @@ html.privacy .story-card .v { filter: blur(10px); }
     if (doubts.length) h += `<div class="rc-sec"><h3>É a mesma coisa? (${doubts.length})</h3>${doubts.map(([m, t], k) => `<div class="sync-q"><p>No seu app: <b>${esc(m[1])}</b> ${fmt(m[2])} (${m[0].slice(8, 10)}/${m[0].slice(5, 7)})<br>No app de ${esc(other)}: <b>${esc(t[1])}</b> ${fmt(t[2])} (${t[0].slice(8, 10)}/${t[0].slice(5, 7)})</p><div class="row"><button class="btn small primary" type="button" data-sq-yes="${k}">Sim, é a mesma</button><button class="btn small" type="button" data-sq-no="${k}">Não</button></div></div>`).join("")}</div>`;
     const onlyT = s1.onlyTheirs.filter(x => !asked.has(rowKey(x)));
     const opts = s1.onlyMine.map((m, k) => `<option value="${k}">${esc(m[1])} · ${fmt(m[2])} (${m[0].slice(8, 10)}/${m[0].slice(5, 7)})</option>`).join("");
-    if (onlyT.length) h += `<div class="rc-sec"><h3>${esc(other)} diz que você deve. Já está no seu app? (${onlyT.length})</h3>${onlyT.map(x => { const k = s1.onlyTheirs.indexOf(x); return r(x, `<div class="row">${opts ? `<select class="sq-pick" data-sq-pick="${k}"><option value="">Já está, é este…</option>${opts}</select>` : ""}<button class="btn small primary" type="button" data-sync-owe="${k}">Não está: anotar que eu devo</button></div>`); }).join("")}</div>`;
-    if (om1.length) h += `<div class="rc-sec"><h3>Você anotou que deve, e não está no app de ${esc(other)} (${om1.length})</h3>${om1.map(x => r(x)).join("")}<p class="hint">Avise ${esc(other)} para lançar como dividido com você, ou confira se já foi pago.</p></div>`;
-    if (om2.length) h += `<div class="rc-sec"><h3>${esc(other)} te deve no seu app, mas não no app de ${esc(other)} (${om2.length})</h3>${om2.map(x => r(x)).join("")}<p class="hint">Mande para ${esc(other)} conferir: pode faltar lançar do lado de ${esc(other)}.</p></div>`;
-    if (ot2.length) h += `<div class="rc-sec"><h3>No app de ${esc(other)} consta que te deve, e não está no seu (${ot2.length})</h3>${ot2.map(x => r(x)).join("")}<p class="hint">Pode ser algo que você ainda não lançou como dividido.</p></div>`;
+    if (onlyT.length) h += `<div class="rc-sec"><h3>${esc(other)} diz que você deve. Já está no seu app? (${onlyT.length})</h3>${onlyT.map(x => { const k = s1.onlyTheirs.indexOf(x); return r(x, `<div class="row">${opts ? `<select class="sq-pick" data-sq-pick="${k}"><option value="">Já está, é este…</option>${opts}</select>` : ""}<button class="btn small primary" type="button" data-sync-owe="${k}">Não está: anotar que eu devo</button>${del(x)}</div>`); }).join("")}</div>`;
+    if (om1.length) h += `<div class="rc-sec"><h3>Você anotou que deve, e não está no app de ${esc(other)} (${om1.length})</h3>${om1.map(x => r(x, del(x))).join("")}<p class="hint">Avise ${esc(other)} para lançar como dividido com você, ou confira se já foi pago.</p></div>`;
+    if (om2.length) h += `<div class="rc-sec"><h3>${esc(other)} te deve no seu app, mas não no app de ${esc(other)} (${om2.length})</h3>${om2.map(x => r(x, del(x))).join("")}<p class="hint">Mande para ${esc(other)} conferir: pode faltar lançar do lado de ${esc(other)}.</p></div>`;
+    if (ot2.length) h += `<div class="rc-sec"><h3>No app de ${esc(other)} consta que te deve, e não está no seu (${ot2.length})</h3>${ot2.map(x => r(x, del(x))).join("")}<p class="hint">Pode ser algo que você ainda não lançou como dividido.</p></div>`;
     const okN = s1.ok.length + s2.ok.length;
     const okR = [...new Map([...s1.ok, ...s2.ok].map(([a]) => [rowKey(a), a])).values()];
     if (okN) h += `<div class="rc-sec"><details><summary>Bateram (${okR.length})</summary>${okR.map(x => r(x)).join("")}</details></div>`;
+    if (ign.size) h += `<p class="hint">${ign.size} diferença${ign.size > 1 ? "s excluídas" : " excluída"} · <button class="linkbtn" type="button" data-sync-unign>mostrar de novo</button></p>`;
     h += `<p class="hint">Código de ${esc(other)} gerado em ${ddmm(new Date(syncData.at + "T00:00"))}.</p>`;
     syncData._only = s1.onlyTheirs;
     $("syncOut").innerHTML = h;
@@ -2185,10 +2188,12 @@ html.privacy .story-card .v { filter: blur(10px); }
     const y = e.target.closest("[data-sq-yes]"), n = e.target.closest("[data-sq-no]");
     if (y) { const [m, t] = syncQ.doubts[+y.dataset.sqYes]; remember("syncPairs", m, t); toast("Certo, é o mesmo lançamento."); return; }
     if (n) { const [m, t] = syncQ.doubts[+n.dataset.sqNo]; remember("syncNot", m, t); return; }
+    const ig = e.target.closest("[data-sync-ign]"), ui = e.target.closest("[data-sync-unign]");
+    if ((ig || ui) && store) { await store.putSettings({ ...state.settings, syncIgnore: ui ? [] : [...(state.settings.syncIgnore || []), ig.dataset.syncIgn] }); if (ig) toast("Diferença excluída."); setTimeout(renderSync, 200); return; }
     const b = e.target.closest("[data-sync-owe]"); if (!b || !store || !syncData) return;
     const [dt, desc, v] = syncData._only[+b.dataset.syncOwe], ym = dt.slice(0, 7);
     await save(ym, itemsOf(ym).concat({ id: newId(), kind: "owe", desc, amount: v, day: +dt.slice(8, 10), paid: false, owePaid: false }));
-    toast(`Anotado: você deve ${fmt(v)} (${desc}).`); setTimeout(renderSync, 300);
+    toast(`Anotado em "O que eu devo a ${P()}" (aba ${P()}, ${dt.slice(8, 10)}/${dt.slice(5, 7)}): ${fmt(v)}.`); setTimeout(renderSync, 300);
   });
   // ---------- conexão automática: cada app publica o próprio acerto num canal só dos dois e lê o do outro ----------
   const link = () => state.settings.link || null;

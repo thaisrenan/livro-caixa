@@ -382,6 +382,13 @@ button.tile:not(.w2)::after { content: "›"; position: absolute; top: 10px; rig
 .endnote .en-ic, .banknote .en-ic { font-size: 1.3rem; }
 .banknote { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 16px; border: 1px solid var(--tint-violet-line); background: linear-gradient(135deg, var(--accent-soft), var(--sheet) 80%); font-size: var(--fs-sm); line-height: 1.45; }
 .banknote .icon-btn { flex: none; }
+.revnote { width: 100%; text-align: left; color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.revnote .en-go { margin-left: auto; color: var(--muted); font-size: 1.2rem; }
+.rv-item { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.rv-item:last-child { border-bottom: 0; }
+.rv-item p { margin: 0; font-size: var(--fs-sm); color: var(--muted); line-height: 1.45; }
+.rv-item p b { color: var(--ink); }
+.rv-tag { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
 .endnote .en-go { margin-left: auto; color: var(--muted); font-size: 1.2rem; }
 .swipe-hint { text-align: center; font-size: var(--fs-xs); margin: 14px 0 0; opacity: .7; }
 #viewMonth.go-next .bento { animation: from-right .35s var(--ease); } #viewMonth.go-prev .bento { animation: from-left .35s var(--ease); }
@@ -862,6 +869,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   </div>
   <button type="button" class="endnote" id="endNote" hidden></button>
   <div class="banknote" id="bankNote" hidden></div>
+  <button type="button" class="banknote revnote" id="revNote" hidden></button>
   <p class="hint swipe-hint">Arraste para o lado para trocar de mês</p>
   <div id="details" hidden>
 
@@ -1066,6 +1074,13 @@ html.privacy .story-card .v { filter: blur(10px); }
     <div class="panel-head"><h2 id="srTitle">Pesquisar</h2><button class="icon-btn" id="srClose" type="button">Fechar</button></div>
     <div class="sr-box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="srIn" type="search" inputmode="search" autocomplete="off" placeholder="Nome, categoria, cartão ou valor" aria-label="Pesquisar"></div>
     <div id="srOut"></div>
+  </div>
+</dialog>
+
+<dialog id="revDlg" class="box" aria-labelledby="rvTitle">
+  <div class="rep">
+    <div class="panel-head"><h2 id="rvTitle">Revisar lançamentos</h2><button class="icon-btn" id="rvClose" type="button">Fechar</button></div>
+    <div id="rvBody"></div>
   </div>
 </dialog>
 
@@ -1348,7 +1363,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     renderCats(v);
     renderTiles(v);
     renderEndNote(v);
-    renderBankNote(); renderInvite();
+    renderBankNote(); renderInvite(); renderReview();
   }
 
   // ---------- acerto com o Renan: só o que você já pagou ----------
@@ -1548,6 +1563,72 @@ html.privacy .story-card .v { filter: blur(10px); }
   const endText = (e) => `Em ${mName(e.last)} ${e.items.length === 1 ? `acaba a última parcela de ${e.items[0].desc}` : `acabam ${e.items.length} parcelas`}, e sua sobra aumenta ${kfmt(e.total)} a partir de ${monthOnly(e.free)}.`;
   // bancos cuja fatura em PDF ainda não foi testada: aviso para mandar um exemplo
   const TESTED_BANKS = /ita[uú]|inter\b|bradesco/i;
+  // ---------- revisão: acha lançamentos que deixam as contas erradas e corrige com um toque ----------
+  function reviewIssues() {
+    const okSet = new Set(state.settings.reviewOk || []), out = [], ymsAll = Object.keys(state.months).sort();
+    const mdiff = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5) - +a.slice(5));
+    for (const ym of ymsAll) {
+      const list = itemsOf(ym);
+      for (const i of list) {
+        // 1) compra no cartão na fatura errada (pelo fechamento do cartão)
+        if ((i.kind === "var" || i.kind === "fixed") && isCard(i) && i.day && cardOf(i.method) && (!i.inst || /^1\//.test(i.inst))) {
+          const d = itemDate(i, ym), want = cardCycle(i.method, d);
+          if (want !== ym && Math.abs(mdiff(ym, want)) <= 2) out.push({ key: "cyc:" + i.id, ym, i, want, kind: "cycle",
+            text: `<b>${esc(cleanInstDesc(i.desc))}</b> (${fmt(i.amount)}), compra de ${ddmm(d)} no ${esc(cardName(i.method).replace("Fatura ", ""))}, está na fatura paga em ${ddmm(lastBizDay(ym))}. Pelo fechamento do cartão, ela é paga em <b>${ddmm(lastBizDay(want))}</b>${i.inst ? ", e as próximas parcelas vão junto" : ""}.` });
+        }
+        // 2) "devo" que repete uma compra no cartão da outra pessoa (contaria 2 vezes na sobra)
+        if (i.kind === "owe" && !i.owePaid && partnerCard()) {
+          const pc = partnerCard().method;
+          for (const ym2 of [shiftMonth(ym, -1), ym, shiftMonth(ym, 1)]) {
+            const twin = itemsOf(ym2).find(j => (j.kind === "var" || j.kind === "fixed") && j.method === pc && !j.paid && (Math.abs(j.amount - (j.renan || 0) - i.amount) <= 1 || Math.abs(j.amount - i.amount) <= 1));
+            if (twin) { out.push({ key: "dup2:" + i.id, ym, i, kind: "oweTwin", text: `Você anotou que deve <b>${esc(i.desc)}</b> (${fmt(i.amount)}) e também lançou <b>${esc(cleanInstDesc(twin.desc))}</b> no ${esc(cardLabel(partnerCard()))}. Se for a mesma compra, ela sai 2 vezes da sobra.` }); break; }
+          }
+        }
+      }
+      // 3) lançamento repetido no mesmo mês
+      const seen = new Map();
+      for (const i of list) {
+        if (i.kind === "in" && !i.day) continue;
+        const k = [i.kind, fold(i.desc), i.amount, i.day || 0, i.method || "", i.inst || ""].join("|");
+        if (seen.has(k)) out.push({ key: "dup:" + i.id, ym, i, kind: "dup", text: `<b>${esc(i.desc)}</b> (${fmt(i.amount)}${i.day ? `, dia ${pad(i.day)}` : ""}) aparece 2 vezes em ${monthOnly(ym)}.` });
+        else seen.set(k, i);
+      }
+    }
+    return out.filter(x => !okSet.has(x.key));
+  }
+  function renderReview() {
+    const n = reviewIssues().length;
+    $("revNote").hidden = !n;
+    if (n) $("revNote").innerHTML = `<span class="en-ic">🔎</span><span><b>${n} lançamento${n > 1 ? "s" : ""} para revisar.</b> ${n > 1 ? "Podem deixar" : "Pode deixar"} a sobra ou o acerto errados.</span><span class="en-go">›</span>`;
+    if ($("revDlg").open) renderReviewList();
+  }
+  function renderReviewList() {
+    const L = reviewIssues(); state._rev = L;
+    const act = { cycle: "Mover para a fatura certa", oweTwin: "Apagar a anotação", dup: "Apagar a repetida" };
+    const tag = { cycle: "Fatura errada", oweTwin: "Pode contar 2 vezes", dup: "Repetido" };
+    $("rvBody").innerHTML = !L.length ? `<div class="rc-ok">✓ Tudo certo com os lançamentos.</div>` : `<p class="hint">Confira um a um. Se estiver certo do jeito que está, toque em "Está certo" e o app não pergunta de novo.</p>` +
+      L.map((x, k) => `<div class="rv-item"><span class="rv-tag">${tag[x.kind]}</span><p>${x.text}</p><div class="row"><button class="btn small primary" type="button" data-rv-fix="${k}">${act[x.kind]}</button><button class="btn small" type="button" data-rv-ok="${k}">Está certo</button><button class="btn small" type="button" data-rv-open="${k}">Abrir</button></div></div>`).join("");
+  }
+  $("revNote").addEventListener("click", () => { renderReviewList(); $("revDlg").showModal(); });
+  $("rvClose").addEventListener("click", () => $("revDlg").close());
+  $("rvBody").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-rv-fix],[data-rv-ok],[data-rv-open]"); if (!b || !store) return;
+    const x = state._rev[+(b.dataset.rvFix ?? b.dataset.rvOk ?? b.dataset.rvOpen)]; if (!x) return;
+    if (b.dataset.rvOpen != null) { $("revDlg").close(); openForm(x.ym, x.i.id); return; }
+    b.disabled = true;
+    if (b.dataset.rvOk != null) { await store.putSettings({ ...state.settings, reviewOk: [...(state.settings.reviewOk || []), x.key] }); }
+    else if (x.kind === "cycle") {
+      // move a compra (e as parcelas seguintes da mesma série) pelo mesmo número de meses
+      const steps = (+x.want.slice(0, 4) - +x.ym.slice(0, 4)) * 12 + (+x.want.slice(5) - +x.ym.slice(5)), moves = [];
+      for (const ym of Object.keys(state.months)) for (const j of itemsOf(ym)) if (j.id === x.i.id || (x.i.group && j.group === x.i.group && j.inst && ym > x.ym)) moves.push([ym, j]);
+      const next = {}; const get = (ym) => next[ym] || (next[ym] = itemsOf(ym).slice());
+      for (const [ym, j] of moves) get(ym).splice(get(ym).findIndex(t => t.id === j.id), 1);
+      for (const [ym, j] of moves) { const to = shiftMonth(ym, steps), pm = j.id === x.i.id ? ymOf(itemDate(j, ym)) : null; get(to).push({ ...j, pm: pm && pm !== to ? pm : null }); }
+      for (const ym of Object.keys(next)) await save(ym, next[ym]);
+      toast(`Movido para a fatura paga em ${ddmm(lastBizDay(x.want))}.`);
+    } else { await save(x.ym, itemsOf(x.ym).filter(j => j.id !== x.i.id)); toast("Apagado."); }
+    setTimeout(renderReviewList, 300);
+  });
   function renderBankNote() {
     const pend = cardsList().filter(c => !c.partner && !TESTED_BANKS.test(c.name + " " + (c.alias || ""))).map(c => c.name);
     let seen = []; try { seen = JSON.parse(localStorage.getItem("lc:bankNoteOk")) || []; } catch (e) {}
@@ -2163,13 +2244,20 @@ html.privacy .story-card .v { filter: blur(10px); }
   // compara pelo VALOR: 1) o que você já confirmou; 2) mesmo valor (data mais próxima primeiro);
   // 3) um item de um lado igual à soma de 2 ou 3 do outro; 4) valores quase iguais viram pergunta
   const rowKey = (r) => `${r[0]}|${r[2]}|${r[1]}`;
+  // respostas guardadas pelo valor e nome (sem a data), para não perguntar de novo quando a data muda
+  const ansKey = (r) => `${r[2]}|${fold(r[1]).trim()}`;
+  const normAns = (k) => { const m = /^\d{4}-\d{2}-\d{2}\|(-?\d+)\|([\s\S]*)$/.exec(k || ""); return m ? `${m[1]}|${fold(m[2]).trim()}` : k; };
+  const ignKey = (r) => `${r[0].slice(0, 7)}|${ansKey(r)}`;
+  const normIgn = (k) => { const m = /^(\d{4}-\d{2})-\d{2}\|(-?\d+)\|([\s\S]*)$/.exec(k || ""); return m ? `${m[1]}|${m[2]}|${fold(m[3]).trim()}` : k; };
   function matchLists(mine, theirs) {
     const A = mine.map(r => ({ r, d: new Date(r[0] + "T00:00") })), B = theirs.map(r => ({ r, d: new Date(r[0] + "T00:00") })), ok = [], doubt = [];
     const pairs = state.settings.syncPairs || [], take = (a, b) => { ok.push([a.r, b.r]); A.splice(A.indexOf(a), 1); B.splice(B.indexOf(b), 1); };
-    for (const pr of pairs) { const a = A.find(x => rowKey(x.r) === pr.m), b = B.find(x => rowKey(x.r) === pr.t); if (a && b) take(a, b); }
-    const notSame = new Set((state.settings.syncNot || []).map(x => x.m + "§" + x.t));
+    for (const pr of pairs) { const pm = normAns(pr.m), pt = normAns(pr.t), a = A.find(x => ansKey(x.r) === pm), b = B.find(x => ansKey(x.r) === pt); if (a && b) take(a, b); }
+    const nots = (state.settings.syncNot || []).map(x => [normAns(x.m), normAns(x.t)]), notSame = new Set(nots.map(x => x[0] + "§" + x[1]));
+    // quem já ouviu um "não" não vira pergunta de novo com outro valor parecido
+    const saidNo = new Set(nots.flat());
     for (const a of A.slice().sort((x, y) => y.r[2] - x.r[2])) {
-      const c = B.filter(b => Math.abs(b.r[2] - a.r[2]) <= 1 && !notSame.has(rowKey(a.r) + "§" + rowKey(b.r))).sort((x, y) => Math.abs(x.d - a.d) - Math.abs(y.d - a.d))[0];
+      const c = B.filter(b => Math.abs(b.r[2] - a.r[2]) <= 1 && !notSame.has(ansKey(a.r) + "§" + ansKey(b.r))).sort((x, y) => Math.abs(x.d - a.d) - Math.abs(y.d - a.d))[0];
       if (c) take(a, c);
     }
     // somas: um lançamento do seu lado que é a soma de 2 ou 3 do outro (ou o contrário)
@@ -2185,9 +2273,11 @@ html.privacy .story-card .v { filter: blur(10px); }
     };
     sums(A, B, false); sums(B, A, true);
     // dúvida: valores parecidos (até R$ 5 ou 5%) — o app pergunta
+    const usedB = new Set();
     for (const a of A.slice()) {
-      const c = B.filter(b => Math.abs(b.r[2] - a.r[2]) <= Math.max(500, a.r[2] * 0.05) && !notSame.has(rowKey(a.r) + "§" + rowKey(b.r))).sort((x, y) => Math.abs(x.r[2] - a.r[2]) - Math.abs(y.r[2] - a.r[2]))[0];
-      if (c) { doubt.push([a.r, c.r]); }
+      if (saidNo.has(ansKey(a.r))) continue;
+      const c = B.filter(b => !usedB.has(b) && !saidNo.has(ansKey(b.r)) && Math.abs(b.r[2] - a.r[2]) <= Math.max(500, a.r[2] * 0.05)).sort((x, y) => Math.abs(x.r[2] - a.r[2]) - Math.abs(y.r[2] - a.r[2]))[0];
+      if (c) { usedB.add(c); doubt.push([a.r, c.r]); }
     }
     return { ok, doubt, onlyMine: A.map(x => x.r), onlyTheirs: B.map(x => x.r) };
   }
@@ -2202,7 +2292,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     if (!syncData) return;
     const me = acertoLists(), other = syncData.n || P(), sum = (l) => l.reduce((x, r) => x + r[2], 0);
     // o que eu devo (meu app) x o que a outra pessoa diz que eu devo (app dela) — e vice-versa
-    const ign = new Set(state.settings.syncIgnore || []), keep = (l) => (l || []).filter(x => !ign.has(rowKey(x)));
+    const ign = new Set((state.settings.syncIgnore || []).map(normIgn)), keep = (l) => (l || []).filter(x => !ign.has(ignKey(x)));
     // confere só o mês de pagamento escolhido (o que a outra pessoa indicou). Do seu lado entram também o mês
     // anterior e o seguinte, para achar o mesmo valor lançado com outra data, mas só o mês escolhido vira diferença
     const mon = (x) => x[0].slice(0, 7), curM = ymOf(today0());
@@ -2215,7 +2305,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     const shown = (st) => [...new Set([...inM(st.onlyMine), ...st.ok.map(([a]) => a), ...st.doubt.map(([a]) => a)])];
     const mLabel = (m) => `${MES3[+m.slice(5) - 1]}${m.slice(0, 4) !== curM.slice(0, 4) ? " " + m.slice(2, 4) : ""}`;
     const pick = months.length > 1 ? `<div class="sync-m"><span class="flabel">Mês do pagamento</span><div class="chips">${months.map(m => `<button type="button" data-sm="${m}" aria-pressed="${m === syncM}">${mLabel(m)}</button>`).join("")}<button type="button" data-sm="all" aria-pressed="${all}">Todos</button></div></div>` : "";
-    const del = (x) => `<button class="btn small sq-del" type="button" data-sync-ign="${esc(rowKey(x))}" title="Já está certo: tirar das diferenças">Excluir</button>`;
+    const del = (x) => `<button class="btn small sq-del" type="button" data-sync-ign="${esc(ignKey(x))}" title="Já está certo: tirar das diferenças">Excluir</button>`;
     const netMine = sum(shown(s2)) - sum(shown(s1)), netTheirs = sum(inM(keep(syncData.b))) - sum(inM(keep(syncData.a)));
     const r = (row, act) => `<div class="rc-row"><span class="dchip"><b>${row[0].slice(8, 10)}</b>${MES3[+row[0].slice(5, 7) - 1]}</span><div><div class="name">${esc(row[1])}</div></div><span class="val num">${fmt(row[2])}</span>${act || ""}</div>`;
     let h = pick + `<div class="rc-sum"><div><span>Pelo seu app</span><b class="num">${netMine >= 0 ? `${esc(other)} te deve` : "você deve"} ${fmt(Math.abs(netMine))}</b></div><div><span>Pelo app de ${esc(other)}</span><b class="num">${netTheirs >= 0 ? `${esc(other)} te deve` : "você deve"} ${fmt(Math.abs(netTheirs))}</b></div></div>`;
@@ -2241,7 +2331,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     syncData._only = s1.onlyTheirs;
     $("syncOut").innerHTML = h;
   }
-  const remember = async (field, m, t) => { if (!store) return; await store.putSettings({ ...state.settings, [field]: [...(state.settings[field] || []), { m: rowKey(m), t: rowKey(t) }] }); setTimeout(renderSync, 200); };
+  const remember = async (field, m, t) => { if (!store) return; await store.putSettings({ ...state.settings, [field]: [...(state.settings[field] || []), { m: ansKey(m), t: ansKey(t) }] }); setTimeout(renderSync, 200); };
   $("syncOut").addEventListener("change", (e) => {
     const sel = e.target.closest("[data-sq-pick]"); if (!sel || sel.value === "" || !syncData) return;
     remember("syncPairs", syncQ.mineLeft.owe[+sel.value], syncData._only[+sel.dataset.sqPick]); toast("Certo, marcado como o mesmo lançamento.");

@@ -357,7 +357,6 @@ button.tile:not(.w2)::after { content: "›"; position: absolute; top: 10px; rig
 .tprog i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--ring-a), var(--ring-b)); transition: width .9s var(--ease); }
 .tbars { display: flex; align-items: flex-end; justify-content: flex-end; gap: 4px; height: 40px; margin-top: 8px; }
 .tbars i { flex: 1; max-width: 18px; min-height: 3px; border-radius: 4px 4px 2px 2px; background: linear-gradient(var(--ring-b), var(--ring-a)); transform-origin: bottom; animation: rise-bar .7s var(--ease) both; }
-#tPartnerBars i { background: linear-gradient(var(--renan), color-mix(in srgb, var(--renan) 50%, transparent)); }
 .tile.trow { grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 16px; }
 .tile.trow > span:first-child { display: grid; gap: 2px; }
 .tbars.wide { height: 48px; margin: 0; }
@@ -380,7 +379,7 @@ button.tile:not(.w2)::after { content: "›"; position: absolute; top: 10px; rig
 .ringhero.tile .txt .big { display: block; font-size: clamp(1.7rem, 8vw, 2.2rem); }
 .ringhero.tile .sub { margin: 0; font-size: var(--fs-sm); }
 .ringhero.tile .hero-stats { display: none; }
-#tPartnerTile[hidden] ~ #tDailyTile { grid-column: span 2; }
+#tDailyTile { grid-column: span 2; }
 .fabtxt { display: none; }
 .endnote { width: 100%; margin-top: 12px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 13px 14px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--in) 35%, var(--rule)); background: linear-gradient(135deg, var(--in-soft), var(--sheet) 80%); color: var(--ink); font: inherit; font-size: var(--fs-md); line-height: 1.4; animation: up .5s var(--ease) .3s both; }
 .endnote .en-ic, .banknote .en-ic { font-size: 1.3rem; }
@@ -697,7 +696,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   .fab:active { transform: scale(.97); }
   .top h1 { text-align: left; }
   .bento { grid-template-columns: repeat(4, 1fr); }
-  #tPartnerTile[hidden] ~ #tDailyTile { grid-column: auto; }
+  #tDailyTile { grid-column: span 2; }
   /* 4 colunas x 3 linhas: a sobra ocupa duas linhas à esquerda */
   .bento > #hero { grid-row: span 2; align-content: center; }
   .bento > #hero .ring { width: 150px; }
@@ -868,7 +867,6 @@ html.privacy .story-card .v { filter: blur(10px); }
   <button type="button" class="tile" data-open="hIn"><span class="tk">Entra</span><b class="tv num" id="tIn">—</b><small id="tInSub"></small><svg class="spark" id="tInSpark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"></svg></button>
   <button type="button" class="tile" data-open="hBills"><span class="tk" id="tBillsK">Contas do dia</span><b class="tv num" id="tBills">—</b><small id="tBillsSub"></small><span class="tprog"><i id="tBillsBar"></i></span></button>
   <button type="button" class="tile w2" id="tCatsTile" data-open="hCats"><span class="tk">Onde você gasta</span><span class="tmore">ver tudo ›</span><span class="tcats" id="tCats"></span></button>
-  <button type="button" class="tile" id="tPartnerTile" data-go="partner"><span class="tk" id="tPartnerK">Te deve</span><b class="tv num" id="tPartner" style="color:var(--renan)">—</b><small id="tPartnerSub"></small><span class="tbars" id="tPartnerBars"></span></button>
   <button type="button" class="tile" id="tPlanTile" data-plan="1"><span class="tk">Guardar no mês</span><b class="tv num" id="tPlan" style="color:var(--accent)">—</b><small id="tPlanSub"></small><span class="tprog"><i id="tPlanBar"></i></span></button>
   <button type="button" class="tile" data-open="hRes"><span class="tk">Reserva</span><b class="tv num" id="tRes" style="color:var(--accent)">—</b><small id="tResSub"></small><span class="tprog"><i id="tResBar"></i></span></button>
   <button type="button" class="tile" id="tDailyTile" data-open="hDaily"><span class="tk">Débito e PIX</span><b class="tv num" id="tDaily">—</b><small id="tDailySub"></small><span class="tbars" id="tDailyBars"></span></button>
@@ -1557,15 +1555,6 @@ html.privacy .story-card .v { filter: blur(10px); }
     let off = 0;
     $("tCats").innerHTML = !tot ? `<small>Nenhum gasto lançado neste mês.</small>` : `<svg viewBox="0 0 42 42" aria-hidden="true">${cats.map(([, x], k) => { const pc = x / tot * 100, c = `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${k < 4 ? CAT_COLORS[k] : "var(--neutral)"}" stroke-width="6" pathLength="100" stroke-dasharray="${Math.max(0, pc - 0.6).toFixed(2)} ${(100 - pc + 0.6).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" style="animation-delay:${k * 0.08}s"/>`; off += pc; return c; }).join("")}</svg>
       <span class="tchips">${cats.map(([c, x], k) => `<span><b class="dot" style="background:${k < 4 ? CAT_COLORS[k] : "var(--neutral)"}"></b>${esc(c)} ${Math.round(x / tot * 100)}%</span>`).join("")}</span>`;
-    // divisão
-    $("tPartnerTile").hidden = !hasPartner();
-    if (hasPartner()) {
-      const L = renanLedger();
-      $("tPartnerK").textContent = `${P()} te deve`; $("tPartner").textContent = kfmt(Math.max(0, L.total));
-      $("tPartnerSub").textContent = L.pending.length ? `${L.pending.length} ${L.pending.length === 1 ? "pendente" : "pendentes"}` : "nada pendente";
-      const pv = L.pending.slice(-6).map(x => x.left), pmax = Math.max(1, ...pv);
-      $("tPartnerBars").innerHTML = pv.map((x, k) => `<i style="height:${Math.max(8, x / pmax * 100)}%;animation-delay:${k * 0.05}s"></i>`).join("");
-    }
     // reserva
     const bal = reserveBalance();
     $("tRes").textContent = bal == null ? "—" : kfmt(bal);

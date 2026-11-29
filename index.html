@@ -1356,7 +1356,8 @@ html.privacy .story-card .v { filter: blur(10px); }
   // (já aconteceu, mesmo que a fatura ainda vá vencer); contas e parcelas sem data, no dia em que são pagas
   function payDate(i, ym) {
     if (i.kind === "settle") return new Date(+ym.slice(0, 4), +ym.slice(5) - 1, i.day || 1);
-    if (i.kind === "var" && i.day) return itemDate(i, ym);
+    // no cartão vale o dia em que a fatura é paga (o salário daquele ciclo), não o dia da compra
+    if (i.kind === "var" && i.day && !isCard(i)) return itemDate(i, ym);
     if (i.kind === "var" && !isCard(i)) return new Date(+ym.slice(0, 4), +ym.slice(5) - 1, 1);
     return lastBizDay(isAdvance(i) ? shiftMonth(ym, -1) : ym);
   }
@@ -2134,7 +2135,9 @@ html.privacy .story-card .v { filter: blur(10px); }
   // ---------- conferir o acerto entre duas contas (cada uma criptografada: troca-se um código pelo WhatsApp) ----------
   function acertoLists() {
     const L = renanLedger(), t0 = today0(), iso = (d) => isoOf(d);
-    const owesMe = L.pending.map(({ i, d, left }) => [iso(d), cleanInstDesc(i.desc), left]);
+    // o que a outra pessoa me deve, pela data em que eu pago (fatura do cartão no salário do ciclo); inclui o que vence nos próximos 2 meses
+    const owesMe = [...L.pending.map(({ i, d, left }) => [iso(d), cleanInstDesc(i.desc), left]),
+      ...L.upcoming.filter(({ i, d }) => !i.renanPaid && days(t0, d) <= 62).map(({ i, d }) => [iso(d), cleanInstDesc(i.desc), i.renan])];
     // o que eu devo: anotações "devo" ainda não pagas (inclusive com data futura) e, compra por compra,
     // o que usei no cartão da outra pessoa e ainda não mandei o dinheiro (só a minha parte)
     const iOwe = [];
@@ -2142,7 +2145,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     if (partnerCard()) for (const ym of Object.keys(state.months).sort()) {
       const pay = lastBizDay(ym); if (days(pay, t0) > 62) continue;
       for (const i of itemsOf(ym)) if ((i.kind === "fixed" || i.kind === "var") && i.method === partnerCard().method && !i.paid) {
-        const mine = i.amount - (i.renan || 0); if (mine > 0) iOwe.push([iso(i.day ? itemDate(i, ym) : pay), cleanInstDesc(i.desc), mine]);
+        const mine = i.amount - (i.renan || 0); if (mine > 0) iOwe.push([iso(pay), cleanInstDesc(i.desc), mine]);
       }
     }
     return { owesMe, iOwe };

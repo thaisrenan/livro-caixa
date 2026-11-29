@@ -241,6 +241,9 @@ details.how p, details.how small { display: block; margin: 4px 0 0; }
 .frow .name { font-weight: 500; font-size: var(--fs-md); }
 .frow .name small { color: var(--muted); font-weight: 500; font-size: var(--fs-xs); margin-left: 4px; }
 .fpill.inst { color: var(--accent); background: var(--accent-soft); }
+.fpill.sub { color: #0369a1; background: color-mix(in srgb, #0ea5e9 14%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fpill.sub { color: #7dd3fc; } }
+:root[data-theme="dark"] .fpill.sub { color: #7dd3fc; }
 .fpill.inst.last { color: var(--in); background: var(--in-soft); }
 .fpills { display: flex; flex-wrap: wrap; gap: 4px; }
 .fpill { font-size: 0.6875rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: var(--renan); background: var(--renan-soft); }
@@ -1068,6 +1071,9 @@ html.privacy .story-card .v { filter: blur(10px); }
     const a = +(n[1] || n[3]), b = +(n[2] || n[4]);
     return a >= 1 && b >= 2 && a <= b && b <= 48 ? [a, b] : null;
   }
+  // assinatura: categoria Assinaturas, nome de serviço conhecido ou conta fixa no cartão que se repete
+  const SUB_RE = /spotify|netflix|icloud|apple\.com|apple ?one|xbox|game ?pass|microsoft|office 365|amazon ?prime|prime ?video|disney|hbo|\bmax\b|globoplay|deezer|youtube|google ?one|google storage|totalpass|wellhub|gympass|smart ?fit|anthropic|claude|chatgpt|openai|paramount|crunchyroll|star\+|clube livelo|livelo|e-?mail corporativo|escavador|canva|adobe|dropbox|notion|ifood ?club|uber ?one|mubi|apple tv|audible|kindle/i;
+  const isSub = (i) => !instOf(i) && (/assinatura/i.test(i.cat || "") || SUB_RE.test(i.desc || "") || (i.kind === "fixed" && isCard(i) && !!i.group));
   const cleanInstDesc = (t) => String(t).replace(INST_RE, (m) => /^[^\d(]/.test(m) && !/^\s/.test(m) ? m[0] : "").replace(/\s+/g, " ").trim();
   const MES3 = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   const toInput = (c) => (c / 100).toFixed(2).replace(".", ",");
@@ -1211,7 +1217,8 @@ html.privacy .story-card .v { filter: blur(10px); }
       const instPill = ip ? `<span class="fpill inst${last ? " last" : ""}">${last ? "última parcela" : `parcela ${ip[0]} de ${ip[1]}`}</span>` : "";
       const tag = d ? `<span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}</span>` : `<span class="dchip none">${ip ? "parc." : "mensal"}</span>`;
       const mine = i.amount - (i.renan || 0), split = i.renan ? (i.renan >= i.amount ? `tudo de ${P()}` : Math.abs(i.renan * 2 - i.amount) <= 1 ? `metade com ${P()}` : `${Math.round(i.renan / i.amount * 100)}% de ${P()}`) : "";
-      const pills = [instPill, split ? `<span class="fpill${mine ? "" : " all"}">${esc(split)}</span>` : "", today && d && d > today ? `<span class="fpill all">previsto</span>` : ""].join("");
+      const subPill = !ip && isSub(i) ? `<span class="fpill sub">🔁 assinatura</span>` : "";
+      const pills = [instPill, subPill, split ? `<span class="fpill${mine ? "" : " all"}">${esc(split)}</span>` : "", today && d && d > today ? `<span class="fpill all">previsto</span>` : ""].join("");
       return `<div class="line nocheck tap frow" data-edit="${ym}|${i.id}">${tag}
         <div class="fdesc"><div class="name">${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div>${pills ? `<span class="fpills">${pills}</span>` : ""}</div>
         <div class="fval"><span class="val num${mine ? "" : " zero"}">${fmt(mine)}</span>${i.renan ? `<small class="num">de ${fmt(i.amount)}</small>` : ""}</div></div>`;
@@ -1649,7 +1656,7 @@ html.privacy .story-card .v { filter: blur(10px); }
       const novos = idx.map(k => {
         const l = recon.lines[k], d = lineDate(l), ym = ymOf(d), ip = instOf({ desc: l.desc });
         const desc = cleanInstDesc(l.desc.replace(/^[A-Z0-9]{2,5}\s?\*\s?/, "")) || l.desc;
-        return { id: newId(), kind: "var", desc, amount: l.amount, method: recon.card.method, renan: 0, paid: false, inst: ip ? `${ip[0]}/${ip[1]}` : null, day: d.getDate(), pm: ym !== M ? ym : null, cat: window.LivroCaixaImport ? LivroCaixaImport.guessCat(desc) : "Outros" };
+        return { id: newId(), kind: "var", desc, amount: l.amount, method: recon.card.method, renan: 0, paid: false, inst: ip ? `${ip[0]}/${ip[1]}` : null, day: d.getDate(), pm: ym !== M ? ym : null, cat: SUB_RE.test(desc) ? "Assinaturas" : window.LivroCaixaImport ? LivroCaixaImport.guessCat(desc) : "Outros" };
       });
       const before = itemsOf(M);
       await save(M, before.concat(novos));

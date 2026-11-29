@@ -394,6 +394,21 @@
     autoLock();
     return Object.assign(store, {
       secret: () => s.secret,
+      // canal compartilhado entre duas contas (ex.: o acerto da divisão): outro cofre, com uma chave que só as duas têm
+      newLinkKey: () => toUrl(b64(rand(32))),
+      validLinkKey: (k) => validSecret(k),
+      async linkPut(k, doc, obj) {
+        const ls = await openSession(k), r = await seal(ls, obj);
+        await rpc("lc_put", { p_vault: ls.vault, p_token: ls.token, p_doc: doc, p_iv: r.iv, p_data: r.data, p_deleted: false });
+      },
+      async linkGet(k) {
+        const ls = await openSession(k), out = {};
+        for (const row of (await rpc("lc_get", { p_vault: ls.vault, p_since: null })) || []) {
+          if (row.deleted || !row.data) continue;
+          try { out[row.doc_id] = await unseal(ls, row); } catch (e) {}
+        }
+        return out;
+      },
       // código curto do cofre, para comparar aparelhos
       vaultTag: () => s.vault.slice(0, 4).toUpperCase(),
       linkUrl: () => location.origin + location.pathname + "#chave=" + s.secret,

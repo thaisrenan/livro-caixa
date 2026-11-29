@@ -593,6 +593,13 @@ dialog.ask .rep { text-align: center; }
 .sync-step b { font-size: var(--fs-md); display: block; } .sync-step small { font-size: var(--fs-xs); color: var(--muted); }
 .sn { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: var(--fs-sm); color: #fff; background: var(--grad); }
 #syncIn { font-size: var(--fs-sm); resize: vertical; min-height: 56px; }
+.lk-card { padding: 14px; border-radius: 16px; background: linear-gradient(135deg, var(--accent-soft), var(--sheet) 85%); border: 1px solid var(--tint-violet-line); display: grid; gap: 8px; }
+.lk-card.on { background: linear-gradient(135deg, var(--in-soft), var(--sheet) 85%); border-color: color-mix(in srgb, var(--in) 35%, var(--rule)); }
+.lk-card b { font-size: var(--fs-md); } .lk-card p { margin: 0; font-size: var(--fs-sm); color: var(--muted); line-height: 1.45; }
+.lk-code { display: grid; gap: 8px; justify-items: start; margin-top: 4px; }
+.lk-code code { font-size: 0.6875rem; word-break: break-all; background: var(--sheet); border: 1px dashed var(--rule); border-radius: 8px; padding: 8px; user-select: all; width: 100%; }
+.lk-code .qr { width: 160px; }
+.lk-code textarea { width: 100%; }
 /* boas-vindas */
 .welcome { position: fixed; inset: 0; z-index: 105; overflow-y: auto; display: grid; place-items: start center; padding: max(28px, env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px));
   background: radial-gradient(90% 50% at 85% 0%, var(--glow-a), transparent 70%), radial-gradient(80% 45% at 0% 100%, var(--glow-b), transparent 70%), var(--paper); animation: fade .25s ease-out; }
@@ -922,11 +929,14 @@ html.privacy .story-card .v { filter: blur(10px); }
   <section class="block" aria-labelledby="hSync">
     <div class="block-head"><h2 id="hSync">Conferir com a outra pessoa</h2></div>
     <div class="sync-box">
+      <div class="link-box" id="linkBox"></div>
+      <details class="how" id="syncManual"><summary>Conferir trocando um código (sem conectar)</summary>
       <p class="hint" id="syncHint"></p>
       <div class="sync-step"><span class="sn">1</span><div><b>Mande o seu código</b><small>Ele resume o que cada um deve, pelo seu app.</small></div><button class="btn small primary" id="syncShare" type="button">Enviar código</button></div>
       <div class="sync-step"><span class="sn">2</span><div><b id="syncStep2">Cole o código da outra pessoa</b><small>O app compara item por item e mostra o que não bate.</small></div></div>
       <textarea id="syncIn" class="lock-text" rows="2" placeholder="Cole aqui o código que chegou no WhatsApp"></textarea>
       <button class="btn" id="syncGo" type="button">Comparar</button>
+      </details>
       <div id="syncOut"></div>
     </div>
   </section>
@@ -1219,7 +1229,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     $("hRenan").textContent = `Acerto com ${n}`; $("hBal").textContent = `Saldo com ${n}`;
     $("owedLbl").textContent = `${n} te deve hoje`; $("oweAdd").textContent = `+ O que eu devo a ${n}`;
     $("splitLbl").textContent = `Dividir com ${n}`;
-    $("hSync").textContent = `Conferir com ${n}`; $("syncStep2").textContent = `Cole o código de ${n}`;
+    $("hSync").textContent = `Conferir com ${n}`; if (!$("linkBox").innerHTML) renderLink(null); $("syncStep2").textContent = `Cole o código de ${n}`;
     $("syncHint").textContent = `Cada um tem a própria conta, protegida. Para conferir, vocês trocam um código pelo WhatsApp: você manda o seu, ${n} manda o dele, e cada app compara com o que tem.`; $("splitAll").textContent = `É tudo de ${n}`;
   }
   function render() {
@@ -2108,8 +2118,8 @@ html.privacy .story-card .v { filter: blur(10px); }
     h += allOk ? `<div class="rc-ok">✓ Os dois apps batem. ${netMine ? `${netMine > 0 ? `${esc(other)} te paga` : `Você paga a ${esc(other)}`} ${fmt(Math.abs(netMine))} e fica tudo certo.` : "Vocês estão quites."}</div>` : `<div class="rc-diff">Há diferenças. Veja abaixo o que está só em um dos apps.</div>`;
     if (s1.onlyTheirs.length) h += `<div class="rc-sec"><h3>${esc(other)} diz que você deve, e não está no seu app (${s1.onlyTheirs.length})</h3>${s1.onlyTheirs.map((x, k) => r(x, `<div class="row"><button class="btn small primary" type="button" data-sync-owe="${k}">Anotar que eu devo</button></div>`)).join("")}</div>`;
     if (s1.onlyMine.length) h += `<div class="rc-sec"><h3>Você anotou que deve, e não está no app de ${esc(other)} (${s1.onlyMine.length})</h3>${s1.onlyMine.map(x => r(x)).join("")}<p class="hint">Avise ${esc(other)} para lançar como dividido com você, ou confira se já foi pago.</p></div>`;
-    if (s2.onlyMine.length) h += `<div class="rc-sec"><h3>${esc(other)} te deve no seu app, mas não no dele (${s2.onlyMine.length})</h3>${s2.onlyMine.map(x => r(x)).join("")}<p class="hint">Mande para ${esc(other)} conferir: pode faltar lançar do lado dele.</p></div>`;
-    if (s2.onlyTheirs.length) h += `<div class="rc-sec"><h3>No app de ${esc(other)} ele te deve, e não está no seu (${s2.onlyTheirs.length})</h3>${s2.onlyTheirs.map(x => r(x)).join("")}<p class="hint">Pode ser algo que você ainda não lançou como dividido.</p></div>`;
+    if (s2.onlyMine.length) h += `<div class="rc-sec"><h3>${esc(other)} te deve no seu app, mas não no app de ${esc(other)} (${s2.onlyMine.length})</h3>${s2.onlyMine.map(x => r(x)).join("")}<p class="hint">Mande para ${esc(other)} conferir: pode faltar lançar do lado de ${esc(other)}.</p></div>`;
+    if (s2.onlyTheirs.length) h += `<div class="rc-sec"><h3>No app de ${esc(other)} consta que te deve, e não está no seu (${s2.onlyTheirs.length})</h3>${s2.onlyTheirs.map(x => r(x)).join("")}<p class="hint">Pode ser algo que você ainda não lançou como dividido.</p></div>`;
     const okN = s1.ok.length + s2.ok.length;
     if (okN) h += `<div class="rc-sec"><details><summary>Bateram (${okN})</summary>${[...s1.ok, ...s2.ok].map(([a]) => r(a)).join("")}</details></div>`;
     h += `<p class="hint">Código de ${esc(other)} gerado em ${ddmm(new Date(syncData.at + "T00:00"))}.</p>`;
@@ -2121,6 +2131,62 @@ html.privacy .story-card .v { filter: blur(10px); }
     const [dt, desc, v] = syncData._only[+b.dataset.syncOwe], ym = dt.slice(0, 7);
     await save(ym, itemsOf(ym).concat({ id: newId(), kind: "owe", desc, amount: v, day: +dt.slice(8, 10), paid: false, owePaid: false }));
     toast(`Anotado: você deve ${fmt(v)} (${desc}).`); setTimeout(renderSync, 300);
+  });
+  // ---------- conexão automática: cada app publica o próprio acerto num canal só dos dois e lê o do outro ----------
+  const link = () => state.settings.link || null;
+  let linkTimer = null, linkLast = null, linkBusy = false;
+  async function linkSync(force) {
+    const L0 = link(); if (!L0 || !store || linkBusy) return;
+    linkBusy = true;
+    try {
+      const { owesMe, iOwe } = acertoLists(), me = profile().name || store.account() || "";
+      const mine = { n: me, at: isoOf(today0()), ts: Date.now(), a: owesMe, b: iOwe };
+      const sig = JSON.stringify([owesMe, iOwe]);
+      if (force || sig !== linkLast) { await store.linkPut(L0.key, "acerto-" + L0.side, mine); linkLast = sig; }
+      const all = await store.linkGet(L0.key), other = all["acerto-" + (L0.side === "a" ? "b" : "a")];
+      if (other) { syncData = other; renderSync(); }
+      renderLink(other);
+    } catch (e) { renderLink(null, true); }
+    linkBusy = false;
+  }
+  const linkSoon = () => { if (!link()) return; clearTimeout(linkTimer); linkTimer = setTimeout(() => linkSync(false), 2500); };
+  function renderLink(other, failed) {
+    // o passo aberto (código ou campo para colar) continua na tela quando o cartão é redesenhado
+    const keep = $("lkStep") && $("lkStep").innerHTML ? { html: $("lkStep").innerHTML, text: $("lkStep").dataset.text, linked: !!link() } : null;
+    const restore = () => { if (keep && $("lkStep") && (keep.linked === !!link() || /lk-code/.test(keep.html))) { $("lkStep").innerHTML = keep.html; if (keep.text) $("lkStep").dataset.text = keep.text; } };
+    setTimeout(restore, 0);
+    const L0 = link(), n = P();
+    if (!L0) {
+      $("linkBox").innerHTML = `<div class="lk-card"><b>🔗 Conectar com ${esc(n)}</b><p>Conecte uma vez e os dois apps passam a comparar o acerto sozinhos. Só o resumo do que um deve ao outro é compartilhado, criptografado. O resto continua privado.</p>
+        <div class="row"><button class="btn small primary" type="button" data-lk="new">Criar conexão</button><button class="btn small" type="button" data-lk="join">Tenho um código de conexão</button></div>
+        <div id="lkStep"></div></div>`;
+      return;
+    }
+    const when = other && other.ts ? Math.round((Date.now() - other.ts) / 60000) : null;
+    $("linkBox").innerHTML = `<div class="lk-card on"><b>🔗 Conectado com ${esc(L0.with || n)}</b><p>${failed ? "Sem internet agora: mostrando o último acerto conferido." : other ? `Acerto de ${esc(other.n || n)} atualizado ${when < 2 ? "agora" : when < 60 ? `há ${when} min` : when < 1440 ? `há ${Math.round(when / 60)} h` : `em ${ddmm(new Date(other.at + "T00:00"))}`}.` : `Esperando ${esc(n)} abrir o app depois de conectar.`}</p>
+      <div class="row"><button class="btn small" type="button" data-lk="refresh">Atualizar</button><button class="btn small" type="button" data-lk="show">Mostrar código de novo</button><button class="btn small danger" type="button" data-lk="off">Desconectar</button></div><div id="lkStep"></div></div>`;
+  }
+  function showLinkCode(key) {
+    const code = "FINANCE-LINK:" + key, url = location.origin + location.pathname;
+    $("lkStep").innerHTML = `<div class="lk-code"><p>Mande este código para ${esc(P())}. No app de ${esc(P())}: aba com o seu nome${profile().name ? ` (<b>${esc(profile().name)}</b>)` : ""} → <b>Tenho um código de conexão</b>. Ou leia o QR com a câmera.</p><div class="qr" id="lkQr"></div>
+      <code>${code}</code><button class="btn small primary" type="button" data-lk="send">Enviar pelo WhatsApp</button></div>`;
+    loadScript("qrcode.js").then(() => { const q = qrcode(0, "M"); q.addData(code); q.make(); $("lkQr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }).catch(() => { $("lkQr").hidden = true; });
+    $("lkStep").dataset.text = `Vamos conectar o acerto no Finance 🔗\nAbra ${url}, vá na aba da divisão → "Tenho um código de conexão" e cole:\n${code}`;
+  }
+  $("linkBox").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-lk]"); if (!b || !store) return;
+    const act = b.dataset.lk;
+    if (act === "new") { const key = store.newLinkKey(); await store.putSettings({ ...state.settings, link: { key, side: "a", with: P(), at: Date.now() } }); renderLink(null); showLinkCode(key); linkSync(true); return; }
+    if (act === "show") { showLinkCode(link().key); return; }
+    if (act === "send") { const t = $("lkStep").dataset.text; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else navigator.clipboard.writeText(t).then(() => toast("Código copiado. Cole no WhatsApp."), () => {}); return; }
+    if (act === "join") { $("lkStep").innerHTML = `<div class="lk-code"><textarea class="lock-text" id="lkIn" rows="2" placeholder="Cole o código de conexão"></textarea><button class="btn small primary" type="button" data-lk="joingo">Conectar</button></div>`; $("lkIn").focus(); return; }
+    if (act === "joingo") {
+      const m = /FINANCE-LINK:([A-Za-z0-9_-]{43})/.exec(($("lkIn").value || "").replace(/\s+/g, ""));
+      if (!m || !store.validLinkKey(m[1])) { toast("Código inválido. Cole a mensagem inteira."); return; }
+      await store.putSettings({ ...state.settings, link: { key: m[1], side: "b", with: P(), at: Date.now() } }); toast(`Conectado com ${P()}! 🔗`); linkSync(true); return;
+    }
+    if (act === "refresh") { linkSync(true); toast("Atualizando…"); return; }
+    if (act === "off") { if (!confirm(`Desconectar do acerto com ${P()}?`)) return; const { link: _, ...rest } = state.settings; await store.putSettings(rest); syncData = null; $("syncOut").innerHTML = ""; renderLink(null); }
   });
   function renderBalance() {
     const L = renanLedger();
@@ -2376,7 +2442,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   $("tabYear").addEventListener("click", () => setView("year"));
   $("tabArch").addEventListener("click", () => setView("arch"));
   $("tabPlan").addEventListener("click", () => setView("plan"));
-  $("tabPartner").addEventListener("click", () => { if (hasPartner()) setView("partner"); else $("settingsBtn").click(); });
+  $("tabPartner").addEventListener("click", () => { if (hasPartner()) { setView("partner"); renderLink(null); linkSync(false); } else $("settingsBtn").click(); });
 
   // arrastar a tela para o lado troca de mês
   (() => {
@@ -3107,11 +3173,11 @@ html.privacy .story-card .v { filter: blur(10px); }
     el.addEventListener("click", (e) => { if (e.target === el) close(); });
     setTimeout(() => el.querySelector(".wl-go").focus(), 50);
   }
-  const onData = (months) => { state.months = months; render(); };
+  const onData = (months) => { state.months = months; render(); linkSoon(); };
   const onSettings = (s) => { state.settings = s || {}; baseCache.clear(); render(); };
   render();
   LCVault.boot({ onData, onSettings, onStatus: setSync }).then((s) => {
-    store = s; render(); refreshCdi();
+    store = s; render(); refreshCdi(); setTimeout(() => linkSync(false), 1500);
     let onboard = false; try { onboard = JSON.parse(localStorage.getItem("lc:onboard")); } catch (e) {}
     if (onboard && !state.settings.profile) openProfile(true);
     else if (!new URLSearchParams(location.search).get("a")) setTimeout(showWelcome, 450);

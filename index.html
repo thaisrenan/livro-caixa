@@ -2338,7 +2338,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     }
     return { ok, doubt, onlyMine: A.map(x => x.r), onlyTheirs: B.map(x => x.r) };
   }
-  let syncData = null, syncQ = null, syncM = null;
+  let syncData = null, syncQ = null, syncM = null, syncSum = null;
   $("syncGo").addEventListener("click", () => {
     const m = /FINANCE-ACERTO:([A-Za-z0-9+/=]+)/.exec($("syncIn").value.replace(/\s+/g, ""));
     if (!m) { $("syncOut").innerHTML = `<p class="msg">Não achei o código. Cole a mensagem inteira que chegou.</p>`; return; }
@@ -2394,6 +2394,9 @@ html.privacy .story-card .v { filter: blur(10px); }
     if (ign.size) h += `<p class="hint">${ign.size} diferença${ign.size > 1 ? "s excluídas" : " excluída"} · <button class="linkbtn" type="button" data-sync-unign>mostrar de novo</button></p>`;
     h += `<p class="hint">Código de ${esc(other)} gerado em ${ddmm(new Date(syncData.at + "T00:00"))}.</p>`;
     syncData._only = s1.onlyTheirs; syncData._only2 = s2.onlyTheirs;
+    // resumo para o "Saldo com": quantas diferenças ainda faltam resolver com o app da outra pessoa
+    syncSum = { n: allOk ? 0 : doubts.length + onlyT.length + om1.length + om2.length + ot2.length, m: all ? null : syncM, ts: syncData.ts || null };
+    if ($("balBox")) renderBalance();
     $("syncOut").innerHTML = h;
   }
   const remember = async (field, m, t) => { if (!store) return; await store.putSettings({ ...state.settings, [field]: [...(state.settings[field] || []), { m: ansKey(m), t: ansKey(t) }] }); setTimeout(renderSync, 200); };
@@ -2442,6 +2445,8 @@ html.privacy .story-card .v { filter: blur(10px); }
     } catch (e) { renderLink(null, true); }
     linkBusy = false;
   }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) linkSync(false); });
+  setInterval(() => { if (!document.hidden) linkSync(false); }, 60000);
   const linkSoon = () => { if (!link()) return; clearTimeout(linkTimer); linkTimer = setTimeout(() => linkSync(false), 2500); };
   function renderLink(other, failed) {
     // o passo aberto (código ou campo para colar) continua na tela quando o cartão é redesenhado
@@ -2509,8 +2514,12 @@ html.privacy .story-card .v { filter: blur(10px); }
     h += `<div class="line nocheck tap" data-toggle="balMine"><div><div class="name">Você deve a ${esc(P())}</div><div class="meta">${nMine} ${nMine === 1 ? "item" : "itens"} · ${state.open.balMine ? "fechar" : "ver quais"}</div></div><span class="val num" style="color:var(--out)">− ${fmt(mine)}</span></div>`;
     if (state.open.balMine) h += `<div class="sublist">${cardLine}${owes.map(tickOwe).join("")}${!nMine ? `<p class="empty">Nada neste salário.</p>` : ""}</div>`;
     h += `<div class="line nocheck" style="border-top:2px solid var(--ink)"><div><div class="name">${net > 0 ? `${esc(P())} tem que te pagar` : net < 0 ? `Você tem que pagar a ${esc(P())}` : "Vocês estão quites"}</div><div class="meta">no salário de ${ddmm(pay)}</div></div><span class="val num" style="font-family:var(--font-display);font-size:1.3rem;color:${net >= 0 ? "var(--renan)" : "var(--out)"}">${fmt(Math.abs(net))}</span></div>`;
+    // sempre conferido com o app da outra pessoa (conexão automática)
+    if (link()) h += syncSum && syncSum.n ? `<button type="button" class="banknote revnote" data-gosync style="margin-top:12px"><span class="en-ic">⚠️</span><span><b>${syncSum.n} ${syncSum.n === 1 ? "diferença" : "diferenças"} com o app de ${esc(P())}</b>${syncSum.m ? ` em ${monthOnly(syncSum.m)}` : ""}. Toque para conferir e atualizar.</span><span class="en-go">›</span></button>`
+      : syncSum ? `<p class="hint" style="margin-top:10px">✓ Confere com o app de ${esc(P())}${syncSum.ts ? ` · atualizado ${Math.round((Date.now() - syncSum.ts) / 60000) < 2 ? "agora" : `há ${Math.round((Date.now() - syncSum.ts) / 60000)} min`}` : ""}.</p>` : "";
     $("balBox").innerHTML = h;
   }
+  $("balBox").addEventListener("click", (e) => { if (e.target.closest("[data-gosync]")) { $("hSync").scrollIntoView({ behavior: "smooth", block: "start" }); return; } });
   $("balBox").addEventListener("click", (e) => { const b = e.target.closest("[data-bm]"); if (!b) return; balM = b.dataset.bm; renderBalance(); });
   // troca o salário que paga a dívida: mês padrão, o seguinte, o anterior
   $("balBox").addEventListener("click", (e) => {

@@ -587,6 +587,12 @@ dialog.ask .rep { text-align: center; }
 .rc-row .val { font-weight: 600; white-space: nowrap; text-align: right; }
 .rc-row .row { grid-column: 2 / -1; }
 .rc-sec details summary { cursor: pointer; font-size: var(--fs-sm); color: var(--muted); font-weight: 600; padding: 6px 0; }
+/* conferir com a outra pessoa */
+.sync-box { display: grid; gap: 10px; padding: 12px 0; }
+.sync-step { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.sync-step b { font-size: var(--fs-md); display: block; } .sync-step small { font-size: var(--fs-xs); color: var(--muted); }
+.sn { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: var(--fs-sm); color: #fff; background: var(--grad); }
+#syncIn { font-size: var(--fs-sm); resize: vertical; min-height: 56px; }
 /* boas-vindas */
 .welcome { position: fixed; inset: 0; z-index: 105; overflow-y: auto; display: grid; place-items: start center; padding: max(28px, env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px));
   background: radial-gradient(90% 50% at 85% 0%, var(--glow-a), transparent 70%), radial-gradient(80% 45% at 0% 100%, var(--glow-b), transparent 70%), var(--paper); animation: fade .25s ease-out; }
@@ -913,6 +919,18 @@ html.privacy .story-card .v { filter: blur(10px); }
     <div class="row" style="padding:4px 0 8px"><button class="btn" id="oweAdd" type="button">+ O que eu devo</button></div>
   </section>
 
+  <section class="block" aria-labelledby="hSync">
+    <div class="block-head"><h2 id="hSync">Conferir com a outra pessoa</h2></div>
+    <div class="sync-box">
+      <p class="hint" id="syncHint"></p>
+      <div class="sync-step"><span class="sn">1</span><div><b>Mande o seu código</b><small>Ele resume o que cada um deve, pelo seu app.</small></div><button class="btn small primary" id="syncShare" type="button">Enviar código</button></div>
+      <div class="sync-step"><span class="sn">2</span><div><b id="syncStep2">Cole o código da outra pessoa</b><small>O app compara item por item e mostra o que não bate.</small></div></div>
+      <textarea id="syncIn" class="lock-text" rows="2" placeholder="Cole aqui o código que chegou no WhatsApp"></textarea>
+      <button class="btn" id="syncGo" type="button">Comparar</button>
+      <div id="syncOut"></div>
+    </div>
+  </section>
+
   </div>
 
   <dialog id="detail" class="sheet detail" aria-label="Detalhes">
@@ -1200,7 +1218,9 @@ html.privacy .story-card .v { filter: blur(10px); }
     document.querySelectorAll('section[aria-labelledby="hRenan"], section[aria-labelledby="hBal"]').forEach(el => { el.hidden = !on; });
     $("hRenan").textContent = `Acerto com ${n}`; $("hBal").textContent = `Saldo com ${n}`;
     $("owedLbl").textContent = `${n} te deve hoje`; $("oweAdd").textContent = `+ O que eu devo a ${n}`;
-    $("splitLbl").textContent = `Dividir com ${n}`; $("splitAll").textContent = `É tudo de ${n}`;
+    $("splitLbl").textContent = `Dividir com ${n}`;
+    $("hSync").textContent = `Conferir com ${n}`; $("syncStep2").textContent = `Cole o código de ${n}`;
+    $("syncHint").textContent = `Cada um tem a própria conta, protegida. Para conferir, vocês trocam um código pelo WhatsApp: você manda o seu, ${n} manda o dele, e cada app compara com o que tem.`; $("splitAll").textContent = `É tudo de ${n}`;
   }
   function render() {
     baseCache.clear();
@@ -2039,6 +2059,69 @@ html.privacy .story-card .v { filter: blur(10px); }
     }
     return out;
   }
+  // ---------- conferir o acerto entre duas contas (cada uma criptografada: troca-se um código pelo WhatsApp) ----------
+  function acertoLists() {
+    const L = renanLedger(), t0 = today0(), iso = (d) => isoOf(d);
+    const owesMe = L.pending.map(({ i, d, left }) => [iso(d), cleanInstDesc(i.desc), left]);
+    const iOwe = oweList().filter(x => !x.i.owePaid).map(({ i, d }) => [iso(d), i.desc, i.amount]);
+    for (const ym of Object.keys(state.months).sort()) {
+      const d = lastBizDay(ym); if (d > t0 || days(d, t0) > 62 || !partnerCard()) continue;
+      const unpaid = itemsOf(ym).filter(i => (i.kind === "fixed" || i.kind === "var") && i.method === partnerCard().method && !i.paid);
+      if (unpaid.length) iOwe.push([iso(d), cardLabel(partnerCard()), full(unpaid)]);
+    }
+    return { owesMe, iOwe };
+  }
+  const b64e = (t) => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
+  const b64d = (t) => new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)));
+  $("syncShare").addEventListener("click", () => {
+    const { owesMe, iOwe } = acertoLists(), me = profile().name || (store && store.account()) || "";
+    const code = "FINANCE-ACERTO:" + b64e(JSON.stringify({ n: me, at: isoOf(today0()), a: owesMe, b: iOwe }));
+    const sum = (l) => l.reduce((x, r) => x + r[2], 0);
+    const text = `Acerto ${me ? "de " + me : ""} (${ddmm(today0())}): ${P()} me deve ${fmt(sum(owesMe))} e eu devo ${fmt(sum(iOwe))}.\nCole este código no Finance, em ${me || "Divisão"} → Conferir:\n${code}`;
+    if (navigator.share) navigator.share({ text }).catch(() => {}); else navigator.clipboard.writeText(text).then(() => toast("Código copiado. É só colar no WhatsApp."), () => toast("Não consegui copiar."));
+  });
+  // compara duas listas [data, nome, valor]: mesmo valor e data próxima (até 7 dias), senão só o mesmo valor
+  function matchLists(mine, theirs) {
+    const A = mine.map(r => ({ r, d: new Date(r[0] + "T00:00") })), B = theirs.map(r => ({ r, d: new Date(r[0] + "T00:00") })), ok = [];
+    for (const pass of [7, 9999]) for (const a of A.slice()) {
+      const k = B.findIndex(b => Math.abs(b.r[2] - a.r[2]) <= 1 && Math.abs(b.d - a.d) <= pass * 864e5);
+      if (k >= 0) { ok.push([a.r, B[k].r]); B.splice(k, 1); A.splice(A.indexOf(a), 1); }
+    }
+    return { ok, onlyMine: A.map(x => x.r), onlyTheirs: B.map(x => x.r) };
+  }
+  let syncData = null;
+  $("syncGo").addEventListener("click", () => {
+    const m = /FINANCE-ACERTO:([A-Za-z0-9+/=]+)/.exec($("syncIn").value.replace(/\s+/g, ""));
+    if (!m) { $("syncOut").innerHTML = `<p class="msg">Não achei o código. Cole a mensagem inteira que chegou.</p>`; return; }
+    try { syncData = JSON.parse(b64d(m[1])); } catch (e) { $("syncOut").innerHTML = `<p class="msg">Esse código está incompleto. Peça para mandar de novo.</p>`; return; }
+    renderSync();
+  });
+  function renderSync() {
+    if (!syncData) return;
+    const me = acertoLists(), other = syncData.n || P(), sum = (l) => l.reduce((x, r) => x + r[2], 0);
+    // o que eu devo (meu app) x o que a outra pessoa diz que eu devo (app dela) — e vice-versa
+    const s1 = matchLists(me.iOwe, syncData.a || []), s2 = matchLists(me.owesMe, syncData.b || []);
+    const netMine = sum(me.owesMe) - sum(me.iOwe), netTheirs = sum(syncData.b || []) - sum(syncData.a || []);
+    const r = (row, act) => `<div class="rc-row"><span class="dchip"><b>${row[0].slice(8, 10)}</b>${MES3[+row[0].slice(5, 7) - 1]}</span><div><div class="name">${esc(row[1])}</div></div><span class="val num">${fmt(row[2])}</span>${act || ""}</div>`;
+    let h = `<div class="rc-sum"><div><span>Pelo seu app</span><b class="num">${netMine >= 0 ? `${esc(other)} te deve` : "você deve"} ${fmt(Math.abs(netMine))}</b></div><div><span>Pelo app de ${esc(other)}</span><b class="num">${netTheirs >= 0 ? `${esc(other)} te deve` : "você deve"} ${fmt(Math.abs(netTheirs))}</b></div></div>`;
+    const allOk = !s1.onlyMine.length && !s1.onlyTheirs.length && !s2.onlyMine.length && !s2.onlyTheirs.length;
+    h += allOk ? `<div class="rc-ok">✓ Os dois apps batem. ${netMine ? `${netMine > 0 ? `${esc(other)} te paga` : `Você paga a ${esc(other)}`} ${fmt(Math.abs(netMine))} e fica tudo certo.` : "Vocês estão quites."}</div>` : `<div class="rc-diff">Há diferenças. Veja abaixo o que está só em um dos apps.</div>`;
+    if (s1.onlyTheirs.length) h += `<div class="rc-sec"><h3>${esc(other)} diz que você deve, e não está no seu app (${s1.onlyTheirs.length})</h3>${s1.onlyTheirs.map((x, k) => r(x, `<div class="row"><button class="btn small primary" type="button" data-sync-owe="${k}">Anotar que eu devo</button></div>`)).join("")}</div>`;
+    if (s1.onlyMine.length) h += `<div class="rc-sec"><h3>Você anotou que deve, e não está no app de ${esc(other)} (${s1.onlyMine.length})</h3>${s1.onlyMine.map(x => r(x)).join("")}<p class="hint">Avise ${esc(other)} para lançar como dividido com você, ou confira se já foi pago.</p></div>`;
+    if (s2.onlyMine.length) h += `<div class="rc-sec"><h3>${esc(other)} te deve no seu app, mas não no dele (${s2.onlyMine.length})</h3>${s2.onlyMine.map(x => r(x)).join("")}<p class="hint">Mande para ${esc(other)} conferir: pode faltar lançar do lado dele.</p></div>`;
+    if (s2.onlyTheirs.length) h += `<div class="rc-sec"><h3>No app de ${esc(other)} ele te deve, e não está no seu (${s2.onlyTheirs.length})</h3>${s2.onlyTheirs.map(x => r(x)).join("")}<p class="hint">Pode ser algo que você ainda não lançou como dividido.</p></div>`;
+    const okN = s1.ok.length + s2.ok.length;
+    if (okN) h += `<div class="rc-sec"><details><summary>Bateram (${okN})</summary>${[...s1.ok, ...s2.ok].map(([a]) => r(a)).join("")}</details></div>`;
+    h += `<p class="hint">Código de ${esc(other)} gerado em ${ddmm(new Date(syncData.at + "T00:00"))}.</p>`;
+    syncData._only = s1.onlyTheirs;
+    $("syncOut").innerHTML = h;
+  }
+  $("syncOut").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-sync-owe]"); if (!b || !store || !syncData) return;
+    const [dt, desc, v] = syncData._only[+b.dataset.syncOwe], ym = dt.slice(0, 7);
+    await save(ym, itemsOf(ym).concat({ id: newId(), kind: "owe", desc, amount: v, day: +dt.slice(8, 10), paid: false, owePaid: false }));
+    toast(`Anotado: você deve ${fmt(v)} (${desc}).`); setTimeout(renderSync, 300);
+  });
   function renderBalance() {
     const L = renanLedger();
     const owes = oweList(), open = owes.filter(x => !x.i.owePaid), done = owes.filter(x => x.i.owePaid);

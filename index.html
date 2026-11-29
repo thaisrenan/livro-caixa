@@ -1273,8 +1273,12 @@ html.privacy .story-card .v { filter: blur(10px); }
   }
 
   // ---------- acerto com o Renan: só o que você já pagou ----------
+  // quando uma conta dividida passa a contar no acerto: compra com data conta desde o dia da compra
+  // (já aconteceu, mesmo que a fatura ainda vá vencer); contas e parcelas sem data, no dia em que são pagas
   function payDate(i, ym) {
-    if (i.kind === "settle" || (i.kind === "var" && !isCard(i))) return new Date(+ym.slice(0, 4), +ym.slice(5) - 1, i.day || 1);
+    if (i.kind === "settle") return new Date(+ym.slice(0, 4), +ym.slice(5) - 1, i.day || 1);
+    if (i.kind === "var" && i.day) return itemDate(i, ym);
+    if (i.kind === "var" && !isCard(i)) return new Date(+ym.slice(0, 4), +ym.slice(5) - 1, 1);
     return lastBizDay(isAdvance(i) ? shiftMonth(ym, -1) : ym);
   }
   function renanLedger() {

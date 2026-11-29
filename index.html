@@ -973,7 +973,9 @@ html.privacy .story-card .v { filter: blur(10px); }
       <label class="field"><span>Data</span><input id="fDate" type="date"></label>
     </div>
     <div class="field" id="rowHow"><span class="flabel">Como pagou</span><div class="chips" id="fHow"></div></div>
-    <label class="field" id="rowInst" hidden><span>Em quantas vezes</span><input id="fInst" inputmode="numeric" placeholder="1" maxlength="2"></label>
+    <div class="field" id="rowInst" hidden><span>Em quantas vezes</span><input id="fInst" class="lock-text" inputmode="numeric" placeholder="1" maxlength="2" aria-label="Em quantas vezes">
+      <div class="chips" id="fInstMode" hidden><button type="button" data-im="total" aria-pressed="true">O valor é o total da compra</button><button type="button" data-im="parc" aria-pressed="false">O valor é de cada parcela</button></div>
+      <small class="hint" id="instHint"></small></div>
     <div class="field" id="rowScope" hidden><span class="flabel">Aplicar a</span>
       <div class="chips" id="fScope"><button type="button" data-scope="one" aria-pressed="true">Só este mês</button><button type="button" data-scope="next" aria-pressed="false" id="scopeNext">Este e os próximos</button></div>
     </div>
@@ -1714,9 +1716,18 @@ html.privacy .story-card .v { filter: blur(10px); }
         const desc = cleanInstDesc(l.desc.replace(/^[A-Z0-9]{2,5}\s?\*\s?/, "")) || l.desc;
         return { id: newId(), kind: "var", desc, amount: l.amount, method: recon.card.method, renan: 0, paid: false, inst: ip ? `${ip[0]}/${ip[1]}` : null, day: d.getDate(), pm: ym !== M ? ym : null, cat: SUB_RE.test(desc) ? "Assinaturas" : window.LivroCaixaImport ? LivroCaixaImport.guessCat(desc) : "Outros" };
       });
-      const before = itemsOf(M);
-      await save(M, before.concat(novos));
-      toast(novos.length === 1 ? `${novos[0].desc} lançado na fatura.` : `${novos.length} compras lançadas na fatura.`, () => save(M, before));
+      // parcelada (ex.: 3 de 10): lança esta e as próximas, uma por fatura, na mesma série
+      const snap = {}, keepSnap = (ym) => { if (!(ym in snap)) snap[ym] = itemsOf(ym); };
+      const byMonth = { [M]: [] };
+      for (const it of novos) {
+        byMonth[M].push(it);
+        const ip = /^(\d+)\/(\d+)$/.exec(it.inst || ""); if (!ip) continue;
+        const k0 = +ip[1], n = +ip[2]; it.group = newId();
+        for (let j = k0 + 1; j <= n; j++) { const ym = shiftMonth(M, j - k0); (byMonth[ym] = byMonth[ym] || []).push({ ...it, id: newId(), inst: `${j}/${n}`, day: null, pm: null }); }
+      }
+      for (const [ym, list] of Object.entries(byMonth)) { keepSnap(ym); await save(ym, itemsOf(ym).concat(list)); }
+      const nFut = Object.values(byMonth).flat().length - novos.length;
+      toast(`${novos.length === 1 ? `${novos[0].desc} lançado` : `${novos.length} compras lançadas`} na fatura${nFut ? ` (+ ${nFut} ${nFut === 1 ? "parcela futura" : "parcelas futuras"})` : ""}.`, async () => { for (const [ym, list] of Object.entries(snap)) await save(ym, list); });
     }
     if (fix) {
       const v = +fix.dataset.rcVal;
@@ -2546,6 +2557,13 @@ html.privacy .story-card .v { filter: blur(10px); }
     if (Math.abs(i.renan * 2 - i.amount) <= 1) return "half";
     $("fSplitPct").value = Math.round(i.renan / i.amount * 100); return "pct";
   }
+  // parcelado: o valor digitado pode ser o total (divide nas parcelas) ou o de cada parcela
+  function syncInst() {
+    const n = Math.max(1, parseInt($("fInst").value, 10) || 1), v = parseAmount($("fVal").value), mode = form.instMode || "total";
+    $("fInstMode").hidden = n < 2;
+    $("fInstMode").querySelectorAll("[data-im]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.im === mode)));
+    $("instHint").textContent = n < 2 || !(v > 0) ? "" : mode === "total" ? `${n}x de ${fmt(Math.floor(Math.round(v) / n))}${Math.round(v) % n ? " (a primeira um pouco maior)" : ""}, total ${fmt(v)}` : `${n}x de ${fmt(v)}, total ${fmt(Math.round(v) * n)}`;
+  }
   const form = { kind: "gasto", how: "debito", split: "0", editing: null, editDate: null };
   const HOWS = () => {
     const cards = cardsList().filter(c => !c.partner || hasPartner()).map(c => [c.id, cardLabel(c)]);
@@ -2589,6 +2607,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     }
     const onCard = hows && cardMethod(form.how);
     $("rowInst").hidden = !onCard || form.kind !== "gasto" || !!form.editing;
+    syncInst();
     // repetir: contas, entradas e gastos no débito/PIX (no cartão, gasto novo usa parcelas)
     // parcelado (ex.: 1/6): o campo vira "total de parcelas", para estender a série
     const instM = form.editing && /^(\d+)\/(\d+)$/.exec(form.editing.item.inst || "");
@@ -2681,7 +2700,7 @@ html.privacy .story-card .v { filter: blur(10px); }
       $("form").reset();
       $("fRepeat").value = "1";
       $("rowScope").hidden = true; form.scope = "one";
-      form.split = "0";
+      form.split = "0"; form.instMode = "total";
       $("fDate").value = isoOf(form.kind === "conta" ? nextPayday() : today0());
       $("fTitle").textContent = simpleTitle(form.kind) || "Lançar"; $("fDel").hidden = true;
     }
@@ -2700,6 +2719,8 @@ html.privacy .story-card .v { filter: blur(10px); }
   });
   $("fHow").addEventListener("click", (e) => { const b = e.target.closest("[data-how]"); if (b) { form.how = b.dataset.how; syncForm(); } });
   $("fScope").addEventListener("click", (e) => { const b = e.target.closest("[data-scope]"); if (!b) return; form.scope = b.dataset.scope; $("fScope").querySelectorAll("[data-scope]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+  $("fInst").addEventListener("input", syncInst); $("fVal").addEventListener("input", () => { if (!$("rowInst").hidden) syncInst(); });
+  $("fInstMode").addEventListener("click", (e) => { const b = e.target.closest("[data-im]"); if (b) { form.instMode = b.dataset.im; syncInst(); } });
   $("fSplit").addEventListener("click", (e) => { const b = e.target.closest("[data-split]"); if (b) { form.split = b.dataset.split; if (form.split === "pct" && !$("fSplitPct").value) $("fSplitPct").value = 50; syncForm(); if (form.split === "pct") $("fSplitPct").focus(); } });
   $("fDate").addEventListener("change", syncForm);
   $("fDesc").addEventListener("change", () => {
@@ -2830,11 +2851,14 @@ html.privacy .story-card .v { filter: blur(10px); }
         }
         const paidNow = kind === "in" || (kind === "var" && !onCard);
         const group = n > 1 ? newId() : null;
+        // total da compra: divide nas parcelas (a primeira leva os centavos que sobram); valor da parcela: repete
+        const ratio = base.amount ? (base.renan || 0) / base.amount : 0, isTotal = n > 1 && (form.instMode || "total") === "total";
+        const per = isTotal ? Math.floor(base.amount / n) : base.amount, extra = isTotal ? base.amount - per * n : 0;
         for (let k = 0; k < n; k++) {
-          const ym = shiftMonth(p.ym, k);
-          await save(ym, itemsOf(ym).concat({ id: newId(), ...base, inst: n > 1 ? `${k + 1}/${n}` : null, group, paid: paidNow, day: k ? null : base.day, pm: k ? null : base.pm }));
+          const ym = shiftMonth(p.ym, k), amt = per + (k === 0 ? extra : 0);
+          await save(ym, itemsOf(ym).concat({ id: newId(), ...base, amount: amt, renan: Math.round(amt * ratio), inst: n > 1 ? `${k + 1}/${n}` : null, group, paid: paidNow, day: k ? null : base.day, pm: k ? null : base.pm }));
         }
-        toast(n > 1 ? `Lançado em ${n} parcelas.` : "Lançado.");
+        toast(n > 1 ? `Lançado em ${n}x de ${fmt(per)}.` : "Lançado.");
       }
       $("sheet").close();
     } finally { $("fSave").disabled = false; }

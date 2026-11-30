@@ -465,30 +465,49 @@ input[type=file] { display: none; }
 .close-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: var(--fs-md); }
 .close-row input { width: 3.2em; padding: 7px 8px; border: 1px solid var(--rule); border-radius: 9px; background: var(--sheet); text-align: center; }
 .check { display: flex; gap: 8px; align-items: center; }
-.lock { position: fixed; inset: 0; z-index: 100; background: radial-gradient(90% 50% at 85% 0%, var(--glow-a), transparent 70%), radial-gradient(80% 45% at 0% 100%, var(--glow-b), transparent 70%), var(--paper); display: grid; place-items: center; overflow-y: auto;
+.lock { position: fixed; inset: 0; z-index: 100; isolation: isolate; overflow: hidden auto; display: grid; place-items: center; background: var(--paper);
   padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+/* luzes suaves que se movem devagar no fundo */
+.lock::before, .lock::after { content: ""; position: fixed; z-index: -1; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(70px); opacity: .55; pointer-events: none; }
+.lock::before { top: -35vmax; right: -25vmax; background: radial-gradient(circle, var(--ring-a), transparent 65%); animation: drift 18s ease-in-out infinite alternate; }
+.lock::after { bottom: -40vmax; left: -30vmax; background: radial-gradient(circle, var(--ring-b), transparent 65%); animation: drift 22s ease-in-out infinite alternate-reverse; }
+@keyframes drift { to { transform: translate(-6vmax, 5vmax) scale(1.08); } }
 html.locked body { overflow: hidden; }
-.lock-body { width: min(380px, 100%); display: grid; gap: 14px; justify-items: center; text-align: center; animation: up .4s var(--ease); }
-.lock-icon { width: 76px; height: 76px; border-radius: 22px; box-shadow: 0 14px 34px -8px color-mix(in srgb, var(--accent) 60%, transparent); margin-bottom: 8px; animation: float 6s ease-in-out infinite; }
-@keyframes float { 50% { transform: translateY(-4px); } }
-.lock-hello { margin: 0 0 -10px; font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hello); }
+.lock-body { width: min(400px, 100%); display: grid; gap: 12px; justify-items: center; text-align: center; animation: up .5s var(--ease); }
+.lk-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 18px; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; color: var(--ink); }
+.lock-icon { width: 44px; height: 44px; border-radius: 13px; box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+.lock-hello { margin: 0; font-family: var(--font-display); font-size: clamp(1.7rem, 7.5vw, 2.1rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; color: var(--ink); }
 .lock-title { font-size: 1.5rem; letter-spacing: -0.02em; }
-.lock-sub { color: var(--muted); margin: 0; max-width: 34ch; }
+.lock-hello + .lock-title { font-family: var(--font-body); font-size: var(--fs-md); font-weight: 500; letter-spacing: 0; color: var(--muted); margin-top: -4px; }
+.lock-hero { margin: 0; font-family: var(--font-display); font-size: clamp(2.1rem, 10vw, 2.7rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.05;
+  background: linear-gradient(120deg, var(--ink) 30%, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lock-sub { color: var(--muted); margin: 0; max-width: 34ch; line-height: 1.5; }
 .lock-sub:empty { display: none; }
-.lock-safe { margin: 0; font-size: var(--fs-xs); color: var(--muted); }
-.lock-msg { color: var(--out); min-height: 1.3em; margin: 0; font-size: var(--fs-md); }
-.pin-dots { display: flex; gap: 16px; margin: 10px 0 0; }
-.pin-dots i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--muted); transition: background .15s, border-color .15s, transform .2s var(--ease); }
-.pin-dots i.on { background: linear-gradient(135deg, var(--ring-a), var(--ring-b)); border-color: transparent; transform: scale(1.15); box-shadow: 0 0 12px color-mix(in srgb, var(--ring-b) 70%, transparent); }
-.pin-dots.shake { animation: shake .35s; }
+.lk-feats { list-style: none; margin: 4px 0 14px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.lk-feats li { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--sheet) 70%, transparent); border: 1px solid var(--rule); }
+.lock-safe { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: var(--fs-xs); color: var(--muted); }
+.lock-safe svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.lock-msg { color: var(--out); min-height: 1.3em; margin: 0; font-size: var(--fs-md); font-weight: 500; }
+/* PIN: quatro casas que se acendem */
+.pin-dots { display: flex; gap: 12px; margin: 14px 0 0; }
+.pin-dots i { position: relative; width: 50px; height: 58px; border-radius: 16px; border: 1.5px solid var(--rule); background: color-mix(in srgb, var(--sheet) 80%, transparent); transition: border-color .2s, box-shadow .2s, transform .2s var(--ease); }
+.pin-dots i::after { content: ""; position: absolute; inset: 0; margin: auto; width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--ring-a), var(--ring-b)); transform: scale(0); transition: transform .2s var(--ease); }
+.pin-dots i.on { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); transform: translateY(-2px); }
+.pin-dots i.on::after { transform: scale(1); }
+.pin-dots.shake { animation: shake .35s; } .pin-dots.shake i { border-color: var(--out); }
 @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
-.keypad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px 24px; }
-.keypad button { height: 72px; border-radius: 50%; border: 1px solid var(--glass-line); background: var(--glass); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 1.65rem; font-weight: 500; color: var(--ink); box-shadow: var(--shadow); transition: background .1s, transform .1s; }
-.keypad button[data-k="del"] { background: none; border-color: transparent; box-shadow: none; }
-.keypad button:active { background: color-mix(in srgb, var(--accent) 30%, transparent); transform: scale(.92); }
+.keypad { display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 26px; margin-top: 8px; }
+.keypad button { height: 76px; border-radius: 50%; border: 1px solid transparent; background: color-mix(in srgb, var(--sheet) 55%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font-family: var(--font-display); font-size: 1.75rem; font-weight: 500; color: var(--ink); transition: background .15s, transform .1s, border-color .15s; }
+.keypad button:hover { border-color: var(--rule); background: var(--sheet); }
+.keypad button[data-k="del"] { background: none; font-size: 1.4rem; color: var(--muted); }
+.keypad button:active { background: var(--accent-soft); color: var(--accent); transform: scale(.92); }
 .pin-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .lock-links { min-height: 40px; }
 .lock-link { border: 0; background: none; color: var(--accent); font-weight: 600; padding: 10px; }
+@media (min-width: 760px) {
+  .lock-body { padding: 40px 36px 28px; border-radius: 28px; border: 1px solid var(--glass-line); background: var(--glass); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: var(--shadow-lg); }
+}
 .lock-text { color: var(--ink); resize: vertical; }
 .lock-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; width: 100%; }
 .lock-actions.col { flex-direction: column; }

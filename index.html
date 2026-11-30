@@ -1242,7 +1242,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     <p class="hint">Vale só para este mês. O valor sai da sobra, como se fosse uma conta. Deixe em branco para não guardar nada.</p>
     <div class="field money"><b>R$</b><input id="planVal" inputmode="decimal" placeholder="0,00" aria-label="Valor para guardar por mês" autocomplete="off"></div>
     <p class="msg" id="planMsg" role="alert"></p>
-    <div class="lock-actions col"><button class="btn primary" id="planSave" type="button">Salvar</button><button class="btn" id="planCancel" type="button" style="box-shadow:none;background:none;border-color:transparent">Cancelar</button></div>
+    <div class="lock-actions col"><button class="btn primary" id="planSave" type="button">Salvar</button><button class="btn" id="planDone" type="button" hidden>Já guardei esse valor</button><button class="btn" id="planCancel" type="button" style="box-shadow:none;background:none;border-color:transparent">Cancelar</button></div>
   </div>
 </dialog>
 
@@ -1416,7 +1416,10 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     // quanto você quer guardar neste mês (bloco "Guardar no mês"): sai da sobra, só neste mês
     v.plan = (state.settings.savePlans || {})[N] || 0; // só o mês em que você definiu
     // o que já foi lançado como "Guardar" neste salário conta para o valor do mês: só a diferença ainda sai da sobra (sem descontar duas vezes)
-    v.planLeft = Math.max(0, v.plan - full(v.saved));
+    // conta tudo o que entrou na reserva ou nos cofrinhos neste salário: lançamentos de Guardar e acréscimos de saldo
+    v.savedPlan = full(v.saved) + (state.settings.resAdds || []).filter(a => salaryMonthOf(new Date(a.d + "T00:00")) === M).reduce((x, a) => x + a.v, 0);
+    // da sobra sai a meta menos o que já saiu como lançamento de Guardar (o que foi guardado por fora também saiu do seu dinheiro)
+    v.planLeft = Math.max(0, v.plan - full(v.saved)); v.planToGo = Math.max(0, v.plan - v.savedPlan);
     v.left -= v.planLeft;
     return v;
   }
@@ -1460,7 +1463,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("heroPct").innerHTML = future ? `<small>ainda não começou</small>` : v.left < 0 ? `!<small>passou</small>` : `${Math.round(used)}%<small>gasto</small>`;
     // por semana; na última semana antes do salário, o valor da semana é a própria sobra (nunca passa dela)
     const wk = daysLeft >= 7 ? ` · ${fmt(Math.floor(v.left / daysLeft * 7))} por semana` : daysLeft > 1 ? ` · ${fmt(v.left)} nesta última semana` : "";
-    $("heroSub").textContent = (v.carry < 0 ? `Já desconta ${fmt(-v.carry)} que ficou no vermelho em ${monthOnly(v.carryFrom)} · ` : "") + (v.plan ? (v.planLeft ? `Separei ${kfmt(v.planLeft)} para guardar${full(v.saved) ? ` (${kfmt(full(v.saved))} já guardado)` : ""} · ` : `${kfmt(full(v.saved))} já guardado · `) : "") + (v.left <= 0 ? "Não sobra para o mês." : living ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}, até o salário de ${ddmm(v.next)}` : future ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}` : "");
+    $("heroSub").textContent = (v.carry < 0 ? `Já desconta ${fmt(-v.carry)} que ficou no vermelho em ${monthOnly(v.carryFrom)} · ` : "") + (v.plan ? (v.planToGo ? `Separei ${kfmt(v.planToGo)} para guardar${v.savedPlan ? ` (${kfmt(v.savedPlan)} já guardado)` : ""} · ` : `${kfmt(v.savedPlan)} já guardado · `) : "") + (v.left <= 0 ? "Não sobra para o mês." : living ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}, até o salário de ${ddmm(v.next)}` : future ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}` : "");
 
     // entra
     // linha com etiqueta de data, divisão e valor inteiro (fatura e débito/PIX)
@@ -1683,7 +1686,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("tResSub").textContent = vaults().length ? `reserva + ${vaults().length} ${vaults().length === 1 ? "cofrinho" : "cofrinhos"}` : bal == null ? "toque para informar" : `+ ${kfmt(Math.round(bal * (Math.pow(1 + yearRate(), 21 / 252) - 1)))}/mês rendendo`;
     $("tResBar").parentElement.hidden = true;
     // guardar no mês: o valor que você escolheu e quanto já guardou
-    const savedM = full(v.saved);
+    const savedM = v.savedPlan;
     $("tPlan").textContent = v.plan ? kfmt(v.plan) : "Definir";
     $("tPlanSub").textContent = !v.plan ? (savedM ? `${kfmt(savedM)} já guardado` : "toque para escolher um valor") : savedM >= v.plan ? `${kfmt(savedM)} guardado ✓` : savedM ? `${kfmt(savedM)} guardado · faltam ${kfmt(v.plan - savedM)}` : "ainda não guardado · já sai da sobra";
     $("tPlanBar").parentElement.hidden = !v.plan; if (v.plan) $("tPlanBar").style.width = Math.min(100, savedM / v.plan * 100) + "%";
@@ -1699,6 +1702,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const v = (state.settings.savePlans || {})[state.month] || 0;
     $("planTitle").textContent = `Quanto quer guardar em ${monthOnly(state.month)}?`;
     $("planVal").value = v ? toInput(v) : ""; $("planMsg").textContent = "";
+    const mv = monthView(state.month); $("planDone").hidden = !(mv.plan && mv.planToGo);
+    $("planDone").textContent = mv.planToGo ? `Já guardei os ${kfmt(mv.planToGo)} que faltam` : "";
     $("planDlg").showModal(); setTimeout(() => $("planVal").focus(), 50);
   }
   $("planSave").addEventListener("click", async () => {
@@ -1711,6 +1716,13 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("planDlg").close(); toast(val ? `Pronto: ${fmt(val)} saem da sobra de ${mo} para guardar.` : `Sem valor planejado para ${mo}.`);
   });
   $("planCancel").addEventListener("click", () => $("planDlg").close());
+  // guardou por fora (outro app, outro banco, corrigindo o saldo): marca o que falta como guardado neste salário
+  $("planDone").addEventListener("click", async () => {
+    const mv = monthView(state.month); if (!store || !mv.planToGo) return;
+    const d = lastBizDay(mv.M);
+    await store.putSettings({ ...state.settings, resAdds: [...(state.settings.resAdds || []), { d: isoOf(d), v: mv.planToGo }] });
+    $("planDlg").close(); toast("Marcado como guardado.");
+  });
   // ---------- parcelas acabando: quando a última parcela passa, a sobra do mês seguinte aumenta ----------
   // o mês (da aba Mês) em que um lançamento pesa: cartão e contas pagam no salário do fim do mês anterior
   const viewMonthOf = (i, ym) => i.kind === "var" && !isCard(i) ? ym : shiftMonth(ym, 1);
@@ -2356,6 +2368,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const moves = [...v.saved.map(i => [i, "Guardou" + vn(i)]), ...v.taken.map(i => [i, "Retirou" + vn(i)])];
     $("resList").innerHTML = moves.length ? `<div class="flabel" style="margin-top:4px">Neste mês</div>` + moves.map(([i, what]) => `<div class="line nocheck tap" data-edit="${v.M}|${i.id}"><div><div class="name">${what}</div><div class="meta">${i.day ? ddmm(itemDate(i, v.M)) + " · " : ""}${what === "Guardou" ? "saiu do dinheiro do mês" : "entrou no dinheiro do mês"}</div></div><span class="val num">${what === "Guardou" ? "− " : "+ "}${fmt(i.amount)}</span></div>`).join("") : "";
   }
+  // acréscimo de saldo feito à mão (corrigir saldo, cofrinho novo): conta como guardado neste salário
+  const addRes = (v) => v > 0 ? { resAdds: [...(state.settings.resAdds || []).filter(a => days(new Date(a.d + "T00:00"), today0()) < 400), { d: isoOf(today0()), v: Math.round(v) }] } : {};
   let vaultEdit = null; // id do cofrinho aberto para editar, "new" para criar
   function renderVaults() {
     const vs = vaults(), edit = (vt) => `<div class="vt-form"><input class="lock-text" id="vtName" placeholder="Nome, ex.: Nubank" value="${esc(vt ? vt.name : "")}" maxlength="30">
@@ -2382,13 +2396,14 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       if (!name || !(amount >= 0) || !(pct > 0 && pct < 300)) { toast("Preencha o nome, o saldo de hoje e a % do CDI."); return; }
       const now = { amount, date: isoOf(today0()), at: Date.now(), name, pct };
       const list = vaultEdit === "new" ? [...vs, { id: newId(), ...now }] : vs.map(v => v.id === vaultEdit ? { ...v, ...now } : v);
-      vaultEdit = null; await store.putSettings({ ...state.settings, vaults: list }); toast("Cofrinho salvo.");
+      const old = vaultEdit === "new" ? 0 : vaultBalance(vs.find(v => v.id === vaultEdit)).bal;
+      vaultEdit = null; await store.putSettings({ ...state.settings, vaults: list, ...addRes(amount - old) }); toast("Cofrinho salvo.");
     }
   });
   $("resSave").addEventListener("click", () => {
     const val = parseAmount($("resVal").value);
     if (!(val >= 0) || !store) { toast("Digite o valor, por exemplo 2.500,00."); return; }
-    store.putSettings({ ...state.settings, reserveStart: { amount: val, date: isoOf(today0()), at: Date.now() } });
+    store.putSettings({ ...state.settings, reserveStart: { amount: val, date: isoOf(today0()), at: Date.now() }, ...addRes(val - (reserveBalance() || 0)) });
     state.open.resFix = false; $("resVal").value = ""; toast("Saldo da reserva salvo."); render();
   });
   $("resYield").addEventListener("click", (e) => {
@@ -2701,7 +2716,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   function overview(N0) {
     return Array.from({ length: 12 }, (_, k) => {
       const v = monthView(shiftMonth(N0, k)), taken = full(v.taken), saved = full(v.saved);
-      return { N: v.N, M: v.M, entra: v.totIn + taken, gasta: v.myBills + v.mySpent, saved, planLeft: v.planLeft, savePlan: v.plan, sobra: v.left, noIncome: !v.income.length };
+      return { N: v.N, M: v.M, entra: v.totIn + taken, gasta: v.myBills + v.mySpent, saved, planLeft: v.planLeft, planToGo: v.planToGo, savePlan: v.plan, sobra: v.left, noIncome: !v.income.length };
     });
   }
   // ---------- anos: resumo de cada ano (meses de janeiro a dezembro, como na aba Mês), comparação e arquivo ----------
@@ -2821,7 +2836,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     rows.forEach(r => {
       itemsOf(r.M).forEach(i => { if (isReserve(i) && itemDate(i, r.M) > t0) fut.push({ v: i.kind === "invest" ? i.amount : -i.amount, d: itemDate(i, r.M) }); });
       // mês com valor em "Guardar no mês": vale esse valor; sem ele, a % escolhida da sobra daquele mês
-      if ((r.planLeft || r.sug) && lastBizDay(r.M) >= t0) fut.push({ v: r.planLeft || r.sug, d: lastBizDay(r.M) });
+      if (((r.savePlan ? r.planToGo : 0) || r.sug) && lastBizDay(r.M) >= t0) fut.push({ v: (r.savePlan ? r.planToGo : 0) || r.sug, d: lastBizDay(r.M) });
     });
     const Pj = lotsYield([...now, ...fut], end), futIn = fut.reduce((a, l) => a + l.v, 0);
     // "hoje" já inclui o que rendeu até agora; daqui para a frente: o bruto que falta e o IR de tudo

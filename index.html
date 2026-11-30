@@ -1549,8 +1549,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   function payDate(i, ym) {
     if (i.kind === "settle") return new Date(+ym.slice(0, 4), +ym.slice(5) - 1, i.day || 1);
     // no cartão vale o dia em que a fatura é paga (o salário daquele ciclo), não o dia da compra
-    // gasto dividido no débito/PIX: mesma regra das dívidas anotadas (até 7 dias antes do salário entra nele)
-    if (i.kind === "var" && i.day && !isCard(i)) return payRuleDate(itemDate(i, ym));
+    // gasto dividido no débito/PIX: vale o dia em que foi pago; entra no acerto do próximo salário (a mesma remessa)
+    if (i.kind === "var" && i.day && !isCard(i)) return itemDate(i, ym);
     if (i.kind === "var" && !isCard(i)) return new Date(+ym.slice(0, 4), +ym.slice(5) - 1, 1);
     return lastBizDay(isAdvance(i) ? shiftMonth(ym, -1) : ym);
   }

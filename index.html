@@ -1669,7 +1669,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const hist = Array.from({ length: 6 }, (_, k) => monthView(shiftMonth(v.N, k - 5)).totIn), hmax = Math.max(1, ...hist);
     $("tInSpark").innerHTML = `<polyline points="${hist.map((x, k) => `${k * 24},${(26 - x / hmax * 22).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--in)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
     // contas do dia: quantas já foram pagas
-    const groups = [...Object.values(v.cards).map(l => ({ amt: full(l) - renanOf(l), paid: l.every(i => i.paid) })), ...v.bills.map(([i]) => ({ amt: i.amount - (i.renan || 0), paid: !!i.paid }))];
+    const pcm = (partnerCard() || {}).method, pcL = (v.owe.length && pcm && v.cards[pcm]) || [];
+    const groups = [...Object.entries(v.cards).filter(([m]) => !(v.owe.length && m === pcm)).map(([, l]) => ({ amt: full(l) - renanOf(l), paid: l.every(i => i.paid) })), ...v.bills.map(([i]) => ({ amt: i.amount - (i.renan || 0), paid: !!i.paid })),
+      ...(v.owe.length ? [{ amt: full(pcL) - renanOf(pcL) + v.oweOut, paid: pcL.every(i => i.paid) && v.owe.every(i => i.owePaid) }] : [])];
     const np = groups.filter(g => g.paid).length, ap = groups.filter(g => g.paid).reduce((a, g) => a + g.amt, 0);
     $("tBillsK").textContent = `Contas ${ddmm(v.payday)}`; $("tBills").textContent = kfmt(v.myBills);
     $("tBillsSub").textContent = groups.length ? `${np} de ${groups.length} pagas` : "nada lançado";
@@ -1753,7 +1755,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       const list = itemsOf(ym);
       for (const i of list) {
         // 1) compra no cartão na fatura errada (pelo fechamento do cartão)
-        if ((i.kind === "var" || i.kind === "fixed") && isCard(i) && i.day && cardOf(i.method) && (!i.inst || /^1\//.test(i.inst))) {
+        if ((i.kind === "var" || i.kind === "fixed") && isCard(i) && i.day && cardOf(i.method) && !cardOf(i.method).partner && (!i.inst || /^1\//.test(i.inst))) {
           const d = itemDate(i, ym), want = cardCycle(i.method, d);
           if (want !== ym && Math.abs(mdiff(ym, want)) <= 2) out.push({ key: "cyc:" + i.id, ym, i, want, kind: "cycle",
             text: `<b>${esc(cleanInstDesc(i.desc))}</b> (${fmt(i.amount)}), compra de ${ddmm(d)} no ${esc(cardName(i.method).replace("Fatura ", ""))}, está na fatura paga em ${ddmm(lastBizDay(ym))}. Pelo fechamento do cartão, ela é paga em <b>${ddmm(lastBizDay(want))}</b>${i.inst ? ", e as próximas parcelas vão junto" : ""}.` });
@@ -2736,7 +2738,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const rows = overview(`${Y}-01`), cats = {};
     rows.forEach(r => cycleOut(monthView(r.N)).forEach(i => { const c = i.cat || "Outros"; cats[c] = (cats[c] || 0) + i.amount; }));
     const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
-    return { Y, rows, cats, entra: sum("entra"), gasta: sum("gasta"), saved: sum("saved"), sobra: sum("sobra") };
+    return { Y, rows, cats, entra: sum("entra"), gasta: sum("gasta"), saved: sum("savedPlan"), sobra: sum("sobra") };
   }
   function archYears() {
     const ys = new Set();
@@ -2837,7 +2839,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("ySavePct").innerHTML = [0, 30, 50, 70].map(v => `<button type="button" data-pct="${v}" aria-pressed="${v === pct}">${v ? v + "% da sobra" : "Não guardar"}</button>`).join("");
     const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
     const tot = { entra: sum("entra"), gasta: sum("gasta"), saved: sum("saved"), sug: sum("sug"), plan: sum("plan"), sobra: sum("sobra") };
-    const toSave = tot.saved + tot.sug + sum("planLeft"), resNow = reserveBalance();
+    const toSave = rows.reduce((a, r) => a + (r.savedPlan || r.saved || 0) + (r.savePlan ? r.planToGo : r.sug), 0), resNow = reserveBalance();
     $("ySaveTot").textContent = fmt0(toSave);
     const sp = rows.filter(r => r.savePlan).length;
     $("ySaveHint").textContent = (sp ? `${sp === 1 ? "Um mês tem" : `${sp} meses têm`} valor planejado no bloco "Guardar no mês" e ele vale lá; nos outros, a sugestão abaixo. ` : "Quanto da sobra de cada mês ir para a reserva. ") + `${fmt0(toSave)} em 12 meses`;
@@ -3789,7 +3791,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <div class="hm-quick" role="group" aria-label="Lançar">${quick.map(([k, t]) => `<button type="button" data-hnew="${k}">${ico(k)}<span>${t}</span></button>`).join("")}</div>
       <div class="hm-grid">
         <button type="button" data-hgo="bills"><small>Contas ${ddmm(nv.payday)}</small><b class="num">${nv.myBills ? kfmt(nv.myBills) : "—"}</b><span>${nv.myBills ? "no próximo salário" : "nada lançado"}</span></button>
-        <button type="button" data-hgo="month"><small>Gastos da semana</small><b class="num">${kfmt(wk)}</b><span class="${cmp == null ? "" : cmp > 10 ? "up" : cmp < -10 ? "down" : ""}">${cmp == null ? "últimos 7 dias" : cmp === 0 ? "igual à sua média" : `${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da média`}</span></button>
+        <button type="button" data-hgo="month"><small>Gastos da semana</small><b class="num">${kfmt(wk)}</b><span class="${cmp == null ? "" : cmp > 10 ? "up" : cmp < -10 ? "down" : ""}">${!wk ? "nada nos últimos 7 dias" : cmp == null ? "últimos 7 dias" : cmp === 0 ? "igual à sua média" : `${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da média`}</span></button>
       </div>
       ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 3).map(([k, st, t]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span>${esc(t)}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
       <div class="hm-sec"><h3>Últimos</h3><button type="button" class="linkbtn" data-hgo="search">pesquisar</button></div>

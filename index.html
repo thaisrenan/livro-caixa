@@ -1571,10 +1571,14 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     return { cut, pending, done, pays, upcoming, paid, extra: rest, total: pending.reduce((a, x) => a + x.left, 0) - rest };
   }
   $("reportBtn").addEventListener("click", () => {
-    const L = renanLedger();
-    const lines = L.pending.map(({ i, d, left }) => `• ${ddmm(d)} ${i.desc}: ${left < i.renan ? `falta ${fmt(left)} de ${fmt(i.renan)}` : fmt(left)}`);
-    let text = `*Acerto ${P()}*\n\n${lines.join("\n") || "Nada pendente."}\n`;
-    text += `\n*${L.total >= 0 ? `Total que você me deve: ${fmt(L.total)}` : `Eu te devo: ${fmt(-L.total)}`}*`;
+    // o mesmo que aparece em "Em aberto" (ou no salário escolhido): os dois lados e o saldo final
+    const D = balData(balM), nm = (i) => { const ip = instOf(i), d = (ip ? cleanInstDesc(i.desc) : i.desc).replace(/\s*\(?\d+\/\d+\)?\s*$/, ""); return ip ? `${d} (${ip[0]}/${ip[1]})` : d; };
+    const his = D.hisAll.filter(x => !x.i.renanPaid).map(({ i, d, left }) => `• ${ddmm(d)} ${nm(i)}: ${fmt(left != null ? left : i.renan)}`);
+    const mine = [...D.groups.flatMap(g => g.items.filter(i => !i.paid).map(i => `• ${i.day ? ddmm(itemDate(i, g.ym)) : ddmm(lastBizDay(g.ym))} ${nm(i)} (seu cartão): ${fmt(i.amount - (i.renan || 0))}`)),
+      ...D.owes.filter(x => !x.i.owePaid).map(({ i, d }) => `• ${ddmm(d)} ${nm(i)}: ${fmt(i.amount)}`)];
+    let text = `*Acerto ${P()}${D.open ? ` · até ${ddmm(D.L.cut)}` : ` · salário de ${ddmm(D.pay)}`}*\n\n*Você me deve:*\n${his.join("\n") || "Nada."}\nSubtotal: ${fmt(D.his)}\n`;
+    if (mine.length) text += `\n*Eu te devo:*\n${mine.join("\n")}\nSubtotal: ${fmt(D.mine)}\n`;
+    text += `\n*${D.net > 0 ? `Você me paga: ${fmt(D.net)}` : D.net < 0 ? `Eu te pago: ${fmt(-D.net)}` : "Estamos quites"}*`;
     navigator.clipboard.writeText(text).then(() => toast("Resumo copiado. É só colar no WhatsApp."), () => toast("Não consegui copiar."));
   });
 
@@ -2666,10 +2670,10 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   // saldo com a outra pessoa por salário: só o que entra no acerto do dia de salário escolhido
   // acerto com a outra pessoa num lugar só: "Em aberto" (tudo o que falta até o próximo salário) ou um salário escolhido
   let balM = "open";
-  function renderBalance() {
+  // números do acerto ("open" = tudo em aberto até o próximo salário, ou um salário AAAA-MM); usado na tela e no resumo do WhatsApp
+  function balData(bm) {
+    const balM = bm;
     const L = renanLedger(), def = salaryMonthOf(L.cut), open = balM === "open", M = open ? def : balM, pay = lastBizDay(M), prevPay = lastBizDay(shiftMonth(M, -1));
-    const chips = [-3, -2, -1, 0, 1, 2, 3].map(k => shiftMonth(def, k));
-    let h = `<div class="chips mchips" role="group" aria-label="Escolher o salário"><button type="button" data-bm="open" aria-pressed="${open}">Em aberto</button>${chips.map(m => `<button type="button" data-bm="${m}" aria-pressed="${!open && m === M}">${ddmm(lastBizDay(m))}</button>`).join("")}</div>`;
     // o que a outra pessoa te deve
     const hisAll = (open ? L.pending : [...L.pending, ...L.done, ...L.upcoming].filter(x => x.d > prevPay && x.d <= pay)).slice().sort((a, b) => a.d - b.d);
     const his = hisAll.filter(x => !x.i.renanPaid).reduce((a, x) => a + (x.left != null ? x.left : x.i.renan), 0);
@@ -2680,9 +2684,15 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const groups = !pc ? [] : (open ? [-3, -2, -1, 0].map(k => shiftMonth(M, k)) : [M]).map(ym => ({ ym, items: itemsOf(ym).filter(i => isPc(i) && (!open || !i.paid)) })).filter(g => g.items.length);
     const myPart = (l) => l.reduce((a, i) => a + i.amount - (i.renan || 0), 0);
     const mine = full(owes.filter(x => !x.i.owePaid).map(x => x.i)) + groups.reduce((a, g) => a + myPart(g.items.filter(i => !i.paid)), 0), net = his - mine;
+    return { L, def, open, M, pay, hisAll, his, owes, pc, groups, myPart, mine, net };
+  }
+  function renderBalance() {
+    const { L, def, open, M, pay, hisAll, his, owes, pc, groups, myPart, mine, net } = balData(balM);
+    const chips = [-3, -2, -1, 0, 1, 2, 3].map(k => shiftMonth(def, k));
+    let h = `<div class="chips mchips" role="group" aria-label="Escolher o salário"><button type="button" data-bm="open" aria-pressed="${open}">Em aberto</button>${chips.map(m => `<button type="button" data-bm="${m}" aria-pressed="${!open && m === M}">${ddmm(lastBizDay(m))}</button>`).join("")}</div>`;
     // resultado primeiro: quem paga quem
     h += `<div class="bal-net ${net > 0 ? "in" : net < 0 ? "out" : ""}"><span class="hint">${net > 0 ? `${esc(P())} te paga` : net < 0 ? `Você paga a ${esc(P())}` : "Vocês estão quites"}</span><b class="num">${fmt(Math.abs(net))}</b><small>${open ? `tudo em aberto até ${ddmm(L.cut)}` : `no salário de ${ddmm(pay)}`}</small></div>`;
-    const share = (i) => i.renan === i.amount ? `tudo de ${P()}` : i.renan === Math.round(i.amount / 2) ? `metade de ${fmt(i.amount)}` : `${Math.round(i.renan / i.amount * 100)}% de ${fmt(i.amount)}`;
+    const share = (i) => i.renan === i.amount ? `tudo de ${P()}` : Math.abs(i.renan * 2 - i.amount) <= 1 ? `metade de ${fmt(i.amount)}` : `${Math.round(i.renan / i.amount * 100)}% de ${fmt(i.amount)}`;
     const hisLine = ({ i, d, ym, left }) => { const ip = instOf(i); return `<div class="line${i.renanPaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.renanPaid}" aria-label="${esc(P())} pagou ${esc(i.desc)}" data-rpaid="${ym}|${i.id}">${i.renanPaid ? "✓" : ""}</button>
         <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${left != null && left < i.renan && !i.renanPaid ? `falta ${fmt(left)} · ` : ""}${share(i)}${ip ? ` · parcela ${ip[0]} de ${ip[1]}` : ""}</div></div><span class="val num">${fmt(left != null && !i.renanPaid ? left : i.renan)}</span></div>`; };
     const tickOwe = ({ i, d, ym }) => `<div class="line${i.owePaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.owePaid}" aria-label="Paguei ${esc(i.desc)} a ${esc(P())}" data-opaid="${ym}|${i.id}">${i.owePaid ? "✓" : ""}</button>
@@ -3322,7 +3332,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     // editando sem trocar a forma de pagamento: mantém a original (ex.: "PIX ou Transf.")
     if (form.editing && kind !== "in" && howOf(form.editing.item) === form.how) method = form.editing.item.method;
     const pctv = Math.max(0, Math.min(100, parseInt($("fSplitPct").value, 10) || 0));
-    const renan = kind === "in" || !hasPartner() ? 0 : form.split === "all" ? amount : form.split === "half" ? Math.round(amount / 2) : form.split === "pct" ? Math.round(amount * pctv / 100) : 0;
+    const renan = kind === "in" || !hasPartner() ? 0 : form.split === "all" ? amount : form.split === "half" ? ((cardOf(method) || {}).partner ? Math.ceil(amount / 2) : Math.floor(amount / 2)) : form.split === "pct" ? Math.round(amount * pctv / 100) : 0;
     const keep = form.editing && $("fDate").value === form.editDate;
     const base = { kind, desc, amount, method, renan };
     if (!keep) { base.day = p.d.getDate(); base.pm = ymOf(p.d) !== p.ym ? ymOf(p.d) : null; if (kind === "fixed") base.adv = false; }
@@ -3411,7 +3421,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         const per = isTotal ? Math.floor(base.amount / n) : base.amount, extra = isTotal ? base.amount - per * n : 0;
         for (let k = 0; k < n; k++) {
           const ym = shiftMonth(p.ym, k), amt = per + (k === 0 ? extra : 0);
-          await save(ym, itemsOf(ym).concat({ id: newId(), ...base, amount: amt, renan: Math.round(amt * ratio), inst: n > 1 ? `${k + 1}/${n}` : null, group, paid: paidNow, day: k ? null : base.day, pm: k ? null : base.pm }));
+          await save(ym, itemsOf(ym).concat({ id: newId(), ...base, amount: amt, renan: form.split === "half" ? ((cardOf(base.method) || {}).partner ? Math.ceil(amt / 2) : Math.floor(amt / 2)) : Math.round(amt * ratio), inst: n > 1 ? `${k + 1}/${n}` : null, group, paid: paidNow, day: k ? null : base.day, pm: k ? null : base.pm }));
         }
         toast(n > 1 ? `Lançado em ${n}x de ${fmt(per)}.` : "Lançado.");
       }

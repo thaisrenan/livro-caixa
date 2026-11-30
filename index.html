@@ -3336,6 +3336,14 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         if (!ans) return;
         form.scope = ans;
       }
+      // mudou de mês (antecipou ou adiou): pergunta se as próximas parcelas ou repetições andam junto
+      form.shift = 0;
+      const dm = (+p.ym.slice(0, 4) - +ym.slice(0, 4)) * 12 + (+p.ym.slice(5) - +ym.slice(5));
+      if (n && dm) {
+        const ans = await askScope(dm < 0 ? "Antecipar as próximas também?" : "Adiar as próximas também?", `Este lançamento foi ${dm < 0 ? "antecipado" : "adiado"} ${Math.abs(dm)} ${Math.abs(dm) === 1 ? "mês" : "meses"}. "${cleanInstDesc(item.desc)}" tem mais ${n} depois dele.`, n, dm < 0 ? "Antecipar" : "Adiar");
+        if (!ans) return;
+        if (ans === "next") form.shift = dm;
+      }
     }
     $("fSave").disabled = true;
     try {
@@ -3345,6 +3353,13 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         if (p.ym === ym) await save(ym, itemsOf(ym).map(i => i.id === item.id ? merged : i));
         else { await save(ym, itemsOf(ym).filter(i => i.id !== item.id)); await save(p.ym, itemsOf(p.ym).concat(merged)); }
         let more = 0;
+        if (form.shift) {
+          // as próximas da série andam o mesmo número de meses (o dia de cada uma é mantido)
+          const moves = seriesAfter(ym, item), next = {}; const get = (m) => next[m] || (next[m] = itemsOf(m).slice());
+          for (const [m, id] of moves) { const l = get(m), k = l.findIndex(x => x.id === id); if (k >= 0) { const it = l.splice(k, 1)[0]; get(shiftMonth(m, form.shift)).push({ ...it, pm: null }); } }
+          for (const m of Object.keys(next)) await save(m, next[m]);
+          more += moves.length;
+        }
         if (form.scope === "next") {
           // nos meses seguintes muda nome, valor, forma de pagamento e divisão; a data e o "pago" de cada mês ficam
           const { desc: d2, amount: a2, method: m2, renan: r2 } = base;

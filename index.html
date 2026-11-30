@@ -718,6 +718,16 @@ dialog.ask .rep { text-align: center; }
 .vt-new { padding: 12px 0 4px; }
 .res-main { padding-top: 4px; } .res-main .name { font-weight: 700; } .vt-row .name { font-weight: 700; }
 .vt-form { display: grid; gap: 8px; padding: 12px; margin-top: 10px; border: 1px solid var(--rule); border-radius: 14px; }
+@media (max-width: 759px) {
+  #viewYear .hero .big { font-size: clamp(2rem, 9vw, 2.5rem); }
+  #viewYear .hero .sub { font-size: var(--fs-sm); }
+  #viewYear .line { padding: 9px 0; }
+  #viewYear .line .name, #viewYear .line .val { font-size: var(--fs-sm); }
+  #viewYear .importbox { font-size: var(--fs-sm); line-height: 1.45; }
+  #viewYear .block .hint, #viewYear .renan-box .hint { font-size: var(--fs-xs); }
+  #viewYear .chips button { padding: 6px 11px; font-size: var(--fs-xs); }
+  .renan-box .owed.res { font-size: 1.7rem; }
+}
 .rproj-wrap { overflow-x: auto; }
 .rproj { min-width: 330px; font-size: 0.75rem; }
 .rproj-r .neg { color: var(--out); }
@@ -1065,7 +1075,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         <button class="btn primary" id="resSave" type="button">Salvar</button>
       </div>
       <div id="resList"></div>
-      <div class="row">
+      <div class="row" hidden>
         <button class="btn" id="resIn" type="button">Guardar</button>
         <button class="btn" id="resOut" type="button">Retirar</button>
         <button class="btn" id="resFix" type="button">Corrigir saldo</button>
@@ -2430,7 +2440,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     // no topo, o total de todos os bancos; embaixo, cada um
     $("resLbl").textContent = vs.length ? `Total guardado em ${vs.length + 1} lugares` : "Você tem guardado";
     if (bal == null && !vsum) { $("resBal").textContent = "—"; $("resBal")._v = null; } else countTo($("resBal"), (bal || 0) + vsum);
-    $("resMain").innerHTML = vs.length ? `<div class="line nocheck res-main"><div><div class="name">${esc(rname)}</div><div class="meta">${String(yieldCfg().pct).replace(".", ",")}% do CDI · <button type="button" class="linkbtn" style="padding:0" id="resRename">renomear</button></div></div><span class="val num">${bal == null ? "—" : fmt(bal)}</span></div>` : "";
+    // todos os cofrinhos no mesmo formato (o principal não ganha destaque); o detalhe do rendimento fica recolhido
+    const mMonthly = bal == null ? 0 : Math.round(bal * (Math.pow(1 + yearRate(), 21 / 252) - 1));
+    $("resMain").innerHTML = `<div class="flabel" style="margin-top:10px">${vs.length ? "Seus cofrinhos" : "Cofrinho"}</div><div class="line nocheck vt-row res-main"><div><div class="name">${esc(vs.length || state.settings.reserveName ? rname : "Reserva")}</div><div class="meta">${String(yieldCfg().pct).replace(".", ",")}% do CDI${bal == null ? "" : ` · + ${kfmt(mMonthly)}/mês`} · <button type="button" class="linkbtn" style="padding:0" id="resRename">renomear</button> · <button type="button" class="linkbtn" style="padding:0" id="resYTog">${state.open.resY ? "fechar rendimento" : "rendimento"}</button></div></div>
+      <span class="val num">${bal == null ? "—" : fmt(bal)}</span><div class="row vt-act"><button class="btn small" type="button" data-res="resIn">Guardar</button><button class="btn small" type="button" data-res="resOut">Retirar</button><button class="btn small" type="button" data-res="resFix">Corrigir saldo</button></div></div>`;
+    $("resYield").hidden = !state.open.resY;
     $("resSet").hidden = bal != null && !state.open.resFix;
     const pl = reserveBalance.planned || 0;
     $("resSub").textContent = bal == null ? "Quanto tem na caixinha hoje? Digite uma vez, e o app vai somando e tirando." : state.open.resFix ? "Digite o valor que está na caixinha hoje." : pl ? `Programado para os próximos dias: ${pl > 0 ? "+" : "−"} ${fmt(Math.abs(pl))}` : "";
@@ -2451,7 +2465,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const vs = vaults(), edit = (vt) => `<div class="vt-form"><input class="lock-text" id="vtName" placeholder="Nome, ex.: Nubank" value="${esc(vt ? vt.name : "")}" maxlength="30">
         <div class="two"><div class="field money"><b>R$</b><input id="vtAmt" inputmode="decimal" placeholder="Saldo hoje" value="${vt ? toInput(vaultBalance(vt).bal) : ""}"></div><label class="close-row"><span>Rende</span><span><input id="vtPct" inputmode="decimal" value="${vt ? String(vt.pct || 100).replace(".", ",") : "100"}"> % CDI</span></label></div>
         <div class="row"><button class="btn small primary" type="button" data-vt="save">Salvar</button><button class="btn small" type="button" data-vt="cancel">Cancelar</button>${vt ? `<button class="btn small danger" type="button" data-vt="del">Apagar cofrinho</button>` : ""}</div></div>`;
-    let h = vs.length ? `<div class="flabel" style="margin-top:14px">Outros bancos</div>` : "";
+    let h = "";
     h += vs.map(vt => { const b = vaultBalance(vt); return vaultEdit === vt.id ? edit(vt) : `<div class="line nocheck vt-row"><div class="tap" data-vt="edit" data-id="${vt.id}"><div class="name">${esc(vt.name)}</div><div class="meta">${String(vt.pct || 100).replace(".", ",")}% do CDI · + ${kfmt(b.monthly)}/mês${b.planned ? ` · programado ${b.planned > 0 ? "+" : "−"}${kfmt(Math.abs(b.planned))}` : ""}</div></div>
         <span class="val num">${fmt(b.bal)}</span><div class="row vt-act"><button class="btn small" type="button" data-vt="in" data-id="${vt.id}">Guardar</button><button class="btn small" type="button" data-vt="out" data-id="${vt.id}">Retirar</button></div></div>`; }).join("");
     h += vaultEdit === "new" ? edit(null) : `<button class="linkbtn vt-new" type="button" data-vt="new">+ Novo cofrinho (outro banco)</button>`;
@@ -2476,6 +2490,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     }
   });
   $("resMain").addEventListener("click", async (e) => {
+    const rb = e.target.closest("[data-res]"); if (rb) return $(rb.dataset.res).click();
+    if (e.target.closest("#resYTog")) { state.open.resY = !state.open.resY; return render(); }
     if (!e.target.closest("#resRename") || !store) return;
     const n = prompt("Nome desta reserva (ex.: Nubank):", state.settings.reserveName || "");
     if (n == null) return; await store.putSettings({ ...state.settings, reserveName: n.trim().slice(0, 30) || undefined });

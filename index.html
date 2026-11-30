@@ -101,14 +101,15 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 
 /* cabeçalho */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.month { display: flex; align-items: center; gap: 2px; min-width: 0; }
-.top h1 { font-size: clamp(1.3rem, 6.4vw, var(--fs-xl)); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; text-align: center; white-space: nowrap; min-width: 0; }
+.month { display: flex; align-items: center; gap: 0; min-width: 0; flex: 1 1 auto; }
+.top h1 { font-size: clamp(1.1rem, 5.2vw, var(--fs-xl)); overflow: hidden; text-overflow: ellipsis; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; text-align: center; white-space: nowrap; min-width: 0; }
 .top h1 .yr { display: block; font-family: var(--font-body); font-weight: 600; font-size: var(--fs-xs); color: var(--muted); letter-spacing: 0.12em; line-height: 1; margin-top: 1px; }
 .top-actions { display: flex; gap: 6px; flex: none; }
 @media (max-width: 380px) { .top-actions .iconbtn, .navbtn { width: 36px; height: 36px; } }
 .navbtn, .iconbtn { width: 40px; height: 40px; border-radius: 12px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; flex: none; transition: background .15s, color .15s, transform .15s; }
 .navbtn:hover, .iconbtn:hover { background: var(--sheet); color: var(--ink); box-shadow: var(--shadow); }
 .navbtn:active, .iconbtn:active { transform: scale(.92); }
+@media (max-width: 420px) { .navbtn { width: 30px; } .top-actions { gap: 4px; } .top-actions .iconbtn { width: 38px; } }
 .iconbtn { border: 1px solid var(--rule); background: var(--sheet); box-shadow: var(--shadow); }
 #themeBtn svg { transition: transform .5s var(--ease); }
 #themeBtn:hover svg { transform: rotate(-25deg); }
@@ -165,7 +166,7 @@ small.dl.good { color: var(--in); } small.dl.bad { color: var(--out); }
 .block-head { display: flex; justify-content: space-between; align-items: center; padding: 15px 0 10px; border-bottom: 1px solid var(--line); gap: 10px; min-height: 52px; }
 .block-head h2 { font-family: var(--font-body); font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); }
 .block-head .tot { font-weight: 600; font-size: var(--fs-md); white-space: nowrap; }
-section[aria-labelledby="hRenan"], section[aria-labelledby="hBal"] { background: linear-gradient(160deg, var(--tint-teal), var(--sheet) 70%); border-color: var(--tint-teal-line); }
+section[aria-labelledby="hBal"] { background: linear-gradient(160deg, var(--tint-teal), var(--sheet) 70%); border-color: var(--tint-teal-line); }
 section[aria-labelledby="hRes"], section[aria-labelledby="hYield"] { background: linear-gradient(160deg, var(--tint-violet), var(--sheet) 70%); border-color: var(--tint-violet-line); }
 .line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
 .line:last-child { border-bottom: 0; }
@@ -286,11 +287,11 @@ details.how p, details.how small { display: block; margin: 4px 0 0; }
 .ychips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 1px 4px; scrollbar-width: none; }
 .ychips button { flex: none; border: 1px solid var(--rule); background: var(--sheet); color: var(--muted); border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: var(--fs-md); transition: transform .15s; }
 .ychips button:active { transform: scale(.95); }
-.ychips button[aria-pressed="true"] { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
 .ychart { padding: 14px 0 8px; }
 .ychart svg { width: 100%; height: auto; display: block; }
 .ychart text { fill: var(--muted); font-size: 10px; font-family: var(--font-body); }
 .ychart rect { transform-box: fill-box; transform-origin: bottom; animation: rise-bar .7s var(--ease) both; }
+.ychips button[aria-pressed="true"] { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
 @keyframes rise-bar { from { transform: scaleY(0); } }
 .ytable-wrap { overflow-x: auto; margin: 0 -18px; padding: 0 18px; }
 .ytable { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
@@ -386,8 +387,6 @@ button.tile:not(.w2)::after { content: "›"; position: absolute; top: 10px; rig
 .banknote { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 16px; border: 1px solid var(--tint-violet-line); background: linear-gradient(135deg, var(--accent-soft), var(--sheet) 80%); font-size: var(--fs-sm); line-height: 1.45; }
 .banknote .icon-btn { flex: none; }
 .revnote { width: 100%; text-align: left; color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
-.revnote.quiet { background: var(--sheet); border-color: var(--line); color: var(--muted); }
-.revnote.quiet b { color: var(--ink); font-weight: 600; }
 .revnote .en-go { margin-left: auto; color: var(--muted); font-size: 1.2rem; }
 .rv-item { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
 .rv-item:last-child { border-bottom: 0; }
@@ -507,9 +506,10 @@ html.locked body { overflow: hidden; }
   .ringhero.tile .ring { width: 130px; }
   .tabbar { left: 50%; right: auto; transform: translateX(-50%); bottom: 18px; width: 460px; border: 1px solid var(--rule); border-radius: 24px; padding: 8px 10px; box-shadow: var(--shadow-lg); }
   .swipe-hint { display: none; }
-  .stack { display: block; columns: 2; column-gap: 18px; }
-  .stack > * { break-inside: avoid; margin-bottom: 18px; }
-  .stack > .hero, .stack > .ychips, .stack > .story-open { column-span: all; }
+  /* duas colunas em mosaico: cada bloco ocupa a altura que tem e o próximo sobe para o espaço livre (sem buracos) */
+  .stack:not([hidden]), html #details[hidden] { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: 2px; grid-auto-flow: row dense; column-gap: 18px; row-gap: 0; align-items: start; }
+  .stack > *, #details > section { margin: 0 0 18px !important; min-width: 0; }
+  .stack > .hero, .stack > .ychips, .stack > .story-open, .stack > .full, #details > .full { grid-column: 1 / -1; }
   .story-open { justify-self: start; }
   dialog.sheet { margin: auto; border-radius: 22px; border-bottom: 1px solid var(--rule); max-height: 90%; }
   .toast { bottom: 100px; }
@@ -617,6 +617,11 @@ dialog.ask .rep { text-align: center; }
 #syncIn { font-size: var(--fs-sm); resize: vertical; min-height: 56px; }
 .sync-q { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
 .sync-q p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; }
+.bal-net { display: grid; gap: 2px; padding: 6px 0 12px; }
+.bal-net b { font-family: var(--font-display); font-size: 2.2rem; letter-spacing: -.03em; line-height: 1.1; }
+.bal-net.in b { color: var(--renan); } .bal-net.out b { color: var(--out); }
+.bal-net small { font-size: var(--fs-sm); color: var(--muted); }
+#balBox .line.more .name { font-size: var(--fs-sm); color: var(--muted); font-weight: 500; }
 .sync-m { display: grid; gap: 6px; margin-bottom: 10px; }
 .sq-pick { max-width: 100%; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); color: var(--ink); font-size: var(--fs-sm); }
 .lk-card { padding: 14px; border-radius: 16px; background: linear-gradient(135deg, var(--accent-soft), var(--sheet) 85%); border: 1px solid var(--tint-violet-line); display: grid; gap: 8px; }
@@ -726,15 +731,11 @@ html.privacy .story-card .v { filter: blur(10px); }
   .bento > #hero .ring { width: 150px; }
   #tPlanTile { order: 1; } .bento > [data-open="hRes"] { order: 2; } #tCatsTile { order: 3; } #tDailyTile { order: 4; }
   /* Planejar: diagnóstico e limites lado a lado, planos em faixa, formulário ao lado da recomendação */
-  #viewPlan { display: grid; columns: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "diag lim" "plans plans" "form res"; gap: 18px; align-items: start; }
-  #viewPlan > * { margin: 0; }
-  #viewPlan .pl-diag { grid-area: diag; } #viewPlan .pl-lim { grid-area: lim; } #viewPlan .pl-plans { grid-area: plans; }
-  #viewPlan .pl-form { grid-area: form; position: sticky; top: 16px; } #viewPlan .pl-res { grid-area: res; }
+  #viewPlan .pl-plans { grid-column: 1 / -1; }
   #myPlans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
   #myPlans .mp-h, #myPlans .mp-empty { grid-column: 1 / -1; }
   /* listas completas visíveis, em duas colunas */
-  html #details[hidden] { display: block !important; columns: 2; column-gap: 16px; margin-top: 22px; }
-  #details > section { break-inside: avoid; margin-bottom: 16px; }
+  html #details[hidden] { margin-top: 22px; }
   #details > section.flash { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
   .swipe-hint { display: none; }
   .toast { left: calc(50% + 126px); }
@@ -776,29 +777,24 @@ html.privacy .story-card .v { filter: blur(10px); }
       </div>
     </section>
 
-    <section class="block" aria-labelledby="hSave">
+    <section class="block full" aria-labelledby="hSave">
       <div class="block-head"><h2 id="hSave">Sugestão para guardar</h2><span class="tot num" id="ySaveTot"></span></div>
       <div class="renan-box">
         <span class="hint" id="ySaveHint">Quanto da sobra de cada mês ir para a reserva</span>
         <div class="chips" id="ySavePct"></div>
-        <div class="line nocheck"><div><div class="name">Reserva daqui a 12 meses</div><div class="meta" id="yResMeta"></div></div><span class="val num" id="yRes" style="color:var(--accent)">—</span></div>
       </div>
     </section>
-    <section class="block" aria-labelledby="hEnds" id="endsBlock" hidden>
+    <section class="block full" aria-labelledby="hEnds" id="endsBlock" hidden>
       <div class="block-head"><h2 id="hEnds">Parcelas acabando</h2><span class="tot num" id="endsTot" style="color:var(--in)"></span></div>
       <div id="endsList"></div>
     </section>
 
-    <section class="block" aria-labelledby="hYield">
+    <section class="block full" aria-labelledby="hYield">
       <div class="block-head"><h2 id="hYield">Rendimento da reserva</h2><span class="tot num" id="yYieldTot" style="color:var(--in)"></span></div>
       <div id="yYield"></div>
     </section>
 
-    <section class="block" aria-labelledby="hChart">
-      <div class="block-head"><h2 id="hChart">Sobra mês a mês</h2></div>
-      <div class="ychart" id="yChart"></div>
-    </section>
-    <section class="block" aria-labelledby="hTable">
+    <section class="block full" aria-labelledby="hTable">
       <div class="block-head"><h2 id="hTable">Mês a mês</h2><span class="hint">toque para abrir</span></div>
       <div class="ytable-wrap"><table class="ytable" id="yTable"></table></div>
       <div class="importbox" id="yFix2" hidden style="margin:10px 0 4px"><span id="yFix2Text"></span><div class="fixlist" id="yFix2List"></div></div>
@@ -808,14 +804,6 @@ html.privacy .story-card .v { filter: blur(10px); }
   </div>
 
   <div id="viewPlan" class="stack" hidden>
-    <section class="block pl-diag" aria-labelledby="hDiag">
-      <div class="block-head"><h2 id="hDiag">Seu diagnóstico</h2><span class="tot num" id="diagScore"></span></div>
-      <div id="diagBox"></div>
-    </section>
-    <section class="block myplans pl-plans" aria-labelledby="hMyPlans">
-      <div class="block-head"><h2 id="hMyPlans">Meus planos</h2><span class="tot num" id="mpTot"></span></div>
-      <div id="myPlans"></div>
-    </section>
     <section class="block pl-form" aria-labelledby="hPlanForm">
       <div class="block-head"><h2 id="hPlanForm">O que você quer comprar?</h2></div>
       <div class="plan-form">
@@ -839,9 +827,17 @@ html.privacy .story-card .v { filter: blur(10px); }
         <button class="btn primary" id="plGo" type="button">Analisar</button>
       </div>
     </section>
-    <section class="block pl-res" aria-labelledby="hPlanRes" id="planRes">
+    <section class="block pl-res" aria-labelledby="hPlanRes" id="planRes" hidden>
       <div class="block-head"><h2 id="hPlanRes">Recomendação</h2></div>
       <div id="planOut"><div class="mp-empty"><span>💡</span><p>Preencha o que você quer comprar e toque em <b>Analisar</b>. A recomendação aparece aqui, com entrada, parcelas e o que evitar.</p></div></div>
+    </section>
+    <section class="block myplans pl-plans" aria-labelledby="hMyPlans">
+      <div class="block-head"><h2 id="hMyPlans">Meus planos</h2><span class="tot num" id="mpTot"></span></div>
+      <div id="myPlans"></div>
+    </section>
+    <section class="block pl-diag" aria-labelledby="hDiag">
+      <div class="block-head"><h2 id="hDiag">Seu diagnóstico</h2><span class="tot num" id="diagScore"></span></div>
+      <div id="diagBox"></div>
     </section>
     <section class="block pl-lim" aria-labelledby="hLimits">
       <div class="block-head"><h2 id="hLimits">Limite dos cartões</h2></div>
@@ -866,7 +862,7 @@ html.privacy .story-card .v { filter: blur(10px); }
       <div class="block-head"><h2 id="hACats">Categorias do ano</h2><span class="hint" id="aCatsHint"></span></div>
       <div id="aCats"></div>
     </section>
-    <section class="block" aria-labelledby="hAFile">
+    <section class="block full" aria-labelledby="hAFile">
       <div class="block-head"><h2 id="hAFile">Arquivar este ano</h2></div>
       <div class="renan-box">
         <span class="hint" id="aFileHint"></span>
@@ -900,7 +896,6 @@ html.privacy .story-card .v { filter: blur(10px); }
   <button type="button" class="endnote" id="endNote" hidden></button>
   <div class="banknote" id="bankNote" hidden></div>
   <button type="button" class="banknote revnote" id="revNote" hidden></button>
-  <p class="hint swipe-hint">Arraste para o lado para trocar de mês</p>
   <div id="details" hidden>
 
   <section class="block" aria-labelledby="hIn">
@@ -944,7 +939,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     </div>
   </section>
 
-  <section class="block" aria-labelledby="hCats">
+  <section class="block full" aria-labelledby="hCats">
     <div class="block-head"><h2 id="hCats">Onde você gasta</h2>
       <div class="mseg" id="catMode" role="group" aria-label="Valor considerado"><button type="button" data-cm="mine" aria-pressed="true">Sua parte</button><button type="button" data-cm="full" aria-pressed="false">Valor cheio</button></div></div>
     <div id="catsBox"></div>
@@ -953,31 +948,10 @@ html.privacy .story-card .v { filter: blur(10px); }
   </div>
 
   <div id="viewPartner" class="stack" hidden>
-  <section class="block invite" id="inviteBox">
-    <div class="block-head"><h2 id="hInvite">Conta própria para quem divide</h2></div>
-    <div class="renan-box">
-      <span class="hint" id="inviteText"></span>
-      <div class="row"><button class="btn" id="inviteCopy" type="button">Copiar convite</button></div>
-    </div>
-  </section>
-  <section class="block" aria-labelledby="hRenan">
-    <div class="block-head"><h2 id="hRenan">Acerto da divisão</h2></div>
-    <div class="renan-box">
-      <div class="chips mchips" id="renanMonths" role="group" aria-label="Escolher o mês"></div>
-      <span class="hint" id="owedLbl">Te deve hoje</span>
-      <span class="owed num" id="owed">—</span>
-      <span class="hint" id="owedSub"></span>
-      <div id="renanLists"></div>
-      <div class="row">
-        <button class="btn" id="reportBtn" type="button">Copiar resumo para o WhatsApp</button>
-      </div>
-    </div>
-  </section>
-
   <section class="block" aria-labelledby="hBal">
-    <div class="block-head"><h2 id="hBal">Saldo da divisão</h2></div>
+    <div class="block-head"><h2 id="hBal">Acerto da divisão</h2></div>
     <div id="balBox"></div>
-    <div class="row" style="padding:4px 0 8px"><button class="btn" id="oweAdd" type="button">+ O que eu devo</button></div>
+    <div class="row" style="padding:10px 0 4px"><button class="btn" id="oweAdd" type="button">+ O que eu devo</button><button class="btn" id="reportBtn" type="button">Copiar resumo</button></div>
   </section>
 
   <section class="block" aria-labelledby="hSync">
@@ -992,6 +966,13 @@ html.privacy .story-card .v { filter: blur(10px); }
       <button class="btn" id="syncGo" type="button">Comparar</button>
       </details>
       <div id="syncOut"></div>
+    </div>
+  </section>
+  <section class="block invite" id="inviteBox">
+    <div class="block-head"><h2 id="hInvite">Conta própria para quem divide</h2></div>
+    <div class="renan-box">
+      <span class="hint" id="inviteText"></span>
+      <div class="row"><button class="btn" id="inviteCopy" type="button">Copiar convite</button></div>
     </div>
   </section>
 
@@ -1310,9 +1291,8 @@ html.privacy .story-card .v { filter: blur(10px); }
   // nomes e blocos que dependem do perfil
   function applyProfile() {
     const on = hasPartner(), n = P();
-    document.querySelectorAll('section[aria-labelledby="hRenan"], section[aria-labelledby="hBal"]').forEach(el => { el.hidden = !on; });
-    $("hRenan").textContent = `Acerto com ${n}`; $("hBal").textContent = `Saldo com ${n}`;
-    $("owedLbl").textContent = `${n} te deve hoje`; $("oweAdd").textContent = `+ O que eu devo a ${n}`;
+    document.querySelectorAll('section[aria-labelledby="hBal"]').forEach(el => { el.hidden = !on; });
+    $("hBal").textContent = `Acerto com ${n}`; $("oweAdd").textContent = `+ O que eu devo a ${n}`;
     $("splitLbl").textContent = `Dividir com ${n}`;
     $("hSync").textContent = `Conferir com ${n}`; if (!$("linkBox").innerHTML) renderLink(null); $("syncStep2").textContent = `Cole o código de ${n}`;
     $("syncHint").textContent = `Cada um tem a própria conta, protegida. Para conferir, vocês trocam um código pelo WhatsApp: você manda o seu, ${n} manda o dele, e cada app compara com o que tem.`; $("splitAll").textContent = `É tudo de ${n}`;
@@ -1346,7 +1326,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     $("heroRing").classList.toggle("over", v.left < 0);
     $("heroPct").innerHTML = future ? `<small>ainda não começou</small>` : v.left < 0 ? `!<small>passou</small>` : `${Math.round(used)}%<small>gasto</small>`;
     // por semana; na última semana antes do salário, o valor da semana é a própria sobra (nunca passa dela)
-    const wk = daysLeft >= 7 ? ` · ${fmt(Math.floor(v.left / daysLeft * 7))} por semana` : ` · ${fmt(v.left)} nesta última semana (${daysLeft} ${daysLeft === 1 ? "dia" : "dias"})`;
+    const wk = daysLeft >= 7 ? ` · ${fmt(Math.floor(v.left / daysLeft * 7))} por semana` : daysLeft > 1 ? ` · ${fmt(v.left)} nesta última semana` : "";
     $("heroSub").textContent = (v.carry < 0 ? `Já desconta ${fmt(-v.carry)} que ficou no vermelho em ${monthOnly(v.carryFrom)} · ` : "") + (v.planLeft ? `Já tirei ${kfmt(v.planLeft)} para guardar · ` : "") + (v.left <= 0 ? "Não sobra para o mês." : living ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}, até o salário de ${ddmm(v.next)}` : future ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}` : "");
 
     // entra
@@ -1414,7 +1394,6 @@ html.privacy .story-card .v { filter: blur(10px); }
     $("totDaily").textContent = fmt(v.mySpent);
 
     $("descs").innerHTML = [...new Set(allItems().map(i => i.desc))].sort().map(d => `<option value="${esc(d)}">`).join("");
-    renderRenan();
     renderReserve(v);
     renderBalance();
     renderCats(v);
@@ -1453,44 +1432,6 @@ html.privacy .story-card .v { filter: blur(10px); }
     const pending = open.filter(x => x.left > 0);
     return { cut, pending, done, pays, upcoming, paid, extra: rest, total: pending.reduce((a, x) => a + x.left, 0) - rest };
   }
-  function renderRenanMonth(L, list) {
-    const open = list.filter(x => !x.i.renanPaid), owe = open.reduce((a, x) => a + (x.left != null ? x.left : x.i.renan), 0), paid = list.filter(x => x.i.renanPaid).reduce((a, x) => a + x.i.renan, 0);
-    const mo = monthOnly(renanM) + (renanM.slice(0, 4) !== String(today0().getFullYear()) ? " de " + renanM.slice(0, 4) : "");
-    countTo($("owed"), owe);
-    $("owedLbl").textContent = `${P()} te deve em ${mo}`;
-    $("owedSub").textContent = !list.length ? "Nada dividido neste mês." : `${list.length} ${list.length === 1 ? "conta" : "contas"} · ${paid ? `${fmt(paid)} já pago` : "nada pago ainda"}${owe ? ` · falta ${fmt(owe)}` : " · tudo pago ✓"}`;
-    const share = (i) => { const ip = instOf(i); return (i.renan === i.amount ? `tudo de ${P()}, de ${fmt(i.amount)}` : i.renan === Math.round(i.amount / 2) ? `metade de ${fmt(i.amount)}` : `${Math.round(i.renan / i.amount * 100)}% de ${fmt(i.amount)}`) + (ip ? ` · ${ip[0] === ip[1] ? "última parcela" : `parcela ${ip[0]} de ${ip[1]}`}` : isSub(i) ? " · assinatura" : ""); };
-    const iOwe = acertoLists().iOwe.filter(r => r[0].slice(0, 7) === renanM), mine = iOwe.reduce((a, r) => a + r[2], 0);
-    let h = list.slice().sort((a, b) => a.d - b.d).map(({ i, d, ym, left }) => `<div class="line${i.renanPaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.renanPaid}" aria-label="${esc(P())} pagou ${esc(i.desc)}" data-rpaid="${ym}|${i.id}">${i.renanPaid ? "✓" : ""}</button>
-        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(instOf(i) ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${share(i)}</div></div><span class="val num">${fmt(i.renan)}</span></div>`).join("");
-    if (mine) h += `<div class="line nocheck"><div><div class="name">Você deve a ${esc(P())} em ${monthOnly(renanM)}</div><div class="meta">${iOwe.length} ${iOwe.length === 1 ? "anotação" : "anotações"}${mine <= owe ? ` · no acerto, ${esc(P())} te manda ${fmt(owe - mine)}` : ` · no acerto, você manda ${fmt(mine - owe)}`}</div></div><span class="val num" style="color:var(--out)">− ${fmt(mine)}</span></div>`;
-    $("renanLists").innerHTML = h;
-  }
-  let renanM = null; // null = agora (até o próximo pagamento); "AAAA-MM" = mês de pagamento escolhido
-  function renderRenan() {
-    const L = renanLedger();
-    // meses de pagamento que têm alguma conta dividida
-    const all = [...L.pending, ...L.done, ...L.upcoming], mon = (x) => ymOf(x.d), y0 = String(today0().getFullYear());
-    const months = [...new Set(all.map(mon))].sort().slice(-18);
-    if (renanM && !months.includes(renanM)) renanM = null;
-    $("renanMonths").innerHTML = months.length ? `<button type="button" data-rm="" aria-pressed="${!renanM}">Agora</button>` + months.map(m => `<button type="button" data-rm="${m}" aria-pressed="${m === renanM}">${MES3[+m.slice(5) - 1]}${m.slice(0, 4) !== y0 ? " " + m.slice(2, 4) : ""}</button>`).join("") : "";
-    if (renanM) { renderRenanMonth(L, all.filter(x => mon(x) === renanM)); return; }
-    countTo($("owed"), Math.max(0, L.total));
-    $("owedLbl").textContent = `${P()} te deve até ${ddmm(L.cut)}`;
-    $("owedSub").textContent = L.total < 0 ? `${P()} te pagou ${fmt(-L.total)} a mais.` : L.pending.length ? `${L.pending.length} ${L.pending.length === 1 ? "conta pendente" : "contas pendentes"}. Marque o quadradinho quando ${esc(P())} pagar.` : "Nada pendente.";
-    const share0 = (i) => i.renan === i.amount ? `tudo de ${P()}, de ${fmt(i.amount)}` : i.renan === Math.round(i.amount / 2) ? `metade de ${fmt(i.amount)}` : `${Math.round(i.renan / i.amount * 100)}% de ${fmt(i.amount)}`;
-    const share = (i) => { const ip = instOf(i); return share0(i) + (ip ? ` · ${ip[0] === ip[1] ? "última parcela" : `parcela ${ip[0]} de ${ip[1]}`}` : isSub(i) ? " · assinatura" : ""); };
-    const line = ({ i, d, ym, left }) => `<div class="line nocheck tap" data-edit="${ym}|${i.id}"><div><div class="name">${ddmm(d)} · ${esc(instOf(i) ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${left != null && left < i.renan ? `falta ${fmt(left)} · ` : ""}${share(i)}</div></div><span class="val num">${fmt(left != null ? left : i.renan)}</span></div>`;
-    const group = (key, title, list, body) => !list.length ? "" : `<div class="line nocheck tap" data-toggle="${key}"><div class="name">${title}</div><span class="meta">${state.open[key] ? "fechar" : "ver"}</span></div>${state.open[key] ? `<div class="sublist">${body}</div>` : ""}`;
-    const tickLine = ({ i, d, ym, left }) => `<div class="line${i.renanPaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.renanPaid}" aria-label="${esc(P())} pagou ${esc(i.desc)}" data-rpaid="${ym}|${i.id}">${i.renanPaid ? "✓" : ""}</button>
-        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(instOf(i) ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${left != null && left < i.renan ? `falta ${fmt(left)} · ` : ""}${share(i)}</div></div><span class="val num">${fmt(left != null && !i.renanPaid ? left : i.renan)}</span></div>`;
-    let h = L.pending.length ? `<div class="flabel" style="margin-top:4px">Pendente · marque quando ${esc(P())} pagar</div>${L.pending.map(tickLine).join("")}` : "";
-    h += group("done", `Já pagas por ${esc(P())} (${L.done.length})`, L.done, L.done.map(tickLine).join(""));
-    h += group("pays", `Pagamentos avulsos (${fmt(L.paid)})`, L.pays, L.pays.map(({ i, d, ym }) => `<div class="line nocheck tap" data-edit="${ym}|${i.id}"><div><div class="name">${ddmm(d)} · Pagamento de ${esc(P())}</div><div class="meta">toque para corrigir</div></div><span class="val num">${fmt(i.amount)}</span></div>`).join(""));
-    h += group("upcoming", `Ainda vai vencer (${fmt(L.upcoming.reduce((a, x) => a + x.i.renan, 0))})`, L.upcoming, L.upcoming.map(line).join(""));
-    $("renanLists").innerHTML = h;
-  }
-  $("renanMonths").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; renanM = b.dataset.rm || null; renderRenan(); });
   $("reportBtn").addEventListener("click", () => {
     const L = renanLedger();
     const lines = L.pending.map(({ i, d, left }) => `• ${ddmm(d)} ${i.desc}: ${left < i.renan ? `falta ${fmt(left)} de ${fmt(i.renan)}` : fmt(left)}`);
@@ -1673,9 +1614,8 @@ html.privacy .story-card .v { filter: blur(10px); }
   function renderReview() {
     const n = reviewIssues().length;
     // sempre à mão na aba Mês: destaca quando há algo a revisar
-    $("revNote").hidden = false; $("revNote").classList.toggle("quiet", !n);
-    $("revNote").innerHTML = n ? `<span class="en-ic">🔎</span><span><b>${n} lançamento${n > 1 ? "s" : ""} para revisar.</b> ${n > 1 ? "Podem deixar" : "Pode deixar"} a sobra ou o acerto errados.</span><span class="en-go">›</span>`
-      : `<span class="en-ic">🔎</span><span><b>Revisar lançamentos e datas</b> · tudo certo por enquanto</span><span class="en-go">›</span>`;
+    $("revNote").hidden = !n;
+    if (n) $("revNote").innerHTML = `<span class="en-ic">🔎</span><span><b>${n} lançamento${n > 1 ? "s" : ""} para revisar.</b> ${n > 1 ? "Podem deixar" : "Pode deixar"} a sobra ou o acerto errados.</span><span class="en-go">›</span>`;
     if ($("revDlg").open) renderReviewList();
   }
   function renderReviewList() {
@@ -1711,7 +1651,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     let seen = []; try { seen = JSON.parse(localStorage.getItem("lc:bankNoteOk")) || []; } catch (e) {}
     const show = pend.filter(n => !seen.includes(n));
     $("bankNote").hidden = !show.length;
-    if (show.length) $("bankNote").innerHTML = `<span class="en-ic">📄</span><span>Para o app conferir sozinho a fatura ${show.length === 1 ? "do " + esc(show[0]) : "de " + show.map(esc).join(", ")}, ele precisa ver um exemplo antes. Quando a fatura fechar, mande o PDF para ajustarmos a leitura. Até lá, "Conferir fatura" funciona do jeito genérico e pode errar.</span><button type="button" class="icon-btn" id="bankNoteOk">Ok</button>`;
+    if (show.length) $("bankNote").innerHTML = `<span class="en-ic">📄</span><span>Mande um PDF da fatura ${show.length === 1 ? "do " + esc(show[0]) : "de " + show.map(esc).join(", ")} para o app aprender a ler. Até lá, a conferência pode errar.</span><button type="button" class="icon-btn" id="bankNoteOk">Ok</button>`;
   }
   document.addEventListener("click", (e) => {
     if (!e.target.closest("#bankNoteOk")) return;
@@ -1720,7 +1660,8 @@ html.privacy .story-card .v { filter: blur(10px); }
   function renderInvite() {
     const n = P(), url = location.origin + location.pathname;
     $("hInvite").textContent = `${n} também pode usar o Finance`;
-    $("inviteText").textContent = `${n} pode ter a conta própria, com os bancos dele: abrir ${url} no celular, tocar em "Começar do zero" e, no assistente, informar os cartões, o dia de vencimento e quanto tempo antes cada fatura fecha. Depois é só mandar um PDF de fatura de cada banco para o app aprender a conferir. Os dados de cada um ficam separados.`;
+    $("inviteText").textContent = `Com o app próprio, ${n} lança os gastos dele e vocês conferem o acerto sem planilha.`;
+    $("inviteBox").hidden = !!link();
   }
   $("inviteCopy").addEventListener("click", () => {
     const url = location.origin + location.pathname;
@@ -1969,8 +1910,8 @@ html.privacy .story-card .v { filter: blur(10px); }
       const u = cardUse(c), pc = u.limit ? Math.min(100, u.used / u.limit * 100) : 0, cls = pc >= 90 ? "bad" : pc >= 75 ? "warn" : "";
       return `<div class="lim"><div class="lim-top"><span>${badge(c.method)}${esc(c.name)}</span>
           ${u.limit ? `<span class="num"><b>${kfmt(Math.max(0, u.free))}</b> livres de ${kfmt(u.limit)}</span>` : `<span class="money lim-in"><b>R$</b><input inputmode="decimal" placeholder="limite" data-limit="${c.id}" aria-label="Limite do ${esc(c.name)}"></span>`}</div>
-        ${u.limit ? `<div class="lim-bar ${cls}"><i style="width:${pc.toFixed(1)}%"></i></div><div class="lim-meta">${kfmt(u.used)} comprometidos (faturas e parcelas que ainda vão vencer)${u.next ? ` · no dia ${ddmm(u.next.d)} voltam ${kfmt(u.next.amt)}` : ""} · <button type="button" class="linkbtn" data-limedit="${c.id}">alterar limite</button></div>` : `<div class="lim-meta">Digite o limite do cartão (aparece no app do banco ou na fatura).</div>`}</div>`;
-    }).join("") || `<p class="empty">Nenhum cartão no seu perfil.</p>`;
+        ${u.limit ? `<div class="lim-bar ${cls}"><i style="width:${pc.toFixed(1)}%"></i></div><div class="lim-meta">${kfmt(u.used)} comprometidos (faturas e parcelas que ainda vão vencer)${u.next ? ` · no dia ${ddmm(u.next.d)} voltam ${kfmt(u.next.amt)}` : ""} · <button type="button" class="linkbtn" data-limedit="${c.id}">alterar limite</button></div>` : ""}</div>`;
+    }).join("") + (limitCards().some(c => !cardUse(c).limit) ? `<p class="hint" style="margin-top:8px">O limite aparece no app do banco ou na fatura.</p>` : "") || `<p class="empty">Nenhum cartão no seu perfil.</p>`;
   }
   $("limitsBox").addEventListener("change", async (e) => {
     const inp = e.target.closest("[data-limit]"); if (!inp || !store) return;
@@ -2019,7 +1960,9 @@ html.privacy .story-card .v { filter: blur(10px); }
   function renderDiag() {
     const { out, score } = diagnose();
     $("diagScore").innerHTML = score == null ? "" : `<span class="score ${score >= 75 ? "ok" : score >= 50 ? "warn" : "bad"}">${score >= 75 ? "Saudável" : score >= 50 ? "Atenção" : "Cuidado"} · ${score}</span>`;
-    $("diagBox").innerHTML = out.map(o => `<div class="diag ${o.st}"><span class="dg-ic">${o.st === "ok" ? "✓" : o.st === "warn" ? "!" : o.st === "bad" ? "✕" : "i"}</span><div><b>${esc(o.t)}</b><p>${esc(o.d)}</p></div></div>`).join("");
+    const row = (o) => `<div class="diag ${o.st}"><span class="dg-ic">${o.st === "ok" ? "✓" : o.st === "warn" ? "!" : o.st === "bad" ? "✕" : "i"}</span><div><b>${esc(o.t)}</b><p>${esc(o.d)}</p></div></div>`;
+    const bad = out.filter(o => o.st !== "ok"), ok = out.filter(o => o.st === "ok");
+    $("diagBox").innerHTML = bad.map(row).join("") + (ok.length ? (bad.length ? `<details class="how dg-ok"><summary>${ok.length} ${ok.length === 1 ? "ponto em dia" : "pontos em dia"}</summary>${ok.map(row).join("")}</details>` : ok.map(row).join("")) : "");
   }
 
   // ---------- planejador de compra: entrada + parcelas que cabem na sobra, na reserva e no limite ----------
@@ -2041,7 +1984,8 @@ html.privacy .story-card .v { filter: blur(10px); }
   function renderMyPlans() {
     const list = myPlans();
     $("mpTot").textContent = list.length ? `${list.length} ${list.length === 1 ? "plano" : "planos"}` : "";
-    if (!list.length) { $("myPlans").innerHTML = `<div class="mp-empty"><span>🗂️</span><p>Analise uma compra acima e toque em <b>Salvar nos meus planos</b>. Ela fica aqui, separada entre urgentes e as que podem esperar, sempre com a conta atualizada.</p></div>`; return; }
+    $("myPlans").closest("section").hidden = !list.length;
+    if (!list.length) { $("myPlans").innerHTML = ""; return; }
     const card = (x) => {
       const r = runPlan(false, x, true) || {}, b = r.best, m = r.m || 1;
       const st = b ? "ok" : r.mesesJuntar != null && r.mesesJuntar <= 12 ? "wait" : "far";
@@ -2418,6 +2362,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     // resumo para o "Saldo com": quantas diferenças ainda faltam resolver com o app da outra pessoa
     syncSum = { n: allOk ? 0 : doubts.length + onlyT.length + om1.length + om2.length + ot2.length, m: all ? null : syncM, ts: syncData.ts || null };
     if ($("balBox")) renderBalance();
+    if (state.view === "home") renderHome();
     $("syncOut").innerHTML = h;
   }
   const remember = async (field, m, t) => { if (!store) return; await store.putSettings({ ...state.settings, [field]: [...(state.settings[field] || []), { m: ansKey(m), t: ansKey(t) }] }); setTimeout(renderSync, 200); };
@@ -2508,36 +2453,46 @@ html.privacy .story-card .v { filter: blur(10px); }
     if (act === "off") { if (!confirm(`Desconectar do acerto com ${P()}?`)) return; const { link: _, ...rest } = state.settings; await store.putSettings(rest); syncData = null; $("syncOut").innerHTML = ""; renderLink(null); }
   });
   // saldo com a outra pessoa por salário: só o que entra no acerto do dia de salário escolhido
-  let balM = null;
+  // acerto com a outra pessoa num lugar só: "Em aberto" (tudo o que falta até o próximo salário) ou um salário escolhido
+  let balM = "open";
   function renderBalance() {
-    const L = renanLedger(), def = salaryMonthOf(L.cut), M = balM || def, pay = lastBizDay(M), prevPay = lastBizDay(shiftMonth(M, -1));
-    const inPay = (d) => d > prevPay && d <= pay;
+    const L = renanLedger(), def = salaryMonthOf(L.cut), open = balM === "open", M = open ? def : balM, pay = lastBizDay(M), prevPay = lastBizDay(shiftMonth(M, -1));
     const chips = [-3, -2, -1, 0, 1, 2, 3].map(k => shiftMonth(def, k));
-    let h = `<div class="flabel">Salário de</div><div class="chips mchips" role="group" aria-label="Escolher o salário">${chips.map(m => `<button type="button" data-bm="${m}" aria-pressed="${m === M}">${ddmm(lastBizDay(m))}</button>`).join("")}</div>`;
-    // o que a outra pessoa te deve nesse acerto (compras divididas pagas nessa remessa)
-    const hisAll = [...L.pending, ...L.done, ...L.upcoming].filter(x => inPay(x.d)).sort((a, b) => a.d - b.d);
-    const hisOpen = hisAll.filter(x => !x.i.renanPaid), his = hisOpen.reduce((a, x) => a + (x.left != null ? x.left : x.i.renan), 0);
-    // o que você deve: anotações pagas com esse salário + compras no cartão da outra pessoa dessa fatura
-    const owes = []; for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) if (i.kind === "owe" && owePayM(i, ym) === M) owes.push({ i, ym, d: itemDate(i, ym) });
+    let h = `<div class="chips mchips" role="group" aria-label="Escolher o salário"><button type="button" data-bm="open" aria-pressed="${open}">Em aberto</button>${chips.map(m => `<button type="button" data-bm="${m}" aria-pressed="${!open && m === M}">${ddmm(lastBizDay(m))}</button>`).join("")}</div>`;
+    // o que a outra pessoa te deve
+    const hisAll = (open ? L.pending : [...L.pending, ...L.done, ...L.upcoming].filter(x => x.d > prevPay && x.d <= pay)).slice().sort((a, b) => a.d - b.d);
+    const his = hisAll.filter(x => !x.i.renanPaid).reduce((a, x) => a + (x.left != null ? x.left : x.i.renan), 0);
+    // o que você deve: anotações + compras no cartão da outra pessoa
+    const owes = []; for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) if (i.kind === "owe" && (open ? !i.owePaid && owePayM(i, ym) <= M : owePayM(i, ym) === M)) owes.push({ i, ym, d: itemDate(i, ym) });
     owes.sort((a, b) => a.d - b.d);
-    const pc = partnerCard(), cardItems = pc ? itemsOf(M).filter(i => (i.kind === "fixed" || i.kind === "var") && i.method === pc.method) : [], cardOpen = cardItems.filter(i => !i.paid);
+    const pc = partnerCard(), isPc = (i) => (i.kind === "fixed" || i.kind === "var") && i.method === pc.method;
+    const groups = !pc ? [] : (open ? [-3, -2, -1, 0].map(k => shiftMonth(M, k)) : [M]).map(ym => ({ ym, items: itemsOf(ym).filter(i => isPc(i) && (!open || !i.paid)) })).filter(g => g.items.length);
     const myPart = (l) => l.reduce((a, i) => a + i.amount - (i.renan || 0), 0);
-    const mine = full(owes.filter(x => !x.i.owePaid).map(x => x.i)) + myPart(cardOpen), net = his - mine;
+    const mine = full(owes.filter(x => !x.i.owePaid).map(x => x.i)) + groups.reduce((a, g) => a + myPart(g.items.filter(i => !i.paid)), 0), net = his - mine;
+    // resultado primeiro: quem paga quem
+    h += `<div class="bal-net ${net > 0 ? "in" : net < 0 ? "out" : ""}"><span class="hint">${net > 0 ? `${esc(P())} te paga` : net < 0 ? `Você paga a ${esc(P())}` : "Vocês estão quites"}</span><b class="num">${fmt(Math.abs(net))}</b><small>${open ? `tudo em aberto até ${ddmm(L.cut)}` : `no salário de ${ddmm(pay)}`}</small></div>`;
     const share = (i) => i.renan === i.amount ? `tudo de ${P()}` : i.renan === Math.round(i.amount / 2) ? `metade de ${fmt(i.amount)}` : `${Math.round(i.renan / i.amount * 100)}% de ${fmt(i.amount)}`;
     const hisLine = ({ i, d, ym, left }) => { const ip = instOf(i); return `<div class="line${i.renanPaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.renanPaid}" aria-label="${esc(P())} pagou ${esc(i.desc)}" data-rpaid="${ym}|${i.id}">${i.renanPaid ? "✓" : ""}</button>
-        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${share(i)}${ip ? ` · parcela ${ip[0]} de ${ip[1]}` : ""}</div></div><span class="val num">${fmt(left != null && !i.renanPaid ? left : i.renan)}</span></div>`; };
+        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${left != null && left < i.renan && !i.renanPaid ? `falta ${fmt(left)} · ` : ""}${share(i)}${ip ? ` · parcela ${ip[0]} de ${ip[1]}` : ""}</div></div><span class="val num">${fmt(left != null && !i.renanPaid ? left : i.renan)}</span></div>`; };
     const tickOwe = ({ i, d, ym }) => `<div class="line${i.owePaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.owePaid}" aria-label="Paguei ${esc(i.desc)} a ${esc(P())}" data-opaid="${ym}|${i.id}">${i.owePaid ? "✓" : ""}</button>
-        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(i.desc)}</div><div class="meta">${i.owePaid ? "você já pagou" : `<button type="button" class="linkbtn" style="padding:0" data-opay="${ym}|${i.id}">trocar o salário</button>`}</div></div><span class="val num">${fmt(i.amount)}</span></div>`;
-    const cardLine = cardItems.length ? `<div class="line${cardOpen.length ? "" : " done"}"><button type="button" class="tick" role="checkbox" aria-checked="${!cardOpen.length}" aria-label="Mandei o dinheiro do ${esc(cardLabel(pc))}" data-cardpay="${M}">${cardOpen.length ? "" : "✓"}</button>
-        <div class="tap" data-toggle="balCard"><div class="name">${badge(pc.method)}${esc(cardLabel(pc))}</div><div class="meta">${cardItems.length} ${cardItems.length === 1 ? "compra" : "compras"} · ${cardOpen.length ? "marque quando mandar o dinheiro" : "já mandou"} · ${state.open.balCard ? "fechar" : "ver compras"}</div></div><span class="val num">${fmt(myPart(cardItems))}</span></div>` +
-      (state.open.balCard ? `<div class="sublist">${cardItems.slice().sort((a, b) => (a.day ? itemDate(a, M) : 9e15) - (b.day ? itemDate(b, M) : 9e15)).map(i => { const ip = instOf(i), d = i.day ? itemDate(i, M) : null;
-        return `<div class="line nocheck tap" data-edit="${M}|${i.id}"><div><div class="name">${d ? ddmm(d) + " · " : ""}${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div>${ip || i.renan ? `<div class="meta">${[ip ? `parcela ${ip[0]} de ${ip[1]}` : "", i.renan ? `sua parte de ${fmt(i.amount)}` : ""].filter(Boolean).join(" · ")}</div>` : ""}</div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`; }).join("")}</div>` : "") : "";
+        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(i.desc)}</div><div class="meta">${i.owePaid ? "você já pagou" : `salário de ${ddmm(lastBizDay(owePayM(i, ym)))} · <button type="button" class="linkbtn" style="padding:0" data-opay="${ym}|${i.id}">trocar</button>`}</div></div><span class="val num">${fmt(i.amount)}</span></div>`;
+    const cardLine = ({ ym, items }) => { const op = items.filter(i => !i.paid), key = "balCard" + ym; return `<div class="line${op.length ? "" : " done"}"><button type="button" class="tick" role="checkbox" aria-checked="${!op.length}" aria-label="Mandei o dinheiro do ${esc(cardLabel(pc))}" data-cardpay="${ym}">${op.length ? "" : "✓"}</button>
+        <div class="tap" data-toggle="${key}"><div class="name">${badge(pc.method)}${esc(cardLabel(pc))} · ${ddmm(lastBizDay(ym))}</div><div class="meta">${items.length} ${items.length === 1 ? "compra" : "compras"} · ${state.open[key] ? "fechar" : "ver compras"}</div></div><span class="val num">${fmt(myPart(items))}</span></div>` +
+      (state.open[key] ? `<div class="sublist">${items.slice().sort((a, b) => (a.day ? itemDate(a, ym) : 9e15) - (b.day ? itemDate(b, ym) : 9e15)).map(i => { const ip = instOf(i), d = i.day ? itemDate(i, ym) : null;
+        return `<div class="line nocheck tap" data-edit="${ym}|${i.id}"><div><div class="name">${d ? ddmm(d) + " · " : ""}${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div>${ip || i.renan ? `<div class="meta">${[ip ? `parcela ${ip[0]} de ${ip[1]}` : "", i.renan ? `sua parte de ${fmt(i.amount)}` : ""].filter(Boolean).join(" · ")}</div>` : ""}</div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`; }).join("")}</div>` : ""); };
+    const empty = `<p class="empty">${open ? "Nada em aberto." : "Nada neste salário."}</p>`;
     h += `<div class="line nocheck tap renan" data-toggle="balHis"><div><div class="name">${esc(P())} te deve</div><div class="meta">${hisAll.length} ${hisAll.length === 1 ? "conta" : "contas"} · ${state.open.balHis ? "fechar" : "ver quais"}</div></div><span class="val num">${fmt(his)}</span></div>`;
-    if (state.open.balHis) h += `<div class="sublist">${hisAll.map(hisLine).join("") || `<p class="empty">Nada neste salário.</p>`}</div>`;
-    const nMine = owes.length + (cardItems.length ? 1 : 0);
+    if (state.open.balHis) h += `<div class="sublist">${hisAll.map(hisLine).join("") || empty}</div>`;
+    const nMine = owes.length + groups.length;
     h += `<div class="line nocheck tap" data-toggle="balMine"><div><div class="name">Você deve a ${esc(P())}</div><div class="meta">${nMine} ${nMine === 1 ? "item" : "itens"} · ${state.open.balMine ? "fechar" : "ver quais"}</div></div><span class="val num" style="color:var(--out)">− ${fmt(mine)}</span></div>`;
-    if (state.open.balMine) h += `<div class="sublist">${cardLine}${owes.map(tickOwe).join("")}${!nMine ? `<p class="empty">Nada neste salário.</p>` : ""}</div>`;
-    h += `<div class="line nocheck" style="border-top:2px solid var(--ink)"><div><div class="name">${net > 0 ? `${esc(P())} tem que te pagar` : net < 0 ? `Você tem que pagar a ${esc(P())}` : "Vocês estão quites"}</div><div class="meta">no salário de ${ddmm(pay)}</div></div><span class="val num" style="font-family:var(--font-display);font-size:1.3rem;color:${net >= 0 ? "var(--renan)" : "var(--out)"}">${fmt(Math.abs(net))}</span></div>`;
+    if (state.open.balMine) h += `<div class="sublist">${groups.map(cardLine).join("")}${owes.map(tickOwe).join("")}${!nMine ? empty : ""}</div>`;
+    // histórico só em "Em aberto": o que já foi pago, pagamentos avulsos e o que ainda vai vencer
+    const group = (key, title, list, body) => !list.length ? "" : `<div class="line nocheck tap more" data-toggle="${key}"><div class="name">${title}</div><span class="meta">${state.open[key] ? "fechar" : "ver"}</span></div>${state.open[key] ? `<div class="sublist">${body}</div>` : ""}`;
+    if (open) {
+      h += group("done", `Já pagas por ${esc(P())} (${L.done.length})`, L.done, L.done.slice(0, 30).map(hisLine).join(""));
+      h += group("pays", `Pagamentos avulsos (${fmt(L.paid)})`, L.pays, L.pays.map(({ i, d, ym }) => `<div class="line nocheck tap" data-edit="${ym}|${i.id}"><div><div class="name">${ddmm(d)} · Pagamento de ${esc(P())}</div></div><span class="val num">${fmt(i.amount)}</span></div>`).join(""));
+      h += group("upcoming", `Ainda vai vencer (${fmt(L.upcoming.reduce((a, x) => a + x.i.renan, 0))})`, L.upcoming, L.upcoming.map(hisLine).join(""));
+    }
     // sempre conferido com o app da outra pessoa (conexão automática)
     if (link()) h += syncSum && syncSum.n ? `<button type="button" class="banknote revnote" data-gosync style="margin-top:12px"><span class="en-ic">⚠️</span><span><b>${syncSum.n} ${syncSum.n === 1 ? "diferença" : "diferenças"} com o app de ${esc(P())}</b>${syncSum.m ? ` em ${monthOnly(syncSum.m)}` : ""}. Toque para conferir e atualizar.</span><span class="en-go">›</span></button>`
       : syncSum ? `<p class="hint" style="margin-top:10px">✓ Confere com o app de ${esc(P())}${syncSum.ts ? ` · atualizado ${Math.round((Date.now() - syncSum.ts) / 60000) < 2 ? "agora" : `há ${Math.round((Date.now() - syncSum.ts) / 60000)} min`}` : ""}.</p>` : "";
@@ -2688,8 +2643,6 @@ html.privacy .story-card .v { filter: blur(10px); }
     // "hoje" já inclui o que rendeu até agora; daqui para a frente: o bruto que falta e o IR de tudo
     const sofar = resNow == null ? 0 : reserveBalance.earned || 0, gross = Pj.gross - sofar;
     const net = gross - Pj.ir, final = (resNow || 0) + futIn + net, yc = yieldCfg();
-    $("yRes").textContent = resNow == null ? fmt0(futIn + net) + " a mais" : fmt0(final);
-    $("yResMeta").textContent = (resNow == null ? "Informe o saldo da caixinha na aba Mês para ver o total. " : "") + `já tirando o IR, em ${endTxt}`;
     const rw = (x) => (Math.max(0, x) / Math.max(1, (resNow || 0) + Math.max(0, futIn) + Math.max(0, net)) * 100).toFixed(1);
     $("yYieldTot").textContent = `+ ${fmt0(net)} líquido`;
     $("yYield").innerHTML = `<div class="fv"><div class="fv-bar three" role="img" aria-label="Composição da reserva em ${endTxt}"><i style="width:${rw(resNow || 0)}%"></i><i style="width:${rw(futIn)}%"></i><i style="width:${rw(net)}%"></i></div></div>
@@ -2706,17 +2659,6 @@ html.privacy .story-card .v { filter: blur(10px); }
     const neg = rows.filter(r => r.sobra < 0).length, miss = rows.filter(r => r.noIncome);
     $("ySub").textContent = (tot.sug ? `Guardando a sugestão (${fmt0(tot.sug)}), sobram ${fmt0(tot.sobra - tot.sug)}` : `Média de ${fmt0(tot.sobra / 12)} por mês`) + (neg ? ` · ${neg} ${neg === 1 ? "mês fecha" : "meses fecham"} no vermelho` : " · todos os meses fecham no azul");
     $("yIn").textContent = fmt0(tot.entra); $("yOut").textContent = fmt0(tot.gasta); $("ySaved").textContent = fmt0(toSave);
-    // gráfico: barras da sobra de cada mês, com o zero no meio quando há meses negativos
-    const W = 340, H = 150, T = 14, B = 22, max = Math.max(1, ...rows.map(r => Math.abs(r.sobra)));
-    const hasNeg = rows.some(r => r.sobra < 0), zero = hasNeg ? T + (H - T - B) / 2 : H - B;
-    const scale = (hasNeg ? (H - T - B) / 2 : H - T - B) / max, cw = W / 12, bw = cw * 0.56;
-    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sobra de cada mês nos próximos 12 meses"><line x1="0" x2="${W}" y1="${zero}" y2="${zero}" stroke="var(--rule)"/>`;
-    rows.forEach((r, k) => {
-      const h = Math.max(2, Math.abs(r.sobra) * scale), x = k * cw + (cw - bw) / 2, y = r.sobra >= 0 ? zero - h : zero;
-      g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${r.sobra >= 0 ? "var(--in)" : "var(--out)"}"><title>${monthOnly(r.N)}: ${fmt(r.sobra)}</title></rect>`;
-      g += `<text x="${(k * cw + cw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${monthOnly(r.N).slice(0, 3)}</text>`;
-    });
-    $("yChart").innerHTML = g + `</svg>`;
     // na tabela, só o número (o título diz que é em R$), para caber no celular
     const n0 = (c) => Math.round((c || 0) / 100).toLocaleString("pt-BR");
     const cell = (v, cls = "", after) => `<td class="${cls}">${n0(v)}${after != null ? `<small class="after">→ ${n0(after)}</small>` : ""}</td>`;
@@ -2908,7 +2850,8 @@ html.privacy .story-card .v { filter: blur(10px); }
   }
   const form = { kind: "gasto", how: "debito", split: "0", editing: null, editDate: null };
   const HOWS = () => {
-    const cards = cardsList().filter(c => !c.partner || hasPartner()).map(c => [c.id, cardLabel(c)]);
+    // nome curto: o título "Como pagou" já diz que é cartão
+    const cards = cardsList().filter(c => !c.partner || hasPartner()).map(c => [c.id, c.partner ? cardLabel(c) : c.name]);
     return { gasto: [["debito", "Débito ou PIX"], ...cards], conta: [["boleto", "Boleto ou PIX"], ...cards] };
   };
   const closingDay = (m) => (state.settings.closing && state.settings.closing[m]) || (cardOf(m) || {}).closing || 25;
@@ -3501,6 +3444,22 @@ html.privacy .story-card .v { filter: blur(10px); }
   });
 
   // ---------- início ----------
+  // ---------- mosaico no computador: cada bloco ocupa linhas de 2px conforme a altura (sem buracos entre colunas) ----------
+  (() => {
+    const boxes = () => [...document.querySelectorAll(".stack, #details")];
+    const fit = (box) => {
+      const on = innerWidth >= 760 && getComputedStyle(box).display === "grid";
+      for (const c of box.children) {
+        if (!on || c.hidden || c.offsetParent === null) { c.style.gridRowEnd = ""; continue; }
+        c.style.gridRowEnd = `span ${Math.max(1, Math.ceil((c.getBoundingClientRect().height + 18) / 2))}`;
+      }
+    };
+    const ro = new ResizeObserver((es) => { const set = new Set(es.map(e => e.target.parentElement)); set.forEach(b => b && fit(b)); });
+    const watch = () => boxes().forEach(b => { for (const c of b.children) if (!c._ro) { c._ro = 1; ro.observe(c); } fit(b); });
+    new MutationObserver(watch).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    addEventListener("resize", () => boxes().forEach(fit)); watch();
+  })();
+
   // ---------- início: o resumão do momento + atalhos para lançar, pesquisar e navegar ----------
   const IC = {
     gasto: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
@@ -3531,6 +3490,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     // avisos: só o que pede uma ação
     const alerts = [];
     const nRev = reviewIssues().length;
+    if (link() && syncSum && syncSum.n) alerts.push(["sync", "warn", `${syncSum.n} ${syncSum.n === 1 ? "lançamento não bate" : "lançamentos não batem"} com o app de ${P()}`, "Um lançou e o outro não. Toque para conferir."]);
     if (nRev) alerts.push(["review", "bad", `${nRev} ${nRev === 1 ? "lançamento" : "lançamentos"} para revisar`, "Podem deixar a sobra ou o acerto errados."]);
     const worst = (dg.out || []).find(o => o.st === "bad") || (dg.out || []).find(o => o.st === "warn");
     if (worst) alerts.push(["plan", worst.st, worst.t, worst.d]);
@@ -3562,6 +3522,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     if (k === "review") { renderReviewList(); return $("revDlg").showModal(); }
     if (k === "recon") return $("reconBtn").click();
     if (k === "partner") return $("tabPartner").click();
+    if (k === "sync") { $("tabPartner").click(); return setTimeout(() => $("hSync").scrollIntoView({ behavior: "smooth", block: "start" }), 150); }
     if (["year", "plan", "arch", "month"].includes(k)) return setView(k);
     // cartões do resumo: abrem o mês atual já no bloco certo
     state.month = shiftMonth(salaryMonthOf(today0()), 1); setView("month");

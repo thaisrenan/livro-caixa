@@ -2540,11 +2540,13 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     // compara o mesmo período escolhido no acerto ao lado: "Em aberto" (até o próximo salário) ou um salário
     const B = balData(balM), dOf = (x) => new Date(x[0] + "T00:00"), lo = B.open ? null : lastBizDay(shiftMonth(B.M, -1)), hi = B.open ? B.L.cut : B.pay;
     const all = false, syncM = B.M, wide = 40 * 864e5;
-    const inW = (x) => { const d = dOf(x); return d <= hi && (!lo || d > lo); };
+    // do outro lado, o dia do salário pode ser outro (ex.: dia 5): a janela dele anda até 10 dias para frente
+    const tol = 10 * 864e5, inW = (x) => { const d = +dOf(x); return d <= +hi + tol && (!lo || d > +lo + tol); };
+    const inMine = (x) => { const d = dOf(x); return d <= hi && (!lo || d > lo); };
     const inM = (l) => l.filter(inW), nearM = (l) => l.filter(x => { const d = dOf(x); return +d <= +hi + wide && (!lo || +d > +lo - wide); });
-    const fin = (st) => { st.left = st.onlyMine; st.onlyMine = inM(st.onlyMine); return st; };
+    const fin = (st) => { st.left = st.onlyMine; st.onlyMine = st.onlyMine.filter(inMine); return st; };
     const s1 = fin(matchLists(nearM(keep(me.iOwe)), inM(keep(syncData.a)))), s2 = fin(matchLists(nearM(keep(me.owesMe)), inM(keep(syncData.b))));
-    const shown = (st) => [...new Set([...inM(st.onlyMine), ...st.ok.map(([a]) => a), ...st.doubt.map(([a]) => a)])];
+    const shown = (st) => [...new Set([...st.onlyMine.filter(inMine), ...st.ok.map(([a]) => a), ...st.doubt.map(([a]) => a)])];
     const mLabel = (m) => `${MES3[+m.slice(5) - 1]}${m.slice(0, 4) !== curM.slice(0, 4) ? " " + m.slice(2, 4) : ""}`;
     const pick = `<p class="hint sync-per">Comparando ${B.open ? `tudo em aberto até ${ddmm(hi)}` : `o salário de ${ddmm(hi)}`} (o mesmo do acerto ao lado).</p>`;
     const del = (x) => `<button class="btn small sq-del" type="button" data-sync-ign="${esc(ignKey(x))}" title="Já está certo: tirar das diferenças">Excluir</button>`;

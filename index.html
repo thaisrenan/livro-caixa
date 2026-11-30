@@ -442,6 +442,7 @@ dialog.box[open] { animation: fade .2s ease-out; }
 .money b { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 500; }
 .money input { padding-left: 38px; font-variant-numeric: tabular-nums; }
 .msg { color: var(--out); font-size: var(--fs-sm); margin: 0; min-height: 1.2em; }
+#fSal button small { opacity: .6; font-weight: 500; }
 .f-amount { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 10px 0 2px; }
 .f-amount b { font-size: 1.3rem; font-weight: 700; color: var(--muted); }
 .f-amount input { width: 7ch; max-width: 70%; border: 0; background: none; outline: none; text-align: left; font-family: var(--font-display); font-size: 2.8rem; font-weight: 800; letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; padding: 0; }
@@ -1151,6 +1152,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     <input id="fDesc" class="f-desc" list="descs" maxlength="80" autocomplete="off" placeholder="O que foi? Ex.: Mercado" aria-label="O que foi">
     <datalist id="descs"></datalist>
     <div class="f-day" id="fDay" role="group" aria-label="Data"><button type="button" data-d="0">Hoje</button><button type="button" data-d="-1">Ontem</button><label class="f-date"><input id="fDate" type="date" aria-label="Outra data"></label></div>
+    <div class="field" id="rowSal" hidden><span class="flabel">Pago com o salário de</span><div class="chips" id="fSal"></div></div>
     <div class="field" id="rowVault" hidden><span class="flabel">Cofrinho</span><div class="chips" id="fVault"></div></div>
     <div class="field" id="rowHow"><span class="flabel">Como pagou</span><div class="chips" id="fHow"></div></div>
     <div class="field f-inline" id="rowInst" hidden><span>Em quantas vezes</span><input id="fInst" class="lock-text" inputmode="numeric" placeholder="1" maxlength="2" aria-label="Em quantas vezes">
@@ -1390,7 +1392,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   // (lançado no próprio dia do salário: é pago nesse mesmo dia)
   const payRuleDate = (d) => { const m0 = salaryMonthOf(d); if (+lastBizDay(m0) === +d) return d; const next = lastBizDay(shiftMonth(m0, 1)); return days(d, next) >= 7 ? next : lastBizDay(shiftMonth(m0, 2)); };
   const owePayDefault = (i, ym) => ymOf(payRuleDate(itemDate(i, ym)));
-  const owePayM = (i, ym) => { const C = i.payOn || owePayDefault(i, ym); return [shiftMonth(C, -1), C].find(M => ymOf(lastBizDay(M)) === C) || C; };
+  const owePayM = (i, ym) => { if (i.paySal) return i.paySal; const C = i.payOn || owePayDefault(i, ym); return [shiftMonth(C, -1), C].find(M => ymOf(lastBizDay(M)) === C) || C; };
   function monthView(N) {
     if (!baseCache.has(N)) baseCache.set(N, baseMonth(N));
     const v = { ...baseCache.get(N) }, from = shiftMonth(shiftMonth(salaryMonthOf(today0()), 1), -1);
@@ -1560,6 +1562,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (i.kind === "settle") return new Date(+ym.slice(0, 4), +ym.slice(5) - 1, i.day || 1);
     // no cartão vale o dia em que a fatura é paga (o salário daquele ciclo), não o dia da compra
     // gasto dividido no débito/PIX: vale o dia em que foi pago; entra no acerto do próximo salário (a mesma remessa)
+    if (i.paySal) return lastBizDay(i.paySal);
     if (i.kind === "var" && i.day && !isCard(i)) return itemDate(i, ym);
     if (i.kind === "var" && !isCard(i)) return new Date(+ym.slice(0, 4), +ym.slice(5) - 1, 1);
     return lastBizDay(isAdvance(i) ? shiftMonth(ym, -1) : ym);
@@ -3245,9 +3248,33 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("fDesc").placeholder = form.kind === "entrada" ? "Ex.: Salário" : form.kind === "conta" ? "Ex.: Luz" : "Ex.: Mercado";
     const p = placement();
     $("fWhere").textContent = p ? p.text : "Escolha a data.";
+    // escolha do salário: o padrão e os vizinhos
+    const showSal = !!(p && SAL_KINDS.includes(form.kind) && form.salDefault);
+    $("rowSal").hidden = !showSal;
+    if (showSal) $("fSal").innerHTML = [-1, 0, 1, 2].map(k => shiftMonth(form.salDefault, k)).map(m => `<button type="button" data-sal="${m}" aria-pressed="${m === p.sal}">${ddmm(lastBizDay(m))}<small> ${MES3[+ymOf(lastBizDay(m)).slice(5) - 1]}</small></button>`).join("");
   }
   // onde o lançamento entra, em palavras e no mês em que fica guardado
+  // você escolhe com qual salário paga (gasto, conta, devo); o padrão é o que a data e o cartão indicam
+  const SAL_KINDS = ["gasto", "conta", "devo"];
   function placement() {
+    const p = basePlacement(); if (!p || !SAL_KINDS.includes(form.kind)) return p;
+    const onCard = HOWS()[form.kind] && cardMethod(form.how), it = form.editing && form.editing.item;
+    // salário padrão (o mês M cujo dia de salário paga o lançamento)
+    let def = form.kind === "devo" ? (it && (it.payOn || it.paySal) ? owePayM(it, form.editing.ym) : owePayM({ day: p.d.getDate() }, ymOf(p.d)))
+      : onCard || form.kind === "conta" ? (it && p.ym === form.editing.ym && it.kind === "fixed" && !isCard(it) && isAdvance(it) ? shiftMonth(p.ym, -1) : p.ym)
+      : shiftMonth(p.ym, -1);
+    if (it && it.paySal && p.ym === form.editing.ym) def = it.paySal;
+    form.salDefault = def;
+    const S = form.paySal || def; p.sal = S;
+    if (S !== def) {
+      if (form.kind === "devo") p.payOn = ymOf(lastBizDay(S));
+      else if (onCard || form.kind === "conta") p.ym = S;
+      else p.ym = shiftMonth(S, 1);
+    }
+    p.text = `Pago com o salário de ${ddmm(lastBizDay(S))}${S !== def ? " (você escolheu)" : ""}.` + (onCard ? ` Vai na ${cardName(cardMethod(form.how)).replace("Fatura", "fatura").replace("Cartão", "conta do cartão")}.` : "");
+    return p;
+  }
+  function basePlacement() {
     const v = $("fDate").value;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
     const d = new Date(v + "T00:00");
@@ -3301,7 +3328,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   function openForm(ym, id) {
     const i = id ? itemsOf(ym).find(x => x.id === id) : null;
     if (id && !i) return;
-    form.editing = i ? { ym, item: i } : null;
+    form.editing = i ? { ym, item: i } : null; form.paySal = null;
     $("fMsg").textContent = "";
     if (i) {
       form.kind = kindOf(i); form.how = howOf(i); form.vault = i.vault || null;
@@ -3350,8 +3377,10 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const syncDay = () => { const v = $("fDate").value, t = today0(), y = new Date(t); y.setDate(y.getDate() - 1);
     $("fDay").querySelectorAll("[data-d]").forEach(b => b.setAttribute("aria-pressed", String(v === isoOf(b.dataset.d === "0" ? t : y))));
     $("fDay").querySelector(".f-date").classList.toggle("on", !!v && v !== isoOf(t) && v !== isoOf(y)); };
-  $("fDay").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (!b) return; const d = today0(); d.setDate(d.getDate() + +b.dataset.d); $("fDate").value = isoOf(d); $("fDate").dispatchEvent(new Event("change")); });
+  $("fDay").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (!b) return; const d = today0(); d.setDate(d.getDate() + +b.dataset.d); $("fDate").value = isoOf(d); form.paySal = null; $("fDate").dispatchEvent(new Event("change")); });
   $("fDate").addEventListener("change", syncDay);
+  $("fSal").addEventListener("click", (e) => { const b = e.target.closest("[data-sal]"); if (!b) return; form.paySal = b.dataset.sal === form.salDefault ? null : b.dataset.sal; syncForm(); });
+  $("fDate").addEventListener("input", () => { form.paySal = null; });
   $("fVault").addEventListener("click", (e) => { const b = e.target.closest("[data-vid]"); if (!b) return; form.vault = b.dataset.vid || null; syncForm(); });
   $("fRepeat").addEventListener("input", () => { if (!form.editing && !/parcela/.test($("repeatHint").textContent)) { const n = +$("fRepeat").value; $("repeatHint").textContent = n > 1 ? `Entra em ${n} meses seguidos.` : ""; } });
   $("fDesc").addEventListener("change", () => {
@@ -3367,7 +3396,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       const desc = $("fDesc").value.trim(), amount = parseAmount($("fVal").value), p = placement();
       if (!desc) { $("fMsg").textContent = "Escreva o que você deve, por exemplo Mercado."; $("fDesc").focus(); return; }
       if (!(amount > 0) || !p || !store) { $("fMsg").textContent = "Digite o valor e a data."; return; }
-      const base = { kind: "owe", desc, amount, day: p.d.getDate() };
+      const base = { kind: "owe", desc, amount, day: p.d.getDate(), payOn: p.payOn };
+      if (!p.payOn) { if (form.paySal === null && form.editing && form.editing.item.payOn) base.payOn = form.editing.item.payOn; else delete base.payOn; }
       if (form.editing) {
         const { ym, item } = form.editing, merged = { ...item, ...base };
         if (p.ym === ym) await save(ym, itemsOf(ym).map(i => i.id === item.id ? merged : i));
@@ -3418,6 +3448,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const renan = kind === "in" || !hasPartner() ? 0 : form.split === "all" ? amount : form.split === "half" ? ((cardOf(method) || {}).partner ? Math.ceil(amount / 2) : Math.floor(amount / 2)) : form.split === "pct" ? Math.round(amount * pctv / 100) : 0;
     const keep = form.editing && $("fDate").value === form.editDate;
     const base = { kind, desc, amount, method, renan };
+    // gasto no débito/PIX com salário escolhido: o acerto usa esse salário (não a data da compra)
+    if (kind === "var" && !onCard) { if (p.sal && p.sal !== form.salDefault) base.paySal = p.sal; else if (!(form.editing && form.editing.item.paySal && p.ym === form.editing.ym)) base.paySal = undefined; }
     if (!keep) { base.day = p.d.getDate(); base.pm = ymOf(p.d) !== p.ym ? ymOf(p.d) : null; if (kind === "fixed") base.adv = false; }
     form.scope = "one";
     if (form.editing) {

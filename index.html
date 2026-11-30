@@ -729,6 +729,11 @@ dialog.ask .rep { text-align: center; }
   #viewYear .chips button { padding: 6px 11px; font-size: var(--fs-xs); }
   .renan-box .owed.res { font-size: 1.7rem; }
 }
+.lg-day { margin: 14px 0 2px; } .lg-row { cursor: default; } .lg-row[data-lg] { cursor: pointer; }
+.lg-row .name { font-size: var(--fs-md); font-weight: 500; } .lg-row .name b { font-weight: 700; }
+.lg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.lg-row.del .lg-dot, .lg-row.vdel .lg-dot { background: var(--out); } .lg-row.add .lg-dot, .lg-row.vadd .lg-dot { background: var(--in); }
+.lg-row.edit .lg-dot, .lg-row.move .lg-dot { background: var(--warn); }
 .rproj-wrap { overflow-x: auto; }
 .rproj { min-width: 330px; font-size: 0.75rem; }
 .rproj-r .neg { color: var(--out); }
@@ -753,7 +758,7 @@ dialog.ask .rep { text-align: center; }
 .hm-list .hm-ic .i { width: 18px; height: 18px; }
 .hm-tx { display: grid; flex: 1; min-width: 0; } .hm-tx b { font-size: var(--fs-md); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-tx small { font-size: var(--fs-xs); color: var(--muted); }
 .hm-list .num { font-weight: 700; font-size: var(--fs-md); } .hm-list .pos { color: var(--in); }
-.hm-tools { display: grid; grid-template-columns: repeat(4, 1fr); margin: 18px -16px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.hm-tools { display: grid; grid-template-columns: repeat(5, 1fr); margin: 18px -16px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .hm-tools button { position: relative; display: grid; justify-items: center; gap: 6px; padding: 14px 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
 .hm-tools button + button { border-left: 1px solid var(--rule); }
 .hm-tools .i { width: 20px; height: 20px; color: var(--accent); }
@@ -765,7 +770,7 @@ dialog.ask .rep { text-align: center; }
   .hm-quick button { flex: 0 0 auto; background: var(--sheet); color: var(--ink); border-color: var(--rule); }
   .hm-grid, .hm-alerts, .hm-list, .hm-tools { margin-left: 0; margin-right: 0; }
   .hm-sec, .hm-list { grid-column: 2; } .hm-sec { grid-row: 3; } .hm-list { grid-row: 4 / span 3; align-self: start; }
-  .hm-tools .m-only { display: none; } .hm-tools { grid-template-columns: repeat(3, 1fr); }
+  .hm-tools .m-only { display: none; } .hm-tools { grid-template-columns: repeat(4, 1fr); }
 }
 @media (max-width: 999px) { #tabArch { display: none; } }
 .wk { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -1216,7 +1221,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     <section class="set-sec">
       <h3>Meu perfil</h3>
       <p class="hint" id="pfSummary"></p>
-      <div class="row"><button class="btn" id="pfOpen" type="button">Editar salário, cartões e divisão</button><button class="btn" id="revOpen" type="button">Revisar lançamentos e datas</button></div>
+      <div class="row"><button class="btn" id="pfOpen" type="button">Editar salário, cartões e divisão</button><button class="btn" id="revOpen" type="button">Revisar lançamentos e datas</button><button class="btn" id="logOpen" type="button">Histórico de movimentações</button></div>
     </section>
     <section class="set-sec">
       <h3>Segurança</h3>
@@ -1240,6 +1245,14 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   <div class="rep">
     <div class="panel-head"><h2 id="rvTitle">Revisar lançamentos</h2><button class="icon-btn" id="rvClose" type="button">Fechar</button></div>
     <div id="rvBody"></div>
+  </div>
+</dialog>
+
+<dialog id="logDlg" class="box" aria-labelledby="lgTitle">
+  <div class="rep">
+    <div class="panel-head"><h2 id="lgTitle">Histórico</h2><button class="icon-btn" id="lgClose" type="button">Fechar</button></div>
+    <div class="sr-box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="lgIn" type="search" autocomplete="off" placeholder="Filtrar por nome ou valor" aria-label="Filtrar histórico"></div>
+    <div id="lgOut"></div>
   </div>
 </dialog>
 
@@ -1380,7 +1393,46 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   let store = null;
   const itemsOf = (ym) => state.months[ym] || [];
   const allItems = () => Object.values(state.months).flat();
-  const save = (ym, items) => (baseCache.clear(), store) ? store.putMonth(ym, items).catch(() => toast("Não foi possível salvar. Verifique a internet.")) : null;
+  const save = (ym, items) => (baseCache.clear(), store) ? (logDiff(ym, itemsOf(ym), items), store.putMonth(ym, items).catch(() => toast("Não foi possível salvar. Verifique a internet."))) : null;
+  // ---------- histórico: cada mudança feita neste aparelho vira um registro (guardado junto, criptografado) ----------
+  const logQ = []; let logT = null, putSettingsRaw = null;
+  const logPush = (e) => { logQ.push({ t: Date.now(), ...e }); clearTimeout(logT); logT = setTimeout(flushLog, 1200); };
+  function logDiff(ym, before, after) {
+    const B = new Map(before.map(i => [i.id, i])), A = new Map(after.map(i => [i.id, i]));
+    const brief = (i) => ({ id: i.id, ym, d: i.desc, v: i.amount, k: i.kind });
+    for (const [id, i] of A) if (!B.has(id)) logPush({ a: "add", ...brief(i) });
+    for (const [id, i] of B) if (!A.has(id)) logPush({ a: "del", ...brief(i) });
+    for (const [id, n] of A) { const o = B.get(id); if (!o) continue;
+      const ch = [];
+      if (o.amount !== n.amount) ch.push(`valor ${fmt(o.amount)} → ${fmt(n.amount)}`);
+      if (o.desc !== n.desc) ch.push(`nome "${o.desc}" → "${n.desc}"`);
+      if ((o.day || 0) !== (n.day || 0) || (o.pm || "") !== (n.pm || "")) ch.push("data");
+      if ((o.method || "") !== (n.method || "")) ch.push(`forma ${o.method || "—"} → ${n.method || "—"}`);
+      if ((o.renan || 0) !== (n.renan || 0)) ch.push(`divisão ${fmt(o.renan || 0)} → ${fmt(n.renan || 0)}`);
+      if ((o.paySal || o.payOn || "") !== (n.paySal || n.payOn || "")) ch.push("salário");
+      if ((o.cat || "") !== (n.cat || "")) ch.push(`categoria ${n.cat || "—"}`);
+      const flag = (k, on, off) => { if (!!o[k] !== !!n[k]) logPush({ a: n[k] ? on : off, ...brief(n) }); };
+      flag("paid", "paid", "unpaid"); flag("renanPaid", "rpaid", "runpaid"); flag("owePaid", "opaid", "ounpaid");
+      if (ch.length) logPush({ a: "edit", ...brief(n), c: ch.join(" · ") });
+    }
+  }
+  function logSettings(o, n) {
+    const P0 = o.savePlans || {}, P1 = n.savePlans || {};
+    for (const m of new Set([...Object.keys(P0), ...Object.keys(P1)])) if ((P0[m] || 0) !== (P1[m] || 0)) logPush({ a: "plan", d: `Guardar no mês (${monthOnly(m)})`, v: P1[m] || 0, ym: m });
+    if (n.reserveStart && (!o.reserveStart || o.reserveStart.at !== n.reserveStart.at)) logPush({ a: "resfix", d: `Saldo de ${n.reserveName || "reserva"}`, v: n.reserveStart.amount });
+    const V0 = new Map((o.vaults || []).map(v => [v.id, v])), V1 = new Map((n.vaults || []).map(v => [v.id, v]));
+    for (const [id, v] of V1) { const w = V0.get(id); if (!w) logPush({ a: "vadd", d: `Cofrinho ${v.name}`, v: v.amount }); else if (w.at !== v.at) logPush({ a: "vfix", d: `Saldo de ${v.name}`, v: v.amount }); }
+    for (const [id, v] of V0) if (!V1.has(id)) logPush({ a: "vdel", d: `Cofrinho ${v.name}`, v: v.amount });
+    if ((n.resAdds || []).length > (o.resAdds || []).length) { const x = n.resAdds[n.resAdds.length - 1]; logPush({ a: "resadd", d: "Marcado como guardado", v: x.v }); }
+  }
+  async function flushLog() {
+    if (!store || !putSettingsRaw || !logQ.length) return;
+    const q = logQ.splice(0);
+    // apagou de um mês e lançou no outro ao mesmo tempo = mudou de mês
+    const out = []; for (const e of q) { const k = e.a === "add" ? out.findIndex(x => x.a === "del" && x.id === e.id) : e.a === "del" ? out.findIndex(x => x.a === "add" && x.id === e.id) : -1;
+      if (k >= 0) { const o = out[k]; out[k] = { ...e, a: "move", from: e.a === "add" ? o.ym : e.ym, ym: e.a === "add" ? e.ym : o.ym }; } else out.push(e); }
+    await putSettingsRaw({ ...state.settings, log: [...out.reverse(), ...(state.settings.log || [])].slice(0, 500) });
+  }
 
   // ---------- a conta de um mês ----------
   // o mês N é vivido com o salário de M = N − 1: nesse dia saem as faturas de M, as contas de M e as contas de N pagas adiantado
@@ -2086,6 +2138,26 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   }
   $("srchBtn").addEventListener("click", () => { $("srchDlg").showModal(); renderSearch(); setTimeout(() => $("srIn").focus(), 60); });
   $("srClose").addEventListener("click", () => $("srchDlg").close());
+  // ---------- tela do histórico ----------
+  const LOGV0 = () => ({ add: "Lançou", del: "Apagou", edit: "Alterou", move: "Mudou de mês", paid: "Marcou como pago", unpaid: "Desmarcou o pago", rpaid: `${P()} pagou`, runpaid: `Desmarcou o pagamento de ${P()}`, opaid: `Pagou a ${P()}`, ounpaid: `Desmarcou o que pagou a ${P()}`,
+    plan: "Definiu quanto guardar", resfix: "Corrigiu o saldo", vadd: "Criou cofrinho", vfix: "Corrigiu o saldo", vdel: "Apagou cofrinho", resadd: "Marcou como guardado" });
+  function renderLog() {
+    const LOGV = LOGV0(), q = fold($("lgIn").value.trim()), L = (state.settings.log || []).filter(e => !q || fold(`${e.d} ${(e.v / 100).toFixed(2).replace(".", ",")} ${LOGV[e.a] || ""}`).includes(q));
+    if (!L.length) { $("lgOut").innerHTML = `<p class="hint">${(state.settings.log || []).length ? "Nada encontrado." : "As próximas movimentações que você fizer vão aparecer aqui."}</p>`; return; }
+    const t0 = today0(); let last = "", h = "";
+    for (const e of L.slice(0, 300)) {
+      const dt = new Date(e.t), day = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()), lab = +day === +t0 ? "Hoje" : days(day, t0) === 1 ? "Ontem" : dt.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" });
+      if (lab !== last) { h += `<div class="flabel lg-day">${lab}</div>`; last = lab; }
+      const sub = [dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), e.c || "", e.a === "move" && e.from ? `${monthOnly(e.from)} → ${monthOnly(e.ym)}` : e.ym && e.a !== "plan" ? `em ${monthOnly(e.ym)}` : ""].filter(Boolean).join(" · ");
+      h += `<div class="rc-row lg-row ${e.a}"${e.id && e.a !== "del" ? ` data-lg="${e.ym}|${e.id}"` : ""}><span class="lg-dot"></span><div><div class="name"><b>${LOGV[e.a] || e.a}</b> ${esc(e.d || "")}</div><div class="meta">${esc(sub)}</div></div><span class="val num">${e.v != null ? fmt(e.v) : ""}</span></div>`;
+    }
+    $("lgOut").innerHTML = h;
+  }
+  function openLog() { document.querySelectorAll("dialog[open]").forEach(d => d.close()); $("lgIn").value = ""; renderLog(); $("logDlg").showModal(); }
+  $("logOpen").addEventListener("click", openLog);
+  $("lgClose").addEventListener("click", () => $("logDlg").close());
+  $("lgIn").addEventListener("input", renderLog);
+  $("lgOut").addEventListener("click", (e) => { const r = e.target.closest("[data-lg]"); if (!r) return; const [ym, id] = r.dataset.lg.split("|"); if (!itemsOf(ym).some(i => i.id === id)) return toast("Esse lançamento não existe mais neste mês."); $("logDlg").close(); openForm(ym, id); });
   $("srIn").addEventListener("input", renderSearch);
   $("srOut").addEventListener("click", (e) => { const r = e.target.closest("[data-sr]"); if (!r) return; const [ym, id] = r.dataset.sr.split("|"); $("srchDlg").close(); openForm(ym, id); });
   $("rcBody").addEventListener("change", (e) => {
@@ -3921,7 +3993,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const ends = endingInstallments(N0)[0]; if (ends) alerts.push(["year", "ok", endText(ends)]);
     const ready = myPlans().filter(x => { const r = runPlan(false, x, true); return r && r.best; }); if (ready.length) alerts.push(["plan", "ok", ready.length === 1 ? `Já dá para comprar ${ready[0].desc}` : `${ready.length} planos já cabem no orçamento`]);
     const quick = [["gasto", "Gasto"], ["conta", "Conta"], ["entrada", "Entrada"], ...(hasPartner() ? [["devo", `Devo a ${esc(P())}`]] : []), ["guardar", "Guardar"]];
-    const tools = [["recon", "fatura", "Conferir fatura"], ["review", "revisar", "Revisar"], ["arch", "arch", "Anos"], ["settings", "perfil", "Ajustes"]];
+    const tools = [["recon", "fatura", "Conferir fatura"], ["review", "revisar", "Revisar"], ["log", "clock", "Histórico"], ["arch", "arch", "Anos"], ["settings", "perfil", "Ajustes"]];
     const big = fmt(v.left).replace(/,\d\d$/, ""), cents = (fmt(v.left).match(/,\d\d$/) || [""])[0];
     $("viewHome").innerHTML = `<section class="hm-band${v.left < 0 ? " neg" : ""}" data-hgo="month">
         <span class="hm-lbl">Sobra para ${monthOnly(N0)}</span>
@@ -3946,6 +4018,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (k === "search") return $("srchBtn").click();
     if (k === "settings") return $("settingsBtn").click();
     if (k === "review") { renderReviewList(); return $("revDlg").showModal(); }
+    if (k === "log") return openLog();
     if (k === "recon") return $("reconBtn").click();
     if (k === "partner") return $("tabPartner").click();
     if (k === "sync") { $("tabPartner").click(); return setTimeout(() => $("hSync").scrollIntoView({ behavior: "smooth", block: "start" }), 150); }
@@ -3958,7 +4031,10 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const onSettings = (s) => { state.settings = s || {}; baseCache.clear(); render(); };
   render();
   LCVault.boot({ onData, onSettings, onStatus: setSync }).then((s) => {
-    store = s; render(); refreshCdi(); setTimeout(() => linkSync(false), 1500);
+    store = s;
+    // tudo o que muda nas configurações (meta de guardar, saldo, cofrinhos) também entra no histórico
+    putSettingsRaw = s.putSettings.bind(s); s.putSettings = (v) => { try { logSettings(state.settings || {}, v || {}); } catch (e) {} return putSettingsRaw(v); };
+    render(); refreshCdi(); setTimeout(() => linkSync(false), 1500);
     let onboard = false; try { onboard = JSON.parse(localStorage.getItem("lc:onboard")); } catch (e) {}
     if (onboard && !state.settings.profile) openProfile(true);
     // atalhos do ícone do app: ?a=gasto | conta | entrada | guardar

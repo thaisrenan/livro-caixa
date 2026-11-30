@@ -1376,7 +1376,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const baseCache = new Map();
   // salário que paga uma dívida anotada: o primeiro que cai pelo menos 7 dias depois da data (como o fechamento do cartão:
   // até 23/11 sai no salário de 30/11; de 24/11 em diante, no de dezembro). Dá para trocar em cada dívida (payOn = mês em que cai esse salário)
-  const owePayDefault = (i, ym) => { const d = itemDate(i, ym), c = new Date(d); c.setDate(c.getDate() + 7); const m0 = salaryMonthOf(c), M = +lastBizDay(m0) >= +c ? m0 : shiftMonth(m0, 1); return ymOf(lastBizDay(M)); };
+  // regra única para acertos fora do cartão: o que acontece até 7 dias antes de um salário é pago nele; depois, no seguinte
+  const payRuleDate = (d) => { const c = new Date(d); c.setDate(c.getDate() + 7); const m0 = salaryMonthOf(c); return lastBizDay(+lastBizDay(m0) >= +c ? m0 : shiftMonth(m0, 1)); };
+  const owePayDefault = (i, ym) => ymOf(payRuleDate(itemDate(i, ym)));
   const owePayM = (i, ym) => { const C = i.payOn || owePayDefault(i, ym); return [shiftMonth(C, -1), C].find(M => ymOf(lastBizDay(M)) === C) || C; };
   function monthView(N) {
     if (!baseCache.has(N)) baseCache.set(N, baseMonth(N));
@@ -1546,7 +1548,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   function payDate(i, ym) {
     if (i.kind === "settle") return new Date(+ym.slice(0, 4), +ym.slice(5) - 1, i.day || 1);
     // no cartão vale o dia em que a fatura é paga (o salário daquele ciclo), não o dia da compra
-    if (i.kind === "var" && i.day && !isCard(i)) return itemDate(i, ym);
+    // gasto dividido no débito/PIX: mesma regra das dívidas anotadas (até 7 dias antes do salário entra nele)
+    if (i.kind === "var" && i.day && !isCard(i)) return payRuleDate(itemDate(i, ym));
     if (i.kind === "var" && !isCard(i)) return new Date(+ym.slice(0, 4), +ym.slice(5) - 1, 1);
     return lastBizDay(isAdvance(i) ? shiftMonth(ym, -1) : ym);
   }
@@ -2458,7 +2461,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     // o que eu devo: anotações "devo" ainda não pagas (inclusive com data futura) e, compra por compra,
     // o que usei no cartão da outra pessoa e ainda não mandei o dinheiro (só a minha parte)
     const iOwe = [];
-    for (const ym of Object.keys(state.months).sort()) for (const i of itemsOf(ym)) if (i.kind === "owe" && !i.owePaid) iOwe.push([iso(new Date(+ym.slice(0, 4), +ym.slice(5) - 1, i.day || 1)), i.desc, i.amount]);
+    for (const ym of Object.keys(state.months).sort()) for (const i of itemsOf(ym)) if (i.kind === "owe" && !i.owePaid) iOwe.push([iso(lastBizDay(owePayM(i, ym))), i.desc, i.amount]);
     if (partnerCard()) for (const ym of Object.keys(state.months).sort()) {
       // a fatura é da outra pessoa: vale o pagamento dela (último dia útil do mês do ciclo), não o seu dia de salário
       const pay = bizBack(new Date(+ym.slice(0, 4), +ym.slice(5), 0)); if (days(pay, t0) > 62) continue;
@@ -2518,7 +2521,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     }
     return { ok, doubt, onlyMine: A.map(x => x.r), onlyTheirs: B.map(x => x.r) };
   }
-  let syncData = null, syncQ = null, syncM = null, syncSum = null;
+  let syncData = null, syncQ = null, syncSum = null;
   $("syncGo").addEventListener("click", () => {
     const m = /FINANCE-ACERTO:([A-Za-z0-9+/=]+)/.exec($("syncIn").value.replace(/\s+/g, ""));
     if (!m) { $("syncOut").innerHTML = `<p class="msg">Não achei o código. Cole a mensagem inteira que chegou.</p>`; return; }
@@ -2527,23 +2530,25 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   });
   function renderSync() {
     if (!syncData) return;
+    // as exclusões antigas eram por mês do lançamento; com a comparação por salário, recomeçam do zero (uma vez)
+    if (store && !state.settings.syncV2 && (state.settings.syncIgnore || []).length) { store.putSettings({ ...state.settings, syncIgnore: [], syncV2: 1 }); return; }
     const me = acertoLists(), other = syncData.n || P(), sum = (l) => l.reduce((x, r) => x + r[2], 0);
     // o que eu devo (meu app) x o que a outra pessoa diz que eu devo (app dela) — e vice-versa
     const ign = new Set((state.settings.syncIgnore || []).map(normIgn)), keep = (l) => (l || []).filter(x => !ign.has(ignKey(x)));
     // confere só o mês de pagamento escolhido (o que a outra pessoa indicou). Do seu lado entram também o mês
     // anterior e o seguinte, para achar o mesmo valor lançado com outra data, mas só o mês escolhido vira diferença
-    const mon = (x) => x[0].slice(0, 7), curM = ymOf(today0());
-    const months = [...new Set([...(syncData.a || []), ...(syncData.b || [])].map(mon))].sort();
-    if (!syncM || (syncM !== "all" && !months.includes(syncM))) syncM = months.filter(m => m <= curM).pop() || months[0] || "all";
-    const all = syncM === "all", near = (m) => { if (all) return true; const [y, k] = syncM.split("-").map(Number), d = (+m.slice(0, 4) - y) * 12 + (+m.slice(5) - k); return Math.abs(d) <= 1; };
-    const inM = (l) => all ? l : l.filter(x => mon(x) === syncM), nearM = (l) => l.filter(x => near(mon(x)));
+    // compara o mesmo período escolhido no acerto ao lado: "Em aberto" (até o próximo salário) ou um salário
+    const B = balData(balM), dOf = (x) => new Date(x[0] + "T00:00"), lo = B.open ? null : lastBizDay(shiftMonth(B.M, -1)), hi = B.open ? B.L.cut : B.pay;
+    const all = false, syncM = B.M, wide = 40 * 864e5;
+    const inW = (x) => { const d = dOf(x); return d <= hi && (!lo || d > lo); };
+    const inM = (l) => l.filter(inW), nearM = (l) => l.filter(x => { const d = dOf(x); return +d <= +hi + wide && (!lo || +d > +lo - wide); });
     const fin = (st) => { st.left = st.onlyMine; st.onlyMine = inM(st.onlyMine); return st; };
     const s1 = fin(matchLists(nearM(keep(me.iOwe)), inM(keep(syncData.a)))), s2 = fin(matchLists(nearM(keep(me.owesMe)), inM(keep(syncData.b))));
     const shown = (st) => [...new Set([...inM(st.onlyMine), ...st.ok.map(([a]) => a), ...st.doubt.map(([a]) => a)])];
     const mLabel = (m) => `${MES3[+m.slice(5) - 1]}${m.slice(0, 4) !== curM.slice(0, 4) ? " " + m.slice(2, 4) : ""}`;
-    const pick = months.length > 1 ? `<div class="sync-m"><span class="flabel">Mês do pagamento</span><div class="chips">${months.map(m => `<button type="button" data-sm="${m}" aria-pressed="${m === syncM}">${mLabel(m)}</button>`).join("")}<button type="button" data-sm="all" aria-pressed="${all}">Todos</button></div></div>` : "";
+    const pick = `<p class="hint sync-per">Comparando ${B.open ? `tudo em aberto até ${ddmm(hi)}` : `o salário de ${ddmm(hi)}`} (o mesmo do acerto ao lado).</p>`;
     const del = (x) => `<button class="btn small sq-del" type="button" data-sync-ign="${esc(ignKey(x))}" title="Já está certo: tirar das diferenças">Excluir</button>`;
-    const netMine = sum(shown(s2)) - sum(shown(s1)), netTheirs = sum(inM(keep(syncData.b))) - sum(inM(keep(syncData.a)));
+    const netMine = B.net, netTheirs = sum(inM(keep(syncData.b))) - sum(inM(keep(syncData.a)));
     const r = (row, act) => `<div class="rc-row"><span class="dchip"><b>${row[0].slice(8, 10)}</b>${MES3[+row[0].slice(5, 7) - 1]}</span><div><div class="name">${esc(row[1])}</div></div><span class="val num">${fmt(row[2])}</span>${act || ""}</div>`;
     let h = pick + `<div class="rc-sum"><div><span>Pelo seu app</span><b class="num">${netMine >= 0 ? `${esc(other)} te deve` : "você deve"} ${fmt(Math.abs(netMine))}</b></div><div><span>Pelo app de ${esc(other)}</span><b class="num">${netTheirs >= 0 ? `${esc(other)} te deve` : "você deve"} ${fmt(Math.abs(netTheirs))}</b></div></div>`;
     const allOk = !s1.onlyMine.length && !s1.onlyTheirs.length && !s2.onlyMine.length && !s2.onlyTheirs.length;
@@ -2594,7 +2599,6 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const y = e.target.closest("[data-sq-yes]"), n = e.target.closest("[data-sq-no]");
     if (y) { const [m, t] = syncQ.doubts[+y.dataset.sqYes]; remember("syncPairs", m, t); toast("Certo, é o mesmo lançamento."); return; }
     if (n) { const [m, t] = syncQ.doubts[+n.dataset.sqNo]; remember("syncNot", m, t); return; }
-    const sm = e.target.closest("[data-sm]"); if (sm) { syncM = sm.dataset.sm; renderSync(); return; }
     const ig = e.target.closest("[data-sync-ign]"), ui = e.target.closest("[data-sync-unign]");
     if ((ig || ui) && store) { await store.putSettings({ ...state.settings, syncIgnore: ui ? [] : [...(state.settings.syncIgnore || []), ig.dataset.syncIgn] }); if (ig) toast("Diferença excluída."); setTimeout(renderSync, 200); return; }
     const hb = e.target.closest("[data-sync-his]");
@@ -2688,7 +2692,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   }
   function renderBalance() {
     const { L, def, open, M, pay, hisAll, his, owes, pc, groups, myPart, mine, net } = balData(balM);
-    const chips = [-3, -2, -1, 0, 1, 2, 3].map(k => shiftMonth(def, k));
+    const chips = [0, 1, 2, 3].map(k => shiftMonth(def, k)); // salários que já passaram ficam em "Em aberto"
     let h = `<div class="chips mchips" role="group" aria-label="Escolher o salário"><button type="button" data-bm="open" aria-pressed="${open}">Em aberto</button>${chips.map(m => `<button type="button" data-bm="${m}" aria-pressed="${!open && m === M}">${ddmm(lastBizDay(m))}</button>`).join("")}</div>`;
     // resultado primeiro: quem paga quem
     h += `<div class="bal-net ${net > 0 ? "in" : net < 0 ? "out" : ""}"><span class="hint">${net > 0 ? `${esc(P())} te paga` : net < 0 ? `Você paga a ${esc(P())}` : "Vocês estão quites"}</span><b class="num">${fmt(Math.abs(net))}</b><small>${open ? `tudo em aberto até ${ddmm(L.cut)}` : `no salário de ${ddmm(pay)}`}</small></div>`;
@@ -2721,7 +2725,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("balBox").innerHTML = h;
   }
   $("balBox").addEventListener("click", (e) => { if (e.target.closest("[data-gosync]")) { $("hSync").scrollIntoView({ behavior: "smooth", block: "start" }); return; } });
-  $("balBox").addEventListener("click", (e) => { const b = e.target.closest("[data-bm]"); if (!b) return; balM = b.dataset.bm; renderBalance(); });
+  $("balBox").addEventListener("click", (e) => { const b = e.target.closest("[data-bm]"); if (!b) return; balM = b.dataset.bm; renderBalance(); if (syncData) renderSync(); });
   // troca o salário que paga a dívida: mês padrão, o seguinte, o anterior
   $("balBox").addEventListener("click", (e) => {
     const b = e.target.closest("[data-opay]"); if (!b) return; e.stopPropagation();

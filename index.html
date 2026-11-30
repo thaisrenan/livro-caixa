@@ -442,6 +442,25 @@ dialog.box[open] { animation: fade .2s ease-out; }
 .money b { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 500; }
 .money input { padding-left: 38px; font-variant-numeric: tabular-nums; }
 .msg { color: var(--out); font-size: var(--fs-sm); margin: 0; min-height: 1.2em; }
+.f-amount { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 10px 0 2px; }
+.f-amount b { font-size: 1.3rem; font-weight: 700; color: var(--muted); }
+.f-amount input { width: 7ch; max-width: 70%; border: 0; background: none; outline: none; text-align: left; font-family: var(--font-display); font-size: 2.8rem; font-weight: 800; letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; padding: 0; }
+.f-amount input::placeholder { color: var(--rule); }
+.f-amount input { field-sizing: content; min-width: 2.5ch; width: auto; }
+.f-inline { grid-template-columns: minmax(0, 1fr) 84px; align-items: center; column-gap: 10px; }
+.f-inline > input { text-align: center; padding: 8px; }
+.f-inline > :not(span):not(input) { grid-column: 1 / -1; }
+.f-inline small:empty { display: none; }
+.f-desc { width: 100%; border: 0; border-bottom: 1px solid var(--rule); background: none; padding: 10px 2px; font-size: var(--fs-base); font-weight: 600; text-align: center; color: var(--ink); outline: none; }
+.f-desc:focus { border-color: var(--accent); }
+.f-day { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.f-day button, .f-date { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 7px 14px; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+.f-day button[aria-pressed="true"], .f-date.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.f-date { padding: 3px 10px; display: inline-flex; align-items: center; }
+.f-date input { border: 0; background: none; font: inherit; color: inherit; min-height: 0; padding: 4px 0; color-scheme: inherit; }
+.f-date.on input { color-scheme: dark; }
+#sheet .field > span, #sheet .flabel { text-align: left; }
+#sheet .chips { justify-content: flex-start; }
 .where { font-size: var(--fs-md); background: var(--accent-soft); color: var(--ink); border-radius: 11px; padding: 10px 12px; margin: 0; }
 .actions { display: flex; gap: 8px; }
 .actions .primary { flex: 1; padding: 13px; font-size: var(--fs-base); }
@@ -1105,20 +1124,18 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <button type="button" data-kind="conta" aria-pressed="false">Conta</button>
       <button type="button" data-kind="entrada" aria-pressed="false">Entrada</button>
     </div>
-    <label class="field"><span>O que foi</span><input id="fDesc" list="descs" maxlength="80" autocomplete="off" placeholder="Ex.: Mercado"></label>
+    <label class="f-amount"><b>R$</b><input id="fVal" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Valor"></label>
+    <input id="fDesc" class="f-desc" list="descs" maxlength="80" autocomplete="off" placeholder="O que foi? Ex.: Mercado" aria-label="O que foi">
     <datalist id="descs"></datalist>
-    <div class="two">
-      <label class="field"><span>Valor</span><div class="money"><b>R$</b><input id="fVal" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></label>
-      <label class="field"><span>Data</span><input id="fDate" type="date"></label>
-    </div>
+    <div class="f-day" id="fDay" role="group" aria-label="Data"><button type="button" data-d="0">Hoje</button><button type="button" data-d="-1">Ontem</button><label class="f-date"><input id="fDate" type="date" aria-label="Outra data"></label></div>
     <div class="field" id="rowHow"><span class="flabel">Como pagou</span><div class="chips" id="fHow"></div></div>
-    <div class="field" id="rowInst" hidden><span>Em quantas vezes</span><input id="fInst" class="lock-text" inputmode="numeric" placeholder="1" maxlength="2" aria-label="Em quantas vezes">
+    <div class="field f-inline" id="rowInst" hidden><span>Em quantas vezes</span><input id="fInst" class="lock-text" inputmode="numeric" placeholder="1" maxlength="2" aria-label="Em quantas vezes">
       <div class="chips" id="fInstMode" hidden><button type="button" data-im="total" aria-pressed="true">O valor é o total da compra</button><button type="button" data-im="parc" aria-pressed="false">O valor é de cada parcela</button></div>
       <small class="hint" id="instHint"></small></div>
     <div class="field" id="rowScope" hidden><span class="flabel">Aplicar a</span>
       <div class="chips" id="fScope"><button type="button" data-scope="one" aria-pressed="true">Só este mês</button><button type="button" data-scope="next" aria-pressed="false" id="scopeNext">Este e os próximos</button></div>
     </div>
-    <label class="field" id="rowRepeat" hidden><span id="repeatLbl">Repetir por quantos meses</span><input id="fRepeat" inputmode="numeric" value="1" maxlength="2" aria-describedby="repeatHint"><small class="hint" id="repeatHint"></small></label>
+    <label class="field f-inline" id="rowRepeat" hidden><span id="repeatLbl">Repetir por quantos meses</span><input id="fRepeat" inputmode="numeric" value="1" maxlength="2" aria-describedby="repeatHint"><small class="hint" id="repeatHint"></small></label>
     <div class="field" id="rowSplit"><span class="flabel" id="splitLbl">Dividir</span>
       <div class="chips" id="fSplit"><button type="button" data-split="0" aria-pressed="true">Não</button><button type="button" data-split="half" aria-pressed="false">Metade</button><button type="button" data-split="all" aria-pressed="false" id="splitAll">É tudo da pessoa</button><button type="button" data-split="pct" aria-pressed="false">Outra %</button></div>
       <label class="close-row" id="splitPctRow" hidden><span id="splitPctLbl">Parte da outra pessoa</span><span><input id="fSplitPct" inputmode="numeric" maxlength="3" aria-label="Porcentagem da outra pessoa"> %</span></label>
@@ -2999,8 +3016,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const simpleTitle = (k) => ({ settle: `Pagamento de ${P()}`, guardar: "Guardar na reserva", retirar: "Retirar da reserva", devo: `O que eu devo a ${P()}` })[k];
 
   function syncForm() {
+    if (typeof syncDay === "function") try { syncDay(); } catch (e) {}
     const settle = !!SIMPLE_BASE[form.kind];
-    $("fKind").hidden = settle; $("fDesc").closest(".field").hidden = settle && form.kind !== "devo";
+    $("fKind").hidden = settle; $("fDesc").hidden = settle && form.kind !== "devo";
     document.querySelectorAll("#fKind [data-kind]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.kind === form.kind)));
     const hows = HOWS()[form.kind];
     $("rowHow").hidden = !hows; $("rowSplit").hidden = form.kind === "entrada" || settle || !hasPartner();
@@ -3020,7 +3038,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("repeatHint").textContent = instM ? `Esta é a parcela ${instM[1]} de ${instM[2]}. Aumente o total para lançar mais parcelas depois da última.`
       : form.editing
       ? (form.runLen === 1 ? `Hoje ${what} está só neste mês.` : `Hoje ${what} está em ${form.runLen} meses seguidos a partir deste.`) + " Aumente o número para lançar nos meses seguintes."
-      : `1 = só este mês. Com 12, ${what} entra em cada um dos próximos 12 meses.`;
+      : (+$("fRepeat").value > 1 ? `Entra em ${+$("fRepeat").value} meses seguidos.` : "");
     $("fSplit").querySelectorAll("[data-split]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.split === form.split)));
     $("splitPctRow").hidden = form.split !== "pct" || $("rowSplit").hidden; $("splitPctLbl").textContent = `Quanto é de ${P()}`;
     $("fDesc").placeholder = form.kind === "entrada" ? "Ex.: Salário" : form.kind === "conta" ? "Ex.: Luz" : "Ex.: Mercado";
@@ -3110,9 +3128,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     syncForm();
     $("sheet").showModal();
   }
-  $("fab").addEventListener("click", () => { form.kind = "gasto"; form.how = "debito"; openForm(); setTimeout(() => $("fDesc").focus(), 50); });
+  $("fab").addEventListener("click", () => { form.kind = "gasto"; form.how = "debito"; openForm(); setTimeout(() => $("fVal").focus(), 50); });
   $("fClose").addEventListener("click", () => $("sheet").close());
-  $("sheet").addEventListener("close", () => { $("fKind").hidden = false; $("fDesc").closest(".field").hidden = false; });
+  $("sheet").addEventListener("close", () => { $("fKind").hidden = false; $("fDesc").hidden = false; });
   $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) $("sheet").close(); });
   $("fKind").addEventListener("click", (e) => {
     const b = e.target.closest("[data-kind]"); if (!b) return;
@@ -3126,6 +3144,13 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   $("fInstMode").addEventListener("click", (e) => { const b = e.target.closest("[data-im]"); if (b) { form.instMode = b.dataset.im; syncInst(); } });
   $("fSplit").addEventListener("click", (e) => { const b = e.target.closest("[data-split]"); if (b) { form.split = b.dataset.split; if (form.split === "pct" && !$("fSplitPct").value) $("fSplitPct").value = 50; syncForm(); if (form.split === "pct") $("fSplitPct").focus(); } });
   $("fDate").addEventListener("change", syncForm);
+  // atalhos de data: hoje / ontem; o campo de data fica para outro dia
+  const syncDay = () => { const v = $("fDate").value, t = today0(), y = new Date(t); y.setDate(y.getDate() - 1);
+    $("fDay").querySelectorAll("[data-d]").forEach(b => b.setAttribute("aria-pressed", String(v === isoOf(b.dataset.d === "0" ? t : y))));
+    $("fDay").querySelector(".f-date").classList.toggle("on", !!v && v !== isoOf(t) && v !== isoOf(y)); };
+  $("fDay").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (!b) return; const d = today0(); d.setDate(d.getDate() + +b.dataset.d); $("fDate").value = isoOf(d); $("fDate").dispatchEvent(new Event("change")); });
+  $("fDate").addEventListener("change", syncDay);
+  $("fRepeat").addEventListener("input", () => { if (!form.editing && !/parcela/.test($("repeatHint").textContent)) { const n = +$("fRepeat").value; $("repeatHint").textContent = n > 1 ? `Entra em ${n} meses seguidos.` : ""; } });
   $("fDesc").addEventListener("change", () => {
     if (form.editing) return;
     const d = $("fDesc").value.trim().toLowerCase();

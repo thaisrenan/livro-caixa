@@ -1954,7 +1954,10 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     // alguns arquivos chegam com lixo antes do cabeçalho "%PDF": começa a leitura dele
     let bytes = new Uint8Array(await file.arrayBuffer());
     for (let k = 0; k < Math.min(bytes.length - 4, 2e6); k++) if (bytes[k] === 37 && bytes[k + 1] === 80 && bytes[k + 2] === 68 && bytes[k + 3] === 70) { if (k) bytes = bytes.slice(k); break; }
-    const doc = await pdfjsLib.getDocument({ data: bytes }).promise, pages = [];
+    // fatura com senha (comum em bancos): pede a senha e abre aqui mesmo, sem precisar tirar a proteção antes
+    const task = pdfjsLib.getDocument({ data: bytes });
+    task.onPassword = (update, reason) => { const pw = prompt(reason === 2 ? "Senha incorreta. Tente de novo:" : "Este PDF tem senha. Digite a senha do arquivo (nos bancos costuma ser parte do CPF):"); if (pw == null) task.destroy(); else update(pw); };
+    const doc = await task.promise, pages = [];
     let text = "";
     for (let n = 1; n <= doc.numPages; n++) {
       const c = await (await doc.getPage(n)).getTextContent();

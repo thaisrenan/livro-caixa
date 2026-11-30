@@ -1300,11 +1300,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     return Number.isFinite(v) ? Math.round(v * 100) : NaN;
   };
   // número da parcela de uma compra: campo "inst" (3/10) ou o que o banco escreveu no nome
-  const INST_RE = /\(?\s*parcela\s*(\d{1,2})\s*de\s*(\d{1,2})\s*\)?|(?:^|[^\d/])(\d{2})\/(\d{2})(?=\s|$)/i;
+  const INST_RE = /\(?\s*parcela\s*(\d{1,2})\s*de\s*(\d{1,2})\s*\)?|(?:^|[^\d/])(\d{2})\/(\d{2})(?=\s|$)|\s*\((\d{1,2})\/(\d{1,2})\)/i;
   function instOf(i) {
     const m = /^(\d+)\/(\d+)$/.exec(i.inst || ""); if (m) return [+m[1], +m[2]];
     const n = INST_RE.exec(i.desc || ""); if (!n) return null;
-    const a = +(n[1] || n[3]), b = +(n[2] || n[4]);
+    const a = +(n[1] || n[3] || n[5]), b = +(n[2] || n[4] || n[6]);
     return a >= 1 && b >= 2 && a <= b && b <= 48 ? [a, b] : null;
   }
   // assinatura: categoria Assinaturas, nome de serviço conhecido ou conta fixa no cartão que se repete
@@ -1377,7 +1377,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   // salário que paga uma dívida anotada: o primeiro que cai pelo menos 7 dias depois da data (como o fechamento do cartão:
   // até 23/11 sai no salário de 30/11; de 24/11 em diante, no de dezembro). Dá para trocar em cada dívida (payOn = mês em que cai esse salário)
   // regra única para acertos fora do cartão: o que acontece até 7 dias antes de um salário é pago nele; depois, no seguinte
-  const payRuleDate = (d) => { const c = new Date(d); c.setDate(c.getDate() + 7); const m0 = salaryMonthOf(c); return lastBizDay(+lastBizDay(m0) >= +c ? m0 : shiftMonth(m0, 1)); };
+  // (lançado no próprio dia do salário: é pago nesse mesmo dia)
+  const payRuleDate = (d) => { const m0 = salaryMonthOf(d); if (+lastBizDay(m0) === +d) return d; const next = lastBizDay(shiftMonth(m0, 1)); return days(d, next) >= 7 ? next : lastBizDay(shiftMonth(m0, 2)); };
   const owePayDefault = (i, ym) => ymOf(payRuleDate(itemDate(i, ym)));
   const owePayM = (i, ym) => { const C = i.payOn || owePayDefault(i, ym); return [shiftMonth(C, -1), C].find(M => ymOf(lastBizDay(M)) === C) || C; };
   function monthView(N) {

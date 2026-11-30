@@ -1460,7 +1460,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("heroPct").innerHTML = future ? `<small>ainda não começou</small>` : v.left < 0 ? `!<small>passou</small>` : `${Math.round(used)}%<small>gasto</small>`;
     // por semana; na última semana antes do salário, o valor da semana é a própria sobra (nunca passa dela)
     const wk = daysLeft >= 7 ? ` · ${fmt(Math.floor(v.left / daysLeft * 7))} por semana` : daysLeft > 1 ? ` · ${fmt(v.left)} nesta última semana` : "";
-    $("heroSub").textContent = (v.carry < 0 ? `Já desconta ${fmt(-v.carry)} que ficou no vermelho em ${monthOnly(v.carryFrom)} · ` : "") + (v.planLeft ? `Já tirei ${kfmt(v.planLeft)} para guardar · ` : "") + (v.left <= 0 ? "Não sobra para o mês." : living ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}, até o salário de ${ddmm(v.next)}` : future ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}` : "");
+    $("heroSub").textContent = (v.carry < 0 ? `Já desconta ${fmt(-v.carry)} que ficou no vermelho em ${monthOnly(v.carryFrom)} · ` : "") + (v.plan ? (v.planLeft ? `Separei ${kfmt(v.planLeft)} para guardar${full(v.saved) ? ` (${kfmt(full(v.saved))} já guardado)` : ""} · ` : `${kfmt(full(v.saved))} já guardado · `) : "") + (v.left <= 0 ? "Não sobra para o mês." : living ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}, até o salário de ${ddmm(v.next)}` : future ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}` : "");
 
     // entra
     // linha com etiqueta de data, divisão e valor inteiro (fatura e débito/PIX)

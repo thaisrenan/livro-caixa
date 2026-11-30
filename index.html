@@ -1804,7 +1804,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const mName = (ym) => monthOnly(ym) + (ym.slice(0, 4) !== String(today0().getFullYear()) ? ` de ${ym.slice(0, 4)}` : "");
   const endText = (e) => `Em ${mName(e.last)} ${e.items.length === 1 ? `acaba a última parcela de ${e.items[0].desc}` : `acabam ${e.items.length} parcelas`}, e sua sobra aumenta ${kfmt(e.total)} a partir de ${monthOnly(e.free)}.`;
   // bancos cuja fatura em PDF ainda não foi testada: aviso para mandar um exemplo
-  const TESTED_BANKS = /ita[uú]|inter\b|bradesco/i;
+  const TESTED_BANKS = /ita[uú]|inter\b|bradesco|mercado ?pago/i;
   // ---------- revisão: acha lançamentos que deixam as contas erradas e corrige com um toque ----------
   function reviewIssues() {
     const okSet = new Set(state.settings.reviewOk || []), out = [], ymsAll = Object.keys(state.months).sort();
@@ -1938,7 +1938,13 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         }
       }
     }
-    return out;
+    // pagamento da fatura anterior não é compra; reembolso/estorno cancela a compra de mesmo valor (ex.: Mercado Pago)
+    const PAY = /pagamento (da |de )?fatura|pagamento recebido|pagto\.? (da )?fatura|saldo (da fatura )?anterior/i, REF = /reembolso|estorno|cancelamento|devolu[cç][aã]o/i;
+    const words = (t) => new Set(fold(t).split(/[^a-z0-9]+/).filter(w => w.length >= 4));
+    let res = out.filter(l => !PAY.test(l.desc));
+    const refunds = res.filter(l => REF.test(l.desc)); res = res.filter(l => !REF.test(l.desc));
+    for (const f of refunds) { const fw = words(f.desc), k = res.findIndex(l => l.amount === f.amount && [...words(l.desc)].some(w => fw.has(w))); if (k >= 0) res.splice(k, 1); }
+    return res;
   }
   // print ou foto da fatura: lê o texto da imagem no próprio aparelho (OCR) e usa a mesma leitura do PDF
   async function readImage(file) {
@@ -2027,7 +2033,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const dd = (d) => d ? ddmm(d) : "sem data";
     const row = (left, name, meta, val, actions) => `<div class="rc-row">${left}<div><div class="name">${name}</div><div class="meta">${meta}</div></div><span class="val num">${val}</span>${actions ? `<div class="row">${actions}</div>` : ""}</div>`;
     $("rcTitle").textContent = `Fatura ${card ? (card.partner ? cardLabel(card) : card.name) : ""}`;
-    const tested = (card && TESTED_BANKS.test(card.name + " " + (card.alias || ""))) || /ita[uú] cart|bancointer|banco inter|bradesco/i.test(recon.text || "");
+    const tested = (card && TESTED_BANKS.test(card.name + " " + (card.alias || ""))) || /ita[uú] cart|bancointer|banco inter|bradesco|mercado ?pago/i.test(recon.text || "");
     const pick = cardsList().length > 1 ? `<label class="close-row rc-pick"><span>Comparar com</span><select id="rcCard">${cardsList().map(c => `<option value="${c.id}"${card && c.id === card.id ? " selected" : ""}>${esc(c.partner ? cardLabel(c) : "Cartão " + c.name)}</option>`).join("")}</select></label>` : "";
     let h = pick + (recon_img ? `<p class="where">Lido de imagem: confira se algum valor saiu trocado. O PDF é sempre mais preciso.${recon.total == null ? " Se o print não mostra a fatura inteira, só as compras que aparecem nele são comparadas." : ""}</p>` : "") + (tested ? "" : `<p class="where">Primeira vez com este banco: a leitura foi feita do jeito genérico. Se algo não bater, mande o PDF de exemplo para a Thais encaminhar ao suporte do app e a leitura ser ajustada.</p>`) + `<p class="hint">Vence ${ddmm(recon.venc)} · comparada com as compras de ${card ? cardName(card.method) : "cartão"} pagas em ${ddmm(lastBizDay(M))}.</p>
       <div class="rc-sum"><div><span>Na fatura</span><b class="num">${fmt(recon.total ?? pdfTot)}</b></div><div><span>No app</span><b class="num">${fmt(appTot)}</b></div></div>`;

@@ -711,6 +711,12 @@ dialog.ask .rep { text-align: center; }
 .hm-grid b { font-size: 1.45rem; font-weight: 800; letter-spacing: -.03em; }
 .hm-grid span { font-size: var(--fs-xs); color: var(--muted); font-weight: 600; } .hm-grid .up { color: var(--out); } .hm-grid .down { color: var(--in); }
 .rproj { display: grid; font-size: var(--fs-sm); }
+.vt-row { grid-template-columns: minmax(0, 1fr) auto; }
+.vt-row .vt-act { grid-column: 1 / -1; margin-top: -2px; }
+.vt-row .vt-act .btn { padding: 5px 12px; font-size: var(--fs-xs); }
+.vt-total .name { font-weight: 700; } .vt-total .val { font-weight: 800; }
+.vt-new { padding: 12px 0 4px; }
+.vt-form { display: grid; gap: 8px; padding: 12px; margin-top: 10px; border: 1px solid var(--rule); border-radius: 14px; }
 .rproj-wrap { overflow-x: auto; }
 .rproj { min-width: 330px; font-size: 0.75rem; }
 .rproj-r .neg { color: var(--out); }
@@ -1062,6 +1068,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         <button class="btn" id="resOut" type="button">Retirar</button>
         <button class="btn" id="resFix" type="button">Corrigir saldo</button>
       </div>
+      <div id="vaultBox"></div>
     </div>
   </section>
 
@@ -1132,6 +1139,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     <input id="fDesc" class="f-desc" list="descs" maxlength="80" autocomplete="off" placeholder="O que foi? Ex.: Mercado" aria-label="O que foi">
     <datalist id="descs"></datalist>
     <div class="f-day" id="fDay" role="group" aria-label="Data"><button type="button" data-d="0">Hoje</button><button type="button" data-d="-1">Ontem</button><label class="f-date"><input id="fDate" type="date" aria-label="Outra data"></label></div>
+    <div class="field" id="rowVault" hidden><span class="flabel">Cofrinho</span><div class="chips" id="fVault"></div></div>
     <div class="field" id="rowHow"><span class="flabel">Como pagou</span><div class="chips" id="fHow"></div></div>
     <div class="field f-inline" id="rowInst" hidden><span>Em quantas vezes</span><input id="fInst" class="lock-text" inputmode="numeric" placeholder="1" maxlength="2" aria-label="Em quantas vezes">
       <div class="chips" id="fInstMode" hidden><button type="button" data-im="total" aria-pressed="true">O valor é o total da compra</button><button type="button" data-im="parc" aria-pressed="false">O valor é de cada parcela</button></div>
@@ -1566,7 +1574,24 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
 
 
   // ---------- reserva: saldo informado + o que foi guardado − o que foi retirado depois disso ----------
-  const isReserve = (i) => i.kind === "invest" || (i.kind === "in" && i.res);
+  const isReserve = (i) => (i.kind === "invest" || (i.kind === "in" && i.res)) && !i.vault;
+  // outros cofrinhos (em outros bancos): cada um com saldo informado, % do CDI e os próprios guardar/retirar
+  const vaults = () => state.settings.vaults || [];
+  const vaultRate = (vt) => yieldCfg().cdi / 100 * (vt.pct || 100) / 100;
+  function vaultBalance(vt) {
+    const from = new Date(vt.date + "T00:00"), t0 = today0(), lots = [{ v: vt.amount, d: from }];
+    const createdAfter = (i) => { const t = parseInt(String(i.id).slice(0, 8), 36); return t > 1.6e12 && t >= (vt.at || 0); };
+    let bal = vt.amount, planned = 0;
+    for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) {
+      if (i.vault !== vt.id || !(i.kind === "invest" || (i.kind === "in" && i.res))) continue;
+      const d = itemDate(i, ym), delta = i.kind === "invest" ? i.amount : -i.amount;
+      if (d < from || (+d === +from && !createdAfter(i))) continue;
+      if (d > t0) { planned += delta; continue; }
+      bal += delta; lots.push({ v: delta, d });
+    }
+    const y = lotsYield(lots, t0, vaultRate(vt));
+    return { bal: bal + Math.max(0, y.gross), planned, monthly: Math.round((bal + Math.max(0, y.gross)) * (Math.pow(1 + vaultRate(vt), 21 / 252) - 1)) };
+  }
   const itemDate = (i, ym) => new Date(+(i.pm || ym).slice(0, 4), +(i.pm || ym).slice(5) - 1, i.day || 1);
   // rendimento da caixinha: % do CDI, juros compostos por dia útil (252 no ano), antes do IR
   // CDI: busca o do Banco Central (série 4389, % ao ano) uma vez a cada 12 h; sem internet, usa o último salvo ou o digitado
@@ -1591,14 +1616,14 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const irRate = (d) => d <= 180 ? 0.225 : d <= 360 ? 0.2 : d <= 720 ? 0.175 : 0.15;
   const pctTxt = (x) => String(+(x * 100).toFixed(1)).replace(".", ",") + "%";
   // rende cada valor (com a data em que entrou) até a data final; devolve bruto e IR
-  function lotsYield(lots, to) {
+  function lotsYield(lots, to, rate) {
     let gross = 0, ir = 0, principal = 0;
-    for (const l of lots) { const g = grow(l.v, l.d, to) - l.v; principal += l.v; gross += g; ir += g * irRate(days(l.d, to)); }
+    for (const l of lots) { const g = grow(l.v, l.d, to, rate) - l.v; principal += l.v; gross += g; ir += g * irRate(days(l.d, to)); }
     return { principal, gross: Math.round(gross), ir: Math.max(0, Math.round(ir)) };
   }
   const yearRate = () => { const y = yieldCfg(); return y.cdi / 100 * y.pct / 100; };
   const bizDays = (a, b) => { let n = 0; for (let d = new Date(a); d < b; d.setDate(d.getDate() + 1)) { const w = d.getDay(); if (w && w < 6) n++; } return n; };
-  const grow = (v, from, to) => v * Math.pow(1 + yearRate(), bizDays(from, to) / 252);
+  const grow = (v, from, to, rate) => v * Math.pow(1 + (rate ?? yearRate()), bizDays(from, to) / 252);
   function reserveBalance() {
     const st = state.settings.reserveStart;
     if (!st) return null;
@@ -1652,8 +1677,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <span class="tchips">${cats.map(([c, x], k) => `<span><b class="dot" style="background:${k < 4 ? CAT_COLORS[k] : "var(--neutral)"}"></b>${esc(c)} ${Math.round(x / tot * 100)}%</span>`).join("")}</span>`;
     // reserva
     const bal = reserveBalance();
-    $("tRes").textContent = bal == null ? "—" : kfmt(bal);
-    $("tResSub").textContent = bal == null ? "toque para informar" : `+ ${kfmt(Math.round(bal * (Math.pow(1 + yearRate(), 21 / 252) - 1)))}/mês rendendo`;
+    const vtot = vaults().reduce((a, vt) => a + vaultBalance(vt).bal, 0);
+    $("tRes").textContent = bal == null && !vtot ? "—" : kfmt((bal || 0) + vtot);
+    $("tResSub").textContent = vaults().length ? `reserva + ${vaults().length} ${vaults().length === 1 ? "cofrinho" : "cofrinhos"}` : bal == null ? "toque para informar" : `+ ${kfmt(Math.round(bal * (Math.pow(1 + yearRate(), 21 / 252) - 1)))}/mês rendendo`;
     $("tResBar").parentElement.hidden = true;
     // guardar no mês: o valor que você escolheu e quanto já guardou
     const savedM = full(v.saved);
@@ -2313,6 +2339,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   $("catMode").addEventListener("click", (e) => { const b = e.target.closest("[data-cm]"); if (!b) return; state.catMode = b.dataset.cm; renderCats(monthView(state.month)); });
 
   function renderReserve(v) {
+    renderVaults();
     const bal = reserveBalance();
     if (bal == null) { $("resBal").textContent = "—"; $("resBal")._v = null; } else countTo($("resBal"), bal);
     $("resSet").hidden = bal != null && !state.open.resFix;
@@ -2324,9 +2351,39 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <div class="ytiles">${earned ? `<div><span>Já rendeu desde ${ddmm(reserveBalance.since)}</span><b class="num">${fmt(earned)}</b><small class="num">${fmt(earned - reserveBalance.ir)} sem IR</small></div>` : ""}
       <div><span>Rende por mês</span><b class="num">${fmt(monthly)}</b><small class="num">${fmt(Math.round(monthly * (1 - irNow)))} sem IR</small></div></div>
       <details class="how"><summary>Como é calculado</summary><small>Estimativa com CDI de ${String(y.cdi).replace(".", ",")}% ao ano (${y.src}). O IR só é cobrado quando você retira, e cai com o tempo: 22,5% até 6 meses, 20% até 1 ano, 17,5% até 2 anos e 15% depois (hoje: ${pctTxt(irNow)}). Use "Corrigir saldo" para acertar com o valor do app do banco.</small></details>`;
-    const moves = [...v.saved.map(i => [i, "Guardou"]), ...v.taken.map(i => [i, "Retirou"])];
+    const vn = (i) => i.vault ? ` (${(vaults().find(x => x.id === i.vault) || { name: "outro cofrinho" }).name})` : "";
+    const moves = [...v.saved.map(i => [i, "Guardou" + vn(i)]), ...v.taken.map(i => [i, "Retirou" + vn(i)])];
     $("resList").innerHTML = moves.length ? `<div class="flabel" style="margin-top:4px">Neste mês</div>` + moves.map(([i, what]) => `<div class="line nocheck tap" data-edit="${v.M}|${i.id}"><div><div class="name">${what}</div><div class="meta">${i.day ? ddmm(itemDate(i, v.M)) + " · " : ""}${what === "Guardou" ? "saiu do dinheiro do mês" : "entrou no dinheiro do mês"}</div></div><span class="val num">${what === "Guardou" ? "− " : "+ "}${fmt(i.amount)}</span></div>`).join("") : "";
   }
+  let vaultEdit = null; // id do cofrinho aberto para editar, "new" para criar
+  function renderVaults() {
+    const vs = vaults(), edit = (vt) => `<div class="vt-form"><input class="lock-text" id="vtName" placeholder="Nome, ex.: Nubank" value="${esc(vt ? vt.name : "")}" maxlength="30">
+        <div class="two"><div class="field money"><b>R$</b><input id="vtAmt" inputmode="decimal" placeholder="Saldo hoje" value="${vt ? toInput(vaultBalance(vt).bal) : ""}"></div><label class="close-row"><span>Rende</span><span><input id="vtPct" inputmode="decimal" value="${vt ? String(vt.pct || 100).replace(".", ",") : "100"}"> % CDI</span></label></div>
+        <div class="row"><button class="btn small primary" type="button" data-vt="save">Salvar</button><button class="btn small" type="button" data-vt="cancel">Cancelar</button>${vt ? `<button class="btn small danger" type="button" data-vt="del">Apagar cofrinho</button>` : ""}</div></div>`;
+    let h = vs.length ? `<div class="flabel" style="margin-top:14px">Outros cofrinhos</div>` : "";
+    h += vs.map(vt => { const b = vaultBalance(vt); return vaultEdit === vt.id ? edit(vt) : `<div class="line nocheck vt-row"><div class="tap" data-vt="edit" data-id="${vt.id}"><div class="name">${esc(vt.name)}</div><div class="meta">${String(vt.pct || 100).replace(".", ",")}% do CDI · + ${kfmt(b.monthly)}/mês${b.planned ? ` · programado ${b.planned > 0 ? "+" : "−"}${kfmt(Math.abs(b.planned))}` : ""}</div></div>
+        <span class="val num">${fmt(b.bal)}</span><div class="row vt-act"><button class="btn small" type="button" data-vt="in" data-id="${vt.id}">Guardar</button><button class="btn small" type="button" data-vt="out" data-id="${vt.id}">Retirar</button></div></div>`; }).join("");
+    if (vs.length) h += `<div class="line nocheck vt-total"><span class="name">Total guardado</span><span class="val num">${fmt((reserveBalance() || 0) + vs.reduce((a, vt) => a + vaultBalance(vt).bal, 0))}</span></div>`;
+    h += vaultEdit === "new" ? edit(null) : `<button class="linkbtn vt-new" type="button" data-vt="new">+ Novo cofrinho (outro banco)</button>`;
+    $("vaultBox").innerHTML = h;
+  }
+  $("vaultBox").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-vt]"); if (!b || !store) return;
+    const act = b.dataset.vt, id = b.dataset.id;
+    if (act === "new") { vaultEdit = "new"; renderVaults(); setTimeout(() => $("vtName").focus(), 30); return; }
+    if (act === "edit") { vaultEdit = id; renderVaults(); return; }
+    if (act === "cancel") { vaultEdit = null; renderVaults(); return; }
+    if (act === "in" || act === "out") { form.kind = act === "in" ? "guardar" : "retirar"; form.vault = id; openForm(); return; }
+    const vs = vaults();
+    if (act === "del") { if (!confirm("Apagar este cofrinho? Os lançamentos dele continuam no histórico.")) return; const target = vaultEdit; vaultEdit = null; await store.putSettings({ ...state.settings, vaults: vs.filter(v => v.id !== target) }); return; }
+    if (act === "save") {
+      const name = $("vtName").value.trim(), amount = parseAmount($("vtAmt").value), pct = parseFloat(($("vtPct").value || "100").replace(",", "."));
+      if (!name || !(amount >= 0) || !(pct > 0 && pct < 300)) { toast("Preencha o nome, o saldo de hoje e a % do CDI."); return; }
+      const now = { amount, date: isoOf(today0()), at: Date.now(), name, pct };
+      const list = vaultEdit === "new" ? [...vs, { id: newId(), ...now }] : vs.map(v => v.id === vaultEdit ? { ...v, ...now } : v);
+      vaultEdit = null; await store.putSettings({ ...state.settings, vaults: list }); toast("Cofrinho salvo.");
+    }
+  });
   $("resSave").addEventListener("click", () => {
     const val = parseAmount($("resVal").value);
     if (!(val >= 0) || !store) { toast("Digite o valor, por exemplo 2.500,00."); return; }
@@ -2345,8 +2402,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("resYieldSet").hidden = true; toast("Rendimento salvo."); render();
   });
   $("resFix").addEventListener("click", () => { state.open.resFix = !state.open.resFix; render(); if (state.open.resFix) $("resVal").focus(); });
-  $("resIn").addEventListener("click", () => { form.kind = "guardar"; openForm(); });
-  $("resOut").addEventListener("click", () => { form.kind = "retirar"; openForm(); });
+  $("resIn").addEventListener("click", () => { form.kind = "guardar"; form.vault = null; openForm(); });
+  $("resOut").addEventListener("click", () => { form.kind = "retirar"; form.vault = null; openForm(); });
 
 
   // ---------- saldo com o Renan: o que ele te deve (pendente do acerto) menos o que você deve a ele ----------
@@ -3023,6 +3080,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const simpleTitle = (k) => ({ settle: `Pagamento de ${P()}`, guardar: "Guardar na reserva", retirar: "Retirar da reserva", devo: `O que eu devo a ${P()}` })[k];
 
   function syncForm() {
+    const vs = vaults(), isRes = form.kind === "guardar" || form.kind === "retirar";
+    $("rowVault").hidden = !(isRes && vs.length);
+    if (isRes && vs.length) $("fVault").innerHTML = [["", "Reserva"], ...vs.map(v => [v.id, v.name])].map(([id, n]) => `<button type="button" data-vid="${id}" aria-pressed="${(form.vault || "") === id}">${esc(n)}</button>`).join("");
     if (typeof syncDay === "function") try { syncDay(); } catch (e) {}
     const settle = !!SIMPLE_BASE[form.kind];
     $("fKind").hidden = settle; $("fDesc").hidden = settle && form.kind !== "devo";
@@ -3062,7 +3122,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (form.kind === "guardar" || form.kind === "retirar") {
       if (form.editing && v === form.editDate) return { ym: form.editing.ym, d, text: "Continua no mesmo lugar." };
       const ym = salaryMonthOf(d), mo = monthOnly(shiftMonth(ym, 1));
-      return { ym, d, text: form.kind === "guardar" ? `Sai do dinheiro de ${mo} e vai para a reserva.` : `Sai da reserva e entra no dinheiro de ${mo}.` };
+      const vn = form.vault && (vaults().find(v => v.id === form.vault) || {}).name, dest = vn ? `o ${vn}` : "a reserva";
+      return { ym, d, text: form.kind === "guardar" ? `Sai do dinheiro de ${mo} e vai para ${dest}.` : `Sai d${vn ? "o " + vn : "a reserva"} e entra no dinheiro de ${mo}.` };
     }
     if (form.editing && v === form.editDate) return { ym: form.editing.ym, d, text: "Continua no mesmo lugar." };
     if (form.kind === "entrada") { const ym = salaryMonthOf(d); return { ym, d, text: `Entra no dinheiro de ${monthOnly(shiftMonth(ym, 1))}.` }; }
@@ -3109,7 +3170,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     form.editing = i ? { ym, item: i } : null;
     $("fMsg").textContent = "";
     if (i) {
-      form.kind = kindOf(i); form.how = howOf(i);
+      form.kind = kindOf(i); form.how = howOf(i); form.vault = i.vault || null;
       form.split = splitOf(i);
       $("fDesc").value = i.desc; $("fVal").value = toInput(i.amount);
       // sem data guardada, mostra o dia em que ele é pago, sem mudar o lugar
@@ -3157,6 +3218,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("fDay").querySelector(".f-date").classList.toggle("on", !!v && v !== isoOf(t) && v !== isoOf(y)); };
   $("fDay").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (!b) return; const d = today0(); d.setDate(d.getDate() + +b.dataset.d); $("fDate").value = isoOf(d); $("fDate").dispatchEvent(new Event("change")); });
   $("fDate").addEventListener("change", syncDay);
+  $("fVault").addEventListener("click", (e) => { const b = e.target.closest("[data-vid]"); if (!b) return; form.vault = b.dataset.vid || null; syncForm(); });
   $("fRepeat").addEventListener("input", () => { if (!form.editing && !/parcela/.test($("repeatHint").textContent)) { const n = +$("fRepeat").value; $("repeatHint").textContent = n > 1 ? `Entra em ${n} meses seguidos.` : ""; } });
   $("fDesc").addEventListener("change", () => {
     if (form.editing) return;
@@ -3184,9 +3246,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       const amount = parseAmount($("fVal").value), p = placement();
       if (!(amount > 0) || !p || !store) { $("fMsg").textContent = "Digite o valor e a data."; return; }
       const keep = form.editing && $("fDate").value === form.editDate;
+      const vt = form.vault ? vaults().find(v => v.id === form.vault) : null, where = vt ? vt.name : "reserva";
       const base = form.kind === "guardar"
-        ? { kind: "invest", desc: "Guardado na reserva", cat: "Reserva de emergência", method: "PIX ou Transf.", amount, paid: true }
-        : { kind: "in", res: true, desc: "Retirada da reserva", cat: "Resgate da reserva", method: null, amount, paid: true };
+        ? { kind: "invest", desc: vt ? `Guardado no ${vt.name}` : "Guardado na reserva", cat: "Reserva de emergência", method: "PIX ou Transf.", amount, paid: true, vault: vt ? vt.id : undefined }
+        : { kind: "in", res: true, desc: vt ? `Retirada do ${vt.name}` : "Retirada da reserva", cat: "Resgate da reserva", method: null, amount, paid: true, vault: vt ? vt.id : undefined };
+      if (!vt) delete base.vault;
       if (!keep) { base.day = p.d.getDate(); base.pm = ymOf(p.d) !== p.ym ? ymOf(p.d) : null; }
       if (form.editing) {
         const { ym, item } = form.editing, merged = { ...item, ...base };
@@ -3194,7 +3258,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         else { await save(ym, itemsOf(ym).filter(i => i.id !== item.id)); await save(p.ym, itemsOf(p.ym).concat(merged)); }
       } else await save(p.ym, itemsOf(p.ym).concat({ id: newId(), ...base, inst: null }));
       $("sheet").close();
-      toast(form.kind === "guardar" ? `Guardado: ${fmt(amount)}. 🎉` : `Retirado da reserva: ${fmt(amount)}.`);
+      toast(form.kind === "guardar" ? `Guardado em ${where}: ${fmt(amount)}.` : `Retirado de ${where}: ${fmt(amount)}.`);
       if (form.kind === "guardar" && !form.editing) confetti();
       return;
     }
@@ -3694,7 +3758,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <div class="hm-tools">${tools.map(([k, ic, t]) => `<button type="button" data-hgo="${k}" class="${k === "arch" ? "m-only" : ""}">${ico(ic)}<span>${t}</span>${k === "review" && nRev ? `<em>${nRev}</em>` : ""}</button>`).join("")}</div>`;
   }
   $("viewHome").addEventListener("click", (e) => {
-    const n = e.target.closest("[data-hnew]"); if (n) { form.kind = n.dataset.hnew; openForm(); return; }
+    const n = e.target.closest("[data-hnew]"); if (n) { form.kind = n.dataset.hnew; form.vault = null; openForm(); return; }
     const ed = e.target.closest("[data-edit]"); if (ed) { const [ym, id] = ed.dataset.edit.split("|"); return openForm(ym, id); }
     const g = e.target.closest("[data-hgo]"); if (!g) return;
     const k = g.dataset.hgo;

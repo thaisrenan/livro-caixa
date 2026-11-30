@@ -714,6 +714,8 @@ dialog.ask .rep { text-align: center; }
 .rproj-wrap { overflow-x: auto; }
 .rproj { min-width: 330px; font-size: 0.75rem; }
 .rproj-r .neg { color: var(--out); }
+.rproj-r[data-month] { cursor: pointer; } .rproj-r[data-month]:hover { background: var(--sheet-2); }
+.rproj-r .prev { display: block; font-size: 0.625rem; color: var(--muted); font-weight: 500; }
 .rproj-h, .rproj-r { display: grid; grid-template-columns: 40px repeat(5, minmax(0, 1fr)) minmax(0, 1.25fr); gap: 4px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .rproj-h { font-size: 0.625rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
 .rproj-h span:not(:first-child), .rproj-r .num { text-align: right; }
@@ -920,8 +922,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     </section>
 
     <section class="block full" aria-labelledby="hTable">
-      <div class="block-head"><h2 id="hTable">Mês a mês</h2><span class="hint">toque para abrir</span></div>
-      <div class="ytable-wrap"><table class="ytable" id="yTable"></table></div>
+      <div class="block-head"><h2 id="hTable">Para a previsão ficar certa</h2></div>
       <div class="importbox" id="yFix2" hidden style="margin:10px 0 4px"><span id="yFix2Text"></span><div class="fixlist" id="yFix2List"></div></div>
       <div class="importbox" id="yFix" hidden style="margin:10px 0 4px"><span id="yFixText"></span><div class="row"><button class="btn small primary" type="button" id="yFixBtn">Repetir o salário</button></div></div>
       <details class="how"><summary>Como os valores são calculados</summary><p class="hint" id="yNote"></p></details>
@@ -2777,7 +2778,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       const at = lastBizDay(r.M), prev = lastBizDay(shiftMonth(r.M, -1)), inLots = fut.filter(l => l.d <= at), P = lotsYield([...now, ...inLots], at);
       const netK = P.gross - sofar - P.ir, put = fut.filter(l => (r === rows[0] || l.d > prev) && l.d <= at).reduce((a, l) => a + l.v, 0);
       const saldo = (resNow || 0) + inLots.reduce((a, l) => a + l.v, 0) + netK, earn = netK - prevNet; prevNet = netK;
-      return { N: r.N, at, put, earn, saldo, entra: r.entra, gasta: r.gasta, sobra: r.sobra + (r.planLeft || 0) + (r.saved || 0) };
+      return { N: r.N, at, put, earn, saldo, real: r.saved || 0, entra: r.entra, gasta: r.gasta, sobra: r.sobra + (r.planLeft || 0) + (r.saved || 0) };
     });
     // meses cujo salário já passou viram uma linha só: "hoje"
     const projF = proj.filter(x => x.at >= t0); if (resNow != null) { const P0 = lotsYield(now, t0); projF.unshift({ N: null, at: t0, put: 0, earn: 0, saldo: resNow + P0.gross - sofar - P0.ir }); }
@@ -2786,9 +2787,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     proj.forEach((x, k) => { if (k) x.earn = x.saldo - proj[k - 1].saldo - x.put; });
     const pmax = Math.max(1, ...proj.map(x => x.saldo));
     const k0 = (c) => c == null ? "" : Math.round(c / 100).toLocaleString("pt-BR");
-    const projHtml = `<div class="rproj-wrap"><div class="rproj"><div class="rproj-h"><span>Mês</span><span>Entra</span><span>Gasta</span><span>Sobra</span><span>Guarda</span><span>Rende</span><span>Vai ter</span></div>${proj.map(x => `<div class="rproj-r">
+    const projHtml = `<div class="rproj-wrap"><div class="rproj"><div class="rproj-h"><span>Mês</span><span>Entra</span><span>Gasta</span><span>Sobra</span><span>Guarda</span><span>Rende</span><span>Vai ter</span></div>${proj.map(x => `<div class="rproj-r"${x.N ? ` data-month="${x.N}"` : ""}>
         <span class="m">${x.N ? `${MES3[+x.N.slice(5) - 1]} ${x.N.slice(2, 4)}<small>${ddmm(x.at)}</small>` : "hoje<small>sem IR</small>"}</span>
-        <span class="num">${x.N ? k0(x.entra) : ""}</span><span class="num">${x.N ? k0(x.gasta) : ""}</span><span class="num ${x.sobra < 0 ? "neg" : ""}">${x.N ? k0(x.sobra) : ""}</span><span class="num">${x.put ? (x.put > 0 ? "+" : "−") + fmt0(Math.abs(x.put)).replace("R$", "").trim() : "—"}</span><span class="num ${x.earn >= 0 ? "up" : ""}">${!x.N || !x.earn ? "—" : (x.earn > 0 ? "+" : "−") + fmt0(Math.abs(x.earn)).replace("R$", "").trim()}</span>
+        <span class="num">${x.N ? k0(x.entra) : ""}</span><span class="num">${x.N ? k0(x.gasta) : ""}</span><span class="num ${x.sobra < 0 ? "neg" : ""}">${x.N ? k0(x.sobra) : ""}</span><span class="num${x.real ? " up" : ""}">${x.real ? k0(x.real) + (x.put && x.put !== x.real ? `<small class="prev">prev. ${k0(x.put)}</small>` : "") : x.put ? (x.put > 0 ? "+" : "−") + k0(Math.abs(x.put)) : "—"}</span><span class="num ${x.earn >= 0 ? "up" : ""}">${!x.N || !x.earn ? "—" : (x.earn > 0 ? "+" : "−") + fmt0(Math.abs(x.earn)).replace("R$", "").trim()}</span>
         <span class="num tot">${k0(x.saldo)}<i style="width:${Math.max(2, x.saldo / pmax * 100).toFixed(1)}%"></i></span></div>`).join("")}</div></div>
       <p class="hint" style="margin:6px 0 0">${resNow == null ? "Sem o saldo de hoje da caixinha: o quadro mostra só o que vai juntar a partir de agora. " : ""}Em cada mês vale o valor de "Guardar no mês"; se estiver vazio, ${pct ? pct + "% da sobra daquele mês" : "nada (escolha uma % acima)"}. Saldo no dia do salário de cada mês, já sem o IR do que rendeu.</p>`;
     $("yYield").innerHTML = `<div class="fv"><div class="fv-bar three" role="img" aria-label="Composição da reserva em ${endTxt}"><i style="width:${rw(resNow || 0)}%"></i><i style="width:${rw(futIn)}%"></i><i style="width:${rw(net)}%"></i></div></div>
@@ -2807,13 +2808,6 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("ySub").textContent = (tot.sug ? `Guardando a sugestão (${fmt0(tot.sug)}), sobram ${fmt0(tot.sobra - tot.sug)}` : `Média de ${fmt0(tot.sobra / 12)} por mês`) + (neg ? ` · ${neg} ${neg === 1 ? "mês fecha" : "meses fecham"} no vermelho` : " · todos os meses fecham no azul");
     $("yIn").textContent = fmt0(tot.entra); $("yOut").textContent = fmt0(tot.gasta); $("ySaved").textContent = fmt0(toSave);
     // na tabela, só o número (o título diz que é em R$), para caber no celular
-    const n0 = (c) => Math.round((c || 0) / 100).toLocaleString("pt-BR");
-    const cell = (v, cls = "", after) => `<td class="${cls}">${n0(v)}${after != null ? `<small class="after">→ ${n0(after)}</small>` : ""}</td>`;
-    // guarda: em cima o real, embaixo o previsto
-    const gcell = (real, plan) => `<td class="${real && real >= plan ? "pos" : real ? "" : "nil"}">${real ? n0(real) : "—"}${plan ? `<small class="after">prev. ${n0(plan)}</small>` : ""}</td>`;
-    $("yTable").innerHTML = `<thead><tr><th>R$</th><th>Entra</th><th>Gasta</th><th>Guardei</th><th>Sobra</th></tr></thead><tbody>` +
-      rows.map(r => `<tr data-month="${r.N}"><td class="mname">${monthOnly(r.N).slice(0, 3)} ${r.N.slice(2, 4)}</td>${cell(r.entra, r.noIncome ? "warnc" : "")}${cell(r.gasta)}${gcell(r.saved, r.plan)}${cell(r.sobra, r.sobra < 0 ? "neg" : "pos", r.sug ? r.sobra - r.sug : null)}</tr>`).join("") +
-      `</tbody><tfoot><tr><td>Total</td>${cell(tot.entra)}${cell(tot.gasta)}${gcell(tot.saved, tot.plan)}${cell(tot.sobra, tot.sobra < 0 ? "neg" : "pos", tot.sug ? tot.sobra - tot.sug : null)}</tr></tfoot>`;
     const sal = lastSalary(N0), mf = missingFixed(N0);
     $("yFix").hidden = !(miss.length && sal);
     if (miss.length && sal) {
@@ -2821,6 +2815,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       $("yFixBtn").textContent = `Repetir o salário de ${fmt0(sal.amount)} nesses meses`;
     }
     $("yFix2").hidden = !mf.length;
+    $("yFix").closest("section").hidden = $("yFix").hidden && !mf.length;
     if (mf.length) {
       const names = [...new Set(mf.map(x => x.i.desc))];
       const byName = {}; mf.forEach(x => { const k = x.i.desc.trim().toLowerCase(); (byName[k] = byName[k] || { i: x.i, n: 0 }).n++; });
@@ -2857,7 +2852,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const b = e.target.closest("[data-pct]"); if (!b || !store) return;
     store.putSettings({ ...state.settings, savePct: +b.dataset.pct });
   });
-  $("yTable").addEventListener("click", (e) => { const tr = e.target.closest("[data-month]"); if (tr) { state.month = tr.dataset.month; setView("month"); } });
+  $("yYield").addEventListener("click", (e) => { const tr = e.target.closest("[data-month]"); if (tr) { state.month = tr.dataset.month; setView("month"); } });
   function setView(vw) {
     state.view = vw;
     $("viewHome").hidden = vw !== "home"; $("tabHome").setAttribute("aria-selected", String(vw === "home"));

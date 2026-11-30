@@ -214,7 +214,7 @@
         <div class="keypad" id="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-k="${n}">${n}</button>`).join("")}<span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Apagar">⌫</button></div>
         <input id="pinInput" class="pin-input" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="PIN de 4 dígitos">
         <div class="lock-links">${links.map((l, i) => `<button type="button" class="lock-link" data-link="${i}">${l.label}</button>`).join("")}</div>
-        <p class="lock-safe"><span class="kb-only">ou digite pelo teclado · </span>🔒 criptografado</p></div>`);
+        <p class="lock-safe"><span class="kb-only">ou digite pelo teclado · </span>criptografado</p></div>`);
       clearInterval(window.__lkT); window.__lkT = setInterval(() => { const c = $("lkClock"); if (c) c.textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); else clearInterval(window.__lkT); }, 10000);
       const dots = () => $("pinDots") && $("pinDots").querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i < pin.length));
       const push = (k) => {

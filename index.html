@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0d12" id="themeColor">
+<meta name="theme-color" content="#15132a" id="themeColor">
 <script>
   // tema escolhido (auto, claro ou escuro), aplicado antes da página aparecer
   (function () { try { var t = JSON.parse(localStorage.getItem("lc:theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
 /* Finance: cartões calmos sobre fundo com brilho suave. Tema claro e escuro por tokens; no computador, duas colunas. */
 :root {
@@ -670,47 +670,54 @@ dialog.ask .rep { text-align: center; }
 .lk-code textarea { width: 100%; }
 /* boas-vindas */
 /* início */
-.home { display: grid; gap: 14px; }
-.hm-date { margin: -6px 2px 0; font-size: var(--fs-sm); color: var(--muted); }
-.hm-date::first-letter { text-transform: uppercase; }
-.hm-search { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet); color: var(--muted); font: inherit; font-size: var(--fs-md); text-align: left; cursor: text; transition: border-color .15s; }
-.hm-search:hover { border-color: var(--accent); }
-.hm-search .i { width: 18px; height: 18px; flex: none; }
-.hm-quick { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.home { display: grid; gap: 0; }
+.hm-band { display: grid; gap: 6px; padding: 4px 0 18px; cursor: pointer; }
+.hm-lbl { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hm-big { font-size: clamp(3rem, 15vw, 3.6rem); font-weight: 800; letter-spacing: -.05em; line-height: 1; color: var(--ink); }
+.hm-big em { font-style: normal; font-size: .4em; vertical-align: .95em; margin-right: 4px; color: var(--muted); letter-spacing: 0; }
+.hm-big small { font-size: .4em; color: var(--muted); letter-spacing: 0; margin-left: 2px; }
+.hm-band.neg .hm-big { color: var(--out); }
+.hm-tag { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); font-size: var(--fs-sm); font-weight: 700; letter-spacing: .02em; }
+.hm-tag .i { width: 15px; height: 15px; }
+.hm-quick { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 16px; }
 .hm-quick::-webkit-scrollbar { display: none; }
-.hm-quick button { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px 9px 11px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--fs-sm); font-weight: 600; transition: border-color .15s, background .15s; }
-.hm-quick button .i { width: 17px; height: 17px; color: var(--accent); }
-.hm-quick button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.hm-quick button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .07); color: #f4f3fa; font: inherit; font-size: var(--fs-sm); font-weight: 700; }
+.hm-quick button:first-child { background: var(--grad); color: var(--on-grad); border-color: transparent; }
+.hm-quick button .i { width: 17px; height: 17px; }
 .hm-quick button:active { transform: scale(.97); }
-.hm-card { background: radial-gradient(110% 90% at 100% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%), var(--sheet); border: 1px solid var(--rule); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
-.hm-main { display: grid; gap: 4px; width: 100%; padding: 16px 16px 14px; border: 0; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
-.hm-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.hm-score { font-size: var(--fs-xs); font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--in-soft); color: var(--in); }
-.hm-score.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); } .hm-score.bad { background: var(--out-soft); color: var(--out); }
-.hm-big { font-family: var(--font-display); font-size: 2.3rem; letter-spacing: -.03em; color: var(--in); line-height: 1.1; }
-.hm-card.neg .hm-big { color: var(--out); }
-.hm-main small { font-size: var(--fs-sm); color: var(--muted); }
-.hm-stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--line); }
-.hm-stats button { display: grid; gap: 2px; padding: 11px 16px; border: 0; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; min-width: 0; }
-.hm-stats button + button { border-left: 1px solid var(--line); }
-.hm-stats button:hover, .hm-main:hover { background: color-mix(in srgb, var(--sheet-2) 70%, transparent); }
-.hm-stats small { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hm-stats b { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: -.02em; }
-.hm-alerts { display: grid; background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; }
-.hm-alerts button { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 0; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.hm-grid { display: grid; grid-template-columns: 1fr 1fr; margin: 6px -16px 0; border-bottom: 1px solid var(--rule); }
+.hm-grid button { display: grid; gap: 2px; padding: 16px; border: 0; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; min-width: 0; }
+.hm-grid button + button { border-left: 1px solid var(--rule); }
+.hm-grid small { font-size: 0.6875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.hm-grid b { font-size: 1.45rem; font-weight: 800; letter-spacing: -.03em; }
+.hm-grid span { font-size: var(--fs-xs); color: var(--muted); font-weight: 600; } .hm-grid .up { color: var(--out); } .hm-grid .down { color: var(--in); }
+.hm-alerts { display: grid; margin: 0 -16px; border-bottom: 1px solid var(--rule); }
+.hm-alerts button { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 0; background: none; text-align: left; font: inherit; font-size: var(--fs-md); font-weight: 600; color: var(--ink); cursor: pointer; }
 .hm-alerts button + button { border-top: 1px solid var(--line); }
-.hm-alerts button:hover { background: var(--sheet-2); }
-.hm-alerts i { width: 8px; height: 8px; border-radius: 50%; background: var(--in); flex: none; }
-.hm-alerts .warn i { background: var(--warn); } .hm-alerts .bad i { background: var(--out); }
-.hm-alerts span:not(.en-go) { display: grid; gap: 1px; flex: 1; min-width: 0; }
-.hm-alerts b { font-size: var(--fs-md); font-weight: 600; } .hm-alerts small { font-size: var(--fs-xs); color: var(--muted); line-height: 1.4; }
-.hm-alerts .en-go { color: var(--muted); }
-.hm-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.hm-tools button { position: relative; display: grid; justify-items: center; gap: 6px; padding: 12px 4px; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--fs-xs); font-weight: 600; cursor: pointer; transition: border-color .15s; }
-.hm-tools button:hover { border-color: var(--accent); }
+.hm-alerts i { width: 8px; height: 8px; border-radius: 50%; background: var(--in); flex: none; } .hm-alerts .warn i { background: var(--warn); } .hm-alerts .bad i { background: var(--out); }
+.hm-alerts span:not(.en-go) { flex: 1; min-width: 0; } .hm-alerts .en-go { color: var(--muted); }
+.hm-sec { display: flex; justify-content: space-between; align-items: center; padding: 20px 0 4px; }
+.hm-sec h3 { font-family: var(--font-body); font-size: 0.6875rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hm-list { display: grid; margin: 0 -16px; }
+.hm-list button { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.hm-list .hm-ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+.hm-list .hm-ic .i { width: 18px; height: 18px; }
+.hm-tx { display: grid; flex: 1; min-width: 0; } .hm-tx b { font-size: var(--fs-md); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-tx small { font-size: var(--fs-xs); color: var(--muted); }
+.hm-list .num { font-weight: 700; font-size: var(--fs-md); } .hm-list .pos { color: var(--in); }
+.hm-tools { display: grid; grid-template-columns: repeat(4, 1fr); margin: 18px -16px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.hm-tools button { position: relative; display: grid; justify-items: center; gap: 6px; padding: 14px 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
+.hm-tools button + button { border-left: 1px solid var(--rule); }
 .hm-tools .i { width: 20px; height: 20px; color: var(--accent); }
-.hm-tools em { position: absolute; top: 6px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--out); color: #fff; font-style: normal; font-size: 11px; line-height: 18px; }
-@media (min-width: 1000px) { .hm-tools .m-only { display: none; } .hm-tools { grid-template-columns: repeat(3, 1fr); } .hm-quick { margin: 0; padding: 0; } }
+.hm-tools em { position: absolute; top: 8px; right: 12px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--out); color: #fff; font-style: normal; font-size: 11px; line-height: 18px; }
+@media (min-width: 1000px) {
+  .home { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  .home > * { grid-column: 1; } .hm-band { grid-column: 1 / -1; padding: 28px; }
+  .hm-quick { grid-column: 1 / -1; margin: 14px 0 6px; padding: 0; }
+  .hm-quick button { flex: 0 0 auto; background: var(--sheet); color: var(--ink); border-color: var(--rule); }
+  .hm-grid, .hm-alerts, .hm-list, .hm-tools { margin-left: 0; margin-right: 0; }
+  .hm-sec, .hm-list { grid-column: 2; } .hm-sec { grid-row: 3; } .hm-list { grid-row: 4 / span 3; align-self: start; }
+  .hm-tools .m-only { display: none; } .hm-tools { grid-template-columns: repeat(3, 1fr); }
+}
 @media (max-width: 999px) { #tabArch { display: none; } }
 .wk { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 /* perfil */
@@ -778,6 +785,58 @@ html.privacy .story-card .v { filter: blur(10px); }
   .toast { left: calc(50% + 126px); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ===== visual "faixa escura": topo roxo escuro, o resto editorial, sem cartões, com linhas finas ===== */
+:root { --font-display: "Manrope", "Segoe UI", system-ui, sans-serif; --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --paper: #f5f4f9; --sheet: #ffffff; --sheet-2: #efedf6; --hover: #e9e6f3; --ink: #13111f; --muted: #6b6880; --rule: #e4e2ee; --line: #ecebf3;
+  --accent: #6d4bff; --accent-2: #0ea5c6; --grad: linear-gradient(100deg, #8b6cff, #38d0e0); --ring-a: #38d0e0; --ring-b: #8b6cff; --on-grad: #0b0b14;
+  --shadow: none; --radius: 16px; --band: radial-gradient(120% 90% at 80% 0%, #3b2a7a 0%, #15132a 60%, #0b0b14 100%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #0b0b14; --sheet: #14131f; --sheet-2: #1b1a2b; --hover: #232136; --ink: #f4f3fa; --muted: #9a97ad; --rule: #25233a; --line: #1c1b2e; --accent: #a48bff; } }
+:root[data-theme="dark"] { --paper: #0b0b14; --sheet: #14131f; --sheet-2: #1b1a2b; --hover: #232136; --ink: #f4f3fa; --muted: #9a97ad; --rule: #25233a; --line: #1c1b2e; --accent: #a48bff; }
+body { background: var(--paper); font-weight: 500; }
+body::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--band-h, 0px); background: var(--band); border-radius: 0 0 28px 28px; pointer-events: none; }
+.wrap { position: relative; z-index: 1; }
+h1, h2, h3, .big, .hm-big, .tv { letter-spacing: -.03em; }
+/* tudo que fica sobre a faixa escura usa texto claro */
+.on-band { --ink: #f4f3fa; --muted: rgba(236, 234, 248, .62); --rule: rgba(255, 255, 255, .13); --line: rgba(255, 255, 255, .08); --sheet: rgba(255, 255, 255, .07); --sheet-2: rgba(255, 255, 255, .1);
+  --in: #5eead4; --out: #ff9b9b; --accent: #b9a6ff; --accent-soft: rgba(185, 166, 255, .16); color: var(--ink); }
+.on-band .iconbtn { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .12); color: #ecebf6; }
+.on-band .navbtn { color: #ecebf6; }
+.on-band.sync { color: var(--muted); }
+/* blocos: seções abertas separadas por linhas, sem sombra */
+.block { background: transparent; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: 4px 0 8px; }
+.block:hover { transform: none; box-shadow: none; }
+section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria-labelledby="hBal"] { background: transparent; border-color: var(--rule); }
+.block-head { border-bottom: 0; padding: 16px 0 6px; min-height: 0; }
+.block-head h2 { font-weight: 700; letter-spacing: .1em; }
+.hero { background: transparent; border: 0; box-shadow: none; padding: 8px 0 18px; border-radius: 0; }
+.hero::before { display: none; }
+.hero .big { color: var(--ink); font-weight: 800; letter-spacing: -.05em; }
+.hero .lbl { font-weight: 700; letter-spacing: .1em; }
+.hero-stats { border-top-color: var(--rule); }
+.ringhero .ring-track { stroke: rgba(255, 255, 255, .12); }
+/* quadros da aba Mês: grade com linhas finas */
+.bento { gap: 0; margin: 0 -16px; overflow: hidden; }
+.tile { background: transparent; border: 0; border-radius: 0; box-shadow: inset -1px -1px 0 var(--rule); padding: 16px; }
+.tile:hover { transform: none; box-shadow: inset -1px -1px 0 var(--rule); }
+.tile .tv { font-weight: 800; }
+#hero.tile { box-shadow: none; padding: 10px 16px 22px; background: transparent; border: 0; border-radius: 0; }
+.tprog, .tbars { opacity: .9; }
+/* botões */
+.btn { box-shadow: none; background: var(--sheet); border-color: var(--rule); }
+.btn.primary { background: var(--grad); color: var(--on-grad); border-color: transparent; }
+.fab { background: var(--grad); color: var(--on-grad); }
+.tabbar { box-shadow: none; border-top: 1px solid var(--rule); }
+.chips button[aria-pressed="true"], .mchips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.on-band .chips button[aria-pressed="true"], .on-band .ychips button[aria-pressed="true"] { background: #f4f3fa; color: #13111f; }
+.line { border-bottom-color: var(--line); }
+/* computador: sem faixa; o destaque de cada aba vira um painel escuro */
+@media (min-width: 1000px) {
+  .bento { margin: 0; }
+  .on-band:is(.hero, .hm-band, #hero) { background: var(--band) !important; border-radius: 24px; padding: 24px; }
+  #hero.tile.on-band { padding: 22px; }
+  .tabbar { border: 1px solid var(--rule); }
+}
 </style>
 </head>
 <body>
@@ -884,7 +943,7 @@ html.privacy .story-card .v { filter: blur(10px); }
 
   <div id="viewArch" class="stack" hidden>
     <div class="ychips" id="aYears" role="group" aria-label="Escolha o ano"></div>
-    <button class="btn primary story-open" id="storyBtn" type="button">✨ Ver a retrospectiva do ano</button>
+    <button class="btn primary story-open" id="storyBtn" type="button">Ver a retrospectiva do ano</button>
     <section class="hero" aria-labelledby="aLbl">
       <span class="lbl" id="aLbl">Sobrou no ano</span>
       <span class="big num" id="aLeft">—</span>
@@ -943,7 +1002,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   <section class="block" aria-labelledby="hBills">
     <div class="block-head"><h2 id="hBills">Contas do dia</h2><span class="tot num" id="totBills"></span></div>
     <div id="listBills"></div>
-    <div class="row" style="padding:6px 0 10px"><button class="btn" id="reconBtn" type="button">📄 Conferir fatura (PDF ou print)</button><input type="file" id="reconFile" accept="application/pdf,.pdf,image/*"></div>
+    <div class="row" style="padding:6px 0 10px"><button class="btn" id="reconBtn" type="button">Conferir fatura (PDF ou print)</button><input type="file" id="reconFile" accept="application/pdf,.pdf,image/*"></div>
   </section>
 
   <section class="block" aria-labelledby="hDaily">
@@ -1107,7 +1166,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     <section class="set-sec">
       <h3>Meu perfil</h3>
       <p class="hint" id="pfSummary"></p>
-      <div class="row"><button class="btn" id="pfOpen" type="button">Editar salário, cartões e divisão</button><button class="btn" id="revOpen" type="button">🔎 Revisar lançamentos e datas</button></div>
+      <div class="row"><button class="btn" id="pfOpen" type="button">Editar salário, cartões e divisão</button><button class="btn" id="revOpen" type="button">Revisar lançamentos e datas</button></div>
     </section>
     <section class="set-sec">
       <h3>Segurança</h3>
@@ -1341,11 +1400,11 @@ html.privacy .story-card .v { filter: blur(10px); }
     const v = monthView(state.month), t0 = today0();
     $("tabPartnerTxt").textContent = hasPartner() ? P() : "Ajustes";
     $("prev").hidden = $("next").hidden = state.view !== "month";
-    $("srchBtn").hidden = state.view === "home";
     $("title").innerHTML = state.view === "home" ? homeHello() : state.view === "year" ? "12 meses" : state.view === "arch" ? "Anos" : state.view === "partner" ? esc(P()) : state.view === "plan" ? "Planejar" : `${monthOnly(v.N).replace(/^./, c => c.toUpperCase())} <span class="yr">${v.N.slice(0, 4)}</span>`;
     if (state.view === "year") { renderYear(); renderEnds(); }
     if (state.view === "arch") renderArch();
     if (state.view === "home") renderHome();
+    requestAnimationFrame(band);
     if (state.view === "plan") { renderDiag(); renderLimits(); renderMyPlans(); if (plan.last) runPlan(false); }
 
     // sobra
@@ -1652,7 +1711,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     const n = reviewIssues().length;
     // sempre à mão na aba Mês: destaca quando há algo a revisar
     $("revNote").hidden = !n;
-    if (n) $("revNote").innerHTML = `<span class="en-ic">🔎</span><span><b>${n} lançamento${n > 1 ? "s" : ""} para revisar.</b> ${n > 1 ? "Podem deixar" : "Pode deixar"} a sobra ou o acerto errados.</span><span class="en-go">›</span>`;
+    if (n) $("revNote").innerHTML = `<span><b>${n} lançamento${n > 1 ? "s" : ""} para revisar.</b> ${n > 1 ? "Podem deixar" : "Pode deixar"} a sobra ou o acerto errados.</span><span class="en-go">›</span>`;
     if ($("revDlg").open) renderReviewList();
   }
   function renderReviewList() {
@@ -1688,7 +1747,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     let seen = []; try { seen = JSON.parse(localStorage.getItem("lc:bankNoteOk")) || []; } catch (e) {}
     const show = pend.filter(n => !seen.includes(n));
     $("bankNote").hidden = !show.length;
-    if (show.length) $("bankNote").innerHTML = `<span class="en-ic">📄</span><span>Mande um PDF da fatura ${show.length === 1 ? "do " + esc(show[0]) : "de " + show.map(esc).join(", ")} para o app aprender a ler. Até lá, a conferência pode errar.</span><button type="button" class="icon-btn" id="bankNoteOk">Ok</button>`;
+    if (show.length) $("bankNote").innerHTML = `<span>Mande um PDF da fatura ${show.length === 1 ? "do " + esc(show[0]) : "de " + show.map(esc).join(", ")} para o app aprender a ler. Até lá, a conferência pode errar.</span><button type="button" class="icon-btn" id="bankNoteOk">Ok</button>`;
   }
   document.addEventListener("click", (e) => {
     if (!e.target.closest("#bankNoteOk")) return;
@@ -1709,7 +1768,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   function renderEndNote(v) {
     const e = endingInstallments(v.N)[0];
     $("endNote").hidden = !e;
-    if (e) $("endNote").innerHTML = `<span class="en-ic">🎉</span><span>${esc(endText(e))}</span><span class="en-go">›</span>`;
+    if (e) $("endNote").innerHTML = `<span>${esc(endText(e))}</span><span class="en-go">›</span>`;
   }
   $("endNote").addEventListener("click", () => { setView("year"); setTimeout(() => $("endsBlock").scrollIntoView({ behavior: "smooth", block: "center" }), 150); });
   function renderEnds() {
@@ -2459,13 +2518,13 @@ html.privacy .story-card .v { filter: blur(10px); }
     setTimeout(restore, 0);
     const L0 = link(), n = P();
     if (!L0) {
-      $("linkBox").innerHTML = `<div class="lk-card"><b>🔗 Conectar com ${esc(n)}</b><p>Os dois apps comparam o acerto sozinhos. Só o resumo é compartilhado, criptografado.</p>
+      $("linkBox").innerHTML = `<div class="lk-card"><b>Conectar com ${esc(n)}</b><p>Os dois apps comparam o acerto sozinhos. Só o resumo é compartilhado, criptografado.</p>
         <div class="row"><button class="btn small primary" type="button" data-lk="new">Criar conexão</button><button class="btn small" type="button" data-lk="join">Tenho um código</button><button class="btn small" type="button" id="inviteCopy2">${esc(n)} não usa o app? Convidar</button></div>
         <div id="lkStep"></div></div>`;
       return;
     }
     const when = other && other.ts ? Math.round((Date.now() - other.ts) / 60000) : null;
-    $("linkBox").innerHTML = `<div class="lk-card on"><b>🔗 Conectado com ${esc(L0.with || n)}</b><p>${failed ? "Sem internet agora: mostrando o último acerto conferido." : other ? `Acerto de ${esc(other.n || n)} atualizado ${when < 2 ? "agora" : when < 60 ? `há ${when} min` : when < 1440 ? `há ${Math.round(when / 60)} h` : `em ${ddmm(new Date(other.at + "T00:00"))}`}.` : `Esperando ${esc(n)} abrir o app depois de conectar.`}</p>
+    $("linkBox").innerHTML = `<div class="lk-card on"><b>Conectado com ${esc(L0.with || n)}</b><p>${failed ? "Sem internet agora: mostrando o último acerto conferido." : other ? `Acerto de ${esc(other.n || n)} atualizado ${when < 2 ? "agora" : when < 60 ? `há ${when} min` : when < 1440 ? `há ${Math.round(when / 60)} h` : `em ${ddmm(new Date(other.at + "T00:00"))}`}.` : `Esperando ${esc(n)} abrir o app depois de conectar.`}</p>
       <div class="row"><button class="btn small" type="button" data-lk="refresh">Atualizar</button><button class="btn small" type="button" data-lk="show">Mostrar código de novo</button><button class="btn small danger" type="button" data-lk="off">Desconectar</button></div><div id="lkStep"></div></div>`;
   }
   function showLinkCode(key) {
@@ -2532,7 +2591,7 @@ html.privacy .story-card .v { filter: blur(10px); }
       h += group("upcoming", `Ainda vai vencer (${fmt(L.upcoming.reduce((a, x) => a + x.i.renan, 0))})`, L.upcoming, L.upcoming.map(hisLine).join(""));
     }
     // sempre conferido com o app da outra pessoa (conexão automática)
-    if (link()) h += syncSum && syncSum.n ? `<button type="button" class="banknote revnote" data-gosync style="margin-top:12px"><span class="en-ic">⚠️</span><span><b>${syncSum.n} ${syncSum.n === 1 ? "diferença" : "diferenças"} com o app de ${esc(P())}</b>${syncSum.m ? ` em ${monthOnly(syncSum.m)}` : ""}. Toque para conferir e atualizar.</span><span class="en-go">›</span></button>`
+    if (link()) h += syncSum && syncSum.n ? `<button type="button" class="banknote revnote" data-gosync style="margin-top:12px"><span><b>${syncSum.n} ${syncSum.n === 1 ? "diferença" : "diferenças"} com o app de ${esc(P())}</b>${syncSum.m ? ` em ${monthOnly(syncSum.m)}` : ""}. Toque para conferir e atualizar.</span><span class="en-go">›</span></button>`
       : syncSum ? `<p class="hint" style="margin-top:10px">✓ Confere com o app de ${esc(P())}${syncSum.ts ? ` · atualizado ${Math.round((Date.now() - syncSum.ts) / 60000) < 2 ? "agora" : `há ${Math.round((Date.now() - syncSum.ts) / 60000)} min`}` : ""}.</p>` : "";
     $("balBox").innerHTML = h;
   }
@@ -3232,7 +3291,7 @@ html.privacy .story-card .v { filter: blur(10px); }
     const pref = themePref();
     if (pref === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = pref;
     const dark = isDark();
-    $("themeColor").setAttribute("content", dark ? "#0b0d12" : "#f4f5f9");
+    $("themeColor").setAttribute("content", "#15132a");
     // lua no tema claro (vai para o escuro); sol no escuro
     $("themeIcon").setAttribute("d", dark ? "M12 3v2M12 19v2M5.6 5.6 7 7M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" : "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z");
     document.querySelectorAll("#themeSeg [data-th]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.th === pref)));
@@ -3498,6 +3557,27 @@ html.privacy .story-card .v { filter: blur(10px); }
     addEventListener("resize", () => boxes().forEach(fit)); watch();
   })();
 
+  // ---------- faixa escura do topo: vai do cabeçalho até o destaque da aba (no computador, o destaque vira um painel) ----------
+  function band() {
+    const mob = innerWidth < 1000, view = { home: "viewHome", month: "viewMonth", year: "viewYear", plan: "viewPlan", arch: "viewArch", partner: "viewPartner" }[state.view || "home"];
+    const v = $(view); if (!v) return;
+    document.querySelectorAll(".on-band").forEach(el => el.classList.remove("on-band"));
+    const hero = v.querySelector(":scope > .hm-band, #hero, :scope > .hero");
+    if (hero) hero.classList.add("on-band");
+    let bottom = 0;
+    if (mob) {
+      document.querySelector(".top").classList.add("on-band"); $("syncState").classList.add("on-band");
+      // na aba Anos, os botões do ano e a retrospectiva também ficam sobre a faixa
+      if (hero && hero.parentElement === v) for (const c of v.children) { if (c === hero) break; c.classList.add("on-band"); }
+      const quick = state.view === "home" && v.querySelector(".hm-quick"); if (quick) quick.classList.add("on-band");
+      const last = quick || hero || $("syncState");
+      bottom = last.getBoundingClientRect().bottom + scrollY + (hero || quick ? 2 : 12);
+    }
+    document.body.style.setProperty("--band-h", Math.round(bottom) + "px");
+  }
+  addEventListener("resize", () => requestAnimationFrame(band));
+  new ResizeObserver(() => requestAnimationFrame(band)).observe(document.querySelector(".wrap"));
+
   // ---------- início: o resumão do momento + atalhos para lançar, pesquisar e navegar ----------
   const IC = {
     gasto: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
@@ -3509,50 +3589,60 @@ html.privacy .story-card .v { filter: blur(10px); }
     fatura: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
     revisar: '<path d="m9 11 3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
     busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
-    perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+    perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/>',
+    pill: '<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/>',
+    car: '<path d="M5 17h14M6 17v2M18 17v2M4 13l2-6h12l2 6v4H4z"/><circle cx="8" cy="14" r=".5"/><circle cx="16" cy="14" r=".5"/>',
+    casa: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
+    bag: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
   };
   const ico = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
   const homeHello = () => {
     const h = new Date().getHours(), nome = (profile().name || (store && store.account()) || "").replace(/^./, c => c.toUpperCase()).replace(/[._-].*$/, "");
     return `${h < 5 || h >= 18 ? "Boa noite" : h < 12 ? "Bom dia" : "Boa tarde"}${nome ? ", " + esc(nome) : ""}`;
   };
+  // ícone de linha para cada lançamento, pela categoria
+  const catIco = (i) => { const c = fold(`${i.cat || ""} ${i.desc}`); return i.kind === "in" ? "work" : /mercad|padar|feira|super/.test(c) ? "cart" : /saude|farm|medic|drog/.test(c) ? "pill" : /transp|uber|gasol|carro|estacion|pedag|onibus/.test(c) ? "car" : /morad|alug|luz|agua|gas\b|condom|casa|internet/.test(c) ? "casa" : /deliv|restaur|lanch|ifood|pizza|roupa|compra|shop/.test(c) ? "bag" : "gasto"; };
   function renderHome() {
     if (!store) { $("viewHome").innerHTML = ""; return; }
     const t0 = today0(), N0 = shiftMonth(salaryMonthOf(t0), 1), v = monthView(N0), daysLeft = Math.max(1, days(t0, v.next));
-    const nv = monthView(shiftMonth(N0, 1)), dg = diagnose(), res = reserveBalance(), L = hasPartner() ? renanLedger() : null;
-    const scoreCls = dg.score == null ? "" : dg.score >= 75 ? "ok" : dg.score >= 50 ? "warn" : "bad";
-    // um número por assunto, sem repetir o que já está nas abas
-    const stats = [["bills", `Contas ${ddmm(nv.payday)}`, nv.myBills ? kfmt(nv.myBills) : "—", ""],
-      ...(L ? [["partner", `${esc(P())} te deve`, kfmt(Math.max(0, L.total)), "var(--renan)"]] : []),
-      ...(res != null ? [["res", "Reserva", kfmt(res), "var(--accent)"]] : [])];
-    // avisos: só o que pede uma ação
-    const alerts = [];
-    const nRev = reviewIssues().length;
-    if (link() && syncSum && syncSum.n) alerts.push(["sync", "warn", `${syncSum.n} ${syncSum.n === 1 ? "lançamento não bate" : "lançamentos não batem"} com o app de ${P()}`, "Um lançou e o outro não. Toque para conferir."]);
-    if (nRev) alerts.push(["review", "bad", `${nRev} ${nRev === 1 ? "lançamento" : "lançamentos"} para revisar`, "Podem deixar a sobra ou o acerto errados."]);
-    const worst = (dg.out || []).find(o => o.st === "bad") || (dg.out || []).find(o => o.st === "warn");
-    if (worst) alerts.push(["plan", worst.st, worst.t, worst.d]);
-    const ends = endingInstallments(N0)[0]; if (ends) alerts.push(["year", "ok", endText(ends), ""]);
-    const ready = myPlans().filter(x => { const r = runPlan(false, x, true); return r && r.best; });
-    if (ready.length) alerts.push(["plan", "ok", ready.length === 1 ? `Já dá para comprar ${ready[0].desc}` : `${ready.length} planos já cabem no orçamento`, ""]);
+    const nv = monthView(shiftMonth(N0, 1)), dg = diagnose();
+    // gastos da semana (só a sua parte) comparados com a média das 8 semanas anteriores
+    const mine = (i) => i.amount - (i.renan || 0), dayMs = 864e5, spentIn = (a, b) => { let t = 0; for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) if (i.kind === "var" && i.day) { const d = itemDate(i, ym); if (d > a && d <= b) t += mine(i); } return t; };
+    const wk = spentIn(new Date(+t0 - 7 * dayMs), t0), avg = spentIn(new Date(+t0 - 63 * dayMs), new Date(+t0 - 7 * dayMs)) / 8;
+    const cmp = avg > 0 ? Math.round((wk - avg) / avg * 100) : null;
+    // últimos lançamentos até hoje
+    const recent = []; for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) if (["var", "fixed", "in", "owe"].includes(i.kind) && i.day) { const d = itemDate(i, ym); if (d <= t0) recent.push({ i, ym, d }); }
+    recent.sort((a, b) => b.d - a.d);
+    const alerts = [], nRev = reviewIssues().length;
+    if (link() && syncSum && syncSum.n) alerts.push(["sync", "warn", `${syncSum.n} ${syncSum.n === 1 ? "lançamento não bate" : "lançamentos não batem"} com o app de ${P()}`]);
+    if (nRev) alerts.push(["review", "bad", `${nRev} ${nRev === 1 ? "lançamento" : "lançamentos"} para revisar`]);
+    const worst = (dg.out || []).find(o => o.st === "bad") || (dg.out || []).find(o => o.st === "warn"); if (worst) alerts.push(["plan", worst.st, worst.t]);
+    const ends = endingInstallments(N0)[0]; if (ends) alerts.push(["year", "ok", endText(ends)]);
+    const ready = myPlans().filter(x => { const r = runPlan(false, x, true); return r && r.best; }); if (ready.length) alerts.push(["plan", "ok", ready.length === 1 ? `Já dá para comprar ${ready[0].desc}` : `${ready.length} planos já cabem no orçamento`]);
     const quick = [["gasto", "Gasto"], ["conta", "Conta"], ["entrada", "Entrada"], ...(hasPartner() ? [["devo", `Devo a ${esc(P())}`]] : []), ["guardar", "Guardar"]];
     const tools = [["recon", "fatura", "Conferir fatura"], ["review", "revisar", "Revisar"], ["arch", "arch", "Anos"], ["settings", "perfil", "Ajustes"]];
-    $("viewHome").innerHTML = `<p class="hm-date">${t0.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
-      <button type="button" class="hm-search" data-hgo="search">${ico("busca")}<span>Pesquisar gasto, conta ou valor</span></button>
-      <div class="hm-quick" role="group" aria-label="Lançar">${quick.map(([k, t]) => `<button type="button" data-hnew="${k}">${ico(k)}<span>${t}</span></button>`).join("")}</div>
-      <section class="hm-card${v.left < 0 ? " neg" : ""}">
-        <button type="button" class="hm-main" data-hgo="month">
-          <span class="hm-top"><span class="wk">Sobra para ${monthOnly(N0)}</span>${dg.score != null ? `<span class="hm-score ${scoreCls}">Saúde ${dg.score}</span>` : ""}</span>
-          <b class="hm-big num">${fmt(v.left)}</b>
-          <small>${v.left > 0 ? `${fmt(Math.floor(v.left / daysLeft))} por dia · ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"} até o salário de ${ddmm(v.next)}` : "o mês está no vermelho: segure os gastos"}</small>
-        </button>
-        ${stats.length ? `<div class="hm-stats">${stats.map(([k, t, val, c]) => `<button type="button" data-hgo="${k}"><small>${t}</small><b class="num"${c ? ` style="color:${c}"` : ""}>${val}</b></button>`).join("")}</div>` : ""}
+    const big = fmt(v.left).replace(/,\d\d$/, ""), cents = (fmt(v.left).match(/,\d\d$/) || [""])[0];
+    $("viewHome").innerHTML = `<section class="hm-band${v.left < 0 ? " neg" : ""}" data-hgo="month">
+        <span class="hm-lbl">Sobra para ${monthOnly(N0)}</span>
+        <b class="hm-big num">${big.replace(/^(-?−?\s*)R\$\s?/, '$1<em>R$</em>')}<small>${cents}</small></b>
+        <span class="hm-tag">${ico("clock")}${v.left > 0 ? `${fmt(Math.floor(v.left / daysLeft)).replace(/,\d\d$/, "")}/dia · ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"}` : "no vermelho: segure os gastos"}</span>
       </section>
-      ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 3).map(([k, st, t, d]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ""}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
+      <div class="hm-quick" role="group" aria-label="Lançar">${quick.map(([k, t]) => `<button type="button" data-hnew="${k}">${ico(k)}<span>${t}</span></button>`).join("")}</div>
+      <div class="hm-grid">
+        <button type="button" data-hgo="bills"><small>Contas ${ddmm(nv.payday)}</small><b class="num">${nv.myBills ? kfmt(nv.myBills) : "—"}</b><span>${nv.myBills ? "no próximo salário" : "nada lançado"}</span></button>
+        <button type="button" data-hgo="month"><small>Gastos da semana</small><b class="num">${kfmt(wk)}</b><span class="${cmp == null ? "" : cmp > 10 ? "up" : cmp < -10 ? "down" : ""}">${cmp == null ? "últimos 7 dias" : cmp === 0 ? "igual à sua média" : `${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da média`}</span></button>
+      </div>
+      ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 3).map(([k, st, t]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span>${esc(t)}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
+      <div class="hm-sec"><h3>Últimos</h3><button type="button" class="linkbtn" data-hgo="search">pesquisar</button></div>
+      <div class="hm-list">${recent.slice(0, 5).map(({ i, ym, d }) => `<button type="button" data-edit="${ym}|${i.id}"><span class="hm-ic">${ico(catIco(i))}</span><span class="hm-tx"><b>${esc(instOf(i) ? cleanInstDesc(i.desc) : i.desc)}</b><small>${[i.kind === "owe" ? `devo a ${P()}` : i.method ? (cardOf(i.method) ? cardOf(i.method).name : i.method) : "", +d === +t0 ? "hoje" : days(d, t0) === 1 ? "ontem" : ddmm(d)].filter(Boolean).map(esc).join(" · ")}</small></span><span class="num ${i.kind === "in" ? "pos" : ""}">${i.kind === "in" ? "+" : "−"}${fmt(i.kind === "in" || !mine(i) ? i.amount : mine(i)).replace("R$", "").trim()}</span></button>`).join("") || `<p class="hint">Nada lançado ainda.</p>`}</div>
       <div class="hm-tools">${tools.map(([k, ic, t]) => `<button type="button" data-hgo="${k}" class="${k === "arch" ? "m-only" : ""}">${ico(ic)}<span>${t}</span>${k === "review" && nRev ? `<em>${nRev}</em>` : ""}</button>`).join("")}</div>`;
   }
   $("viewHome").addEventListener("click", (e) => {
     const n = e.target.closest("[data-hnew]"); if (n) { form.kind = n.dataset.hnew; openForm(); return; }
+    const ed = e.target.closest("[data-edit]"); if (ed) { const [ym, id] = ed.dataset.edit.split("|"); return openForm(ym, id); }
     const g = e.target.closest("[data-hgo]"); if (!g) return;
     const k = g.dataset.hgo;
     if (k === "search") return $("srchBtn").click();

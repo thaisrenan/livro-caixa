@@ -2758,8 +2758,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const now = resNow == null ? [] : reserveBalance.lots.slice(), fut = [];
     rows.forEach(r => {
       itemsOf(r.M).forEach(i => { if (isReserve(i) && itemDate(i, r.M) > t0) fut.push({ v: i.kind === "invest" ? i.amount : -i.amount, d: itemDate(i, r.M) }); });
-      // só o que você decidiu guardar (bloco "Guardar no mês"); a sugestão em % não entra na previsão
-      if (r.planLeft) fut.push({ v: r.planLeft, d: lastBizDay(r.M) });
+      // mês com valor em "Guardar no mês": vale esse valor; sem ele, a % escolhida da sobra daquele mês
+      if ((r.planLeft || r.sug) && lastBizDay(r.M) >= t0) fut.push({ v: r.planLeft || r.sug, d: lastBizDay(r.M) });
     });
     const Pj = lotsYield([...now, ...fut], end), futIn = fut.reduce((a, l) => a + l.v, 0);
     // "hoje" já inclui o que rendeu até agora; daqui para a frente: o bruto que falta e o IR de tudo
@@ -2785,7 +2785,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const projHtml = `<div class="rproj"><div class="rproj-h"><span>Mês</span><span>Guarda</span><span>Rende</span><span>Vai ter</span></div>${proj.map(x => `<div class="rproj-r">
         <span class="m">${x.N ? `${MES3[+x.N.slice(5) - 1]} ${x.N.slice(2, 4)}<small>${ddmm(x.at)}</small>` : "hoje<small>já sem o IR</small>"}</span><span class="num">${x.put ? (x.put > 0 ? "+" : "−") + fmt0(Math.abs(x.put)).replace("R$", "").trim() : "—"}</span><span class="num ${x.earn >= 0 ? "up" : ""}">${!x.N || !x.earn ? "—" : (x.earn > 0 ? "+" : "−") + fmt0(Math.abs(x.earn)).replace("R$", "").trim()}</span>
         <span class="num tot">${fmt0(x.saldo)}<i style="width:${Math.max(2, x.saldo / pmax * 100).toFixed(1)}%"></i></span></div>`).join("")}</div>
-      <p class="hint" style="margin:6px 0 0">${resNow == null ? "Sem o saldo de hoje da caixinha: o quadro mostra só o que vai juntar a partir de agora. " : ""}Conta só o que você definiu em "Guardar no mês" e o que já lançou como guardar, não a sobra. Saldo no dia do salário de cada mês, já sem o IR do que rendeu.</p>`;
+      <p class="hint" style="margin:6px 0 0">${resNow == null ? "Sem o saldo de hoje da caixinha: o quadro mostra só o que vai juntar a partir de agora. " : ""}Em cada mês vale o valor de "Guardar no mês"; se estiver vazio, ${pct ? pct + "% da sobra daquele mês" : "nada (escolha uma % acima)"}. Saldo no dia do salário de cada mês, já sem o IR do que rendeu.</p>`;
     $("yYield").innerHTML = `<div class="fv"><div class="fv-bar three" role="img" aria-label="Composição da reserva em ${endTxt}"><i style="width:${rw(resNow || 0)}%"></i><i style="width:${rw(futIn)}%"></i><i style="width:${rw(net)}%"></i></div></div>
       ${resNow == null ? "" : `<div class="line nocheck"><span class="name"><b class="dot" style="background:var(--neutral)"></b> Hoje na caixinha</span><span class="val num">${fmt0(resNow)}</span></div>`}
       <div class="line nocheck"><span class="name"><b class="dot" style="background:var(--accent)"></b> Vai guardar</span><span class="val num">${futIn >= 0 ? "+ " : "− "}${fmt0(Math.abs(futIn))}</span></div>
@@ -2794,7 +2794,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <div class="line nocheck"><span class="name"><b class="dot" style="background:var(--accent-2)"></b> Rendimento líquido até lá</span><span class="val num" style="color:var(--in)">+ ${fmt0(net)}</span></div>
       <div class="line nocheck total"><span class="name">${resNow == null ? "A mais" : "Total"} em ${endTxt}</span><span class="val num">${fmt0(resNow == null ? futIn + net : final)}</span></div>
       <div class="flabel" style="margin-top:14px">Mês a mês, se seguir o previsto</div>${projHtml}
-      <details class="how"><summary>Como é calculado</summary><p class="hint">${String(yc.pct).replace(".", ",")}% do CDI, com CDI de ${String(yc.cdi).replace(".", ",")}% ao ano (${yc.src}). O IR segue a tabela regressiva, contado para cada valor desde que entrou (o saldo conta desde a última correção), e inclui o do que já rendeu. "Vai guardar" soma só o que você definiu em "Guardar no mês" e o que já lançou como guardar.</p></details>`;
+      <details class="how"><summary>Como é calculado</summary><p class="hint">${String(yc.pct).replace(".", ",")}% do CDI, com CDI de ${String(yc.cdi).replace(".", ",")}% ao ano (${yc.src}). O IR segue a tabela regressiva, contado para cada valor desde que entrou (o saldo conta desde a última correção), e inclui o do que já rendeu. "Vai guardar" usa, em cada mês, o valor de "Guardar no mês"; sem ele, ${pct}% da sobra daquele mês; e soma o que já foi lançado como guardar.</p></details>`;
     $("yLbl").textContent = "Sobra nos próximos 12 meses";
     countTo($("yLeft"), tot.sobra, fmt0);
     $("yLeft").style.color = tot.sobra < 0 ? "var(--out)" : "";

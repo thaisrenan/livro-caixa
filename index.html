@@ -1583,6 +1583,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const isReserve = (i) => (i.kind === "invest" || (i.kind === "in" && i.res)) && !i.vault;
   // outros cofrinhos (em outros bancos): cada um com saldo informado, % do CDI e os próprios guardar/retirar
   const vaults = () => state.settings.vaults || [];
+  // tudo o que está guardado: reserva principal + outros bancos (usado no diagnóstico e no planejador)
+  const totalSaved = () => (reserveBalance() || 0) + vaults().reduce((a, vt) => a + vaultBalance(vt).bal, 0);
   const vaultRate = (vt) => yieldCfg().cdi / 100 * (vt.pct || 100) / 100;
   function vaultBalance(vt) {
     const from = new Date(vt.date + "T00:00"), t0 = today0(), lots = [{ v: vt.amount, d: from }];
@@ -2110,7 +2112,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const tn = pc(need), tw = pc(want);
     out.push({ k: "5030", st: tn <= 50 && tw <= 30 ? "ok" : tn <= 60 && tw <= 35 ? "warn" : "bad", t: `Necessidades ${tn}% · desejos ${tw}%`, d: tw > 30 ? `Desejos passaram dos 30% (${kfmt(want)}). É onde está a maior chance de economia.` : tn > 50 ? "As necessidades passam de 50%: vale renegociar contas fixas (plano de celular, internet, seguros)." : "Equilíbrio dentro da regra 50/30/20." });
     // 4) reserva de emergência (3 a 6 meses)
-    const rows = overview(N0), custo = Math.max(1, Math.round(rows.slice(0, 3).reduce((a, r) => a + r.gasta, 0) / 3)), res = reserveBalance() || 0, meses = res / custo;
+    const rows = overview(N0), custo = Math.max(1, Math.round(rows.slice(0, 3).reduce((a, r) => a + r.gasta, 0) / 3)), res = totalSaved(), meses = res / custo;
     out.push({ k: "res", st: meses >= 6 ? "ok" : meses >= 3 ? "ok" : meses >= 1 ? "warn" : "bad", t: `A reserva cobre ${meses.toFixed(1).replace(".", ",")} ${meses >= 1 && meses < 2 ? "mês" : "meses"}`, d: meses >= 6 ? "Reserva sólida. O que passar de 6 meses pode ir para objetivos de médio prazo." : meses >= 3 ? `Dentro do recomendado (3 a 6 meses). Para chegar a 6, faltam ${kfmt(Math.round(custo * 6 - res))}.` : `Abaixo do mínimo de 3 meses (${kfmt(custo * 3)}). Antes de compras grandes, priorize completar a reserva.` });
     // 5) gasto que cresceu (desperdício)
     const byCat = (vw) => { const m = {}; [...Object.values(vw.cards).flat(), ...vw.bills.map(x => x[0]), ...vw.daily].forEach(i => { if (i.kind === "var") { const c = i.cat || "Outros"; m[c] = (m[c] || 0) + mine(i); } }); return m; };
@@ -2209,7 +2211,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const N0 = shiftMonth(salaryMonthOf(today0()), 1), rows = overview(N0), withInc = rows.slice(0, 6).filter(r => !r.noIncome), next6 = withInc.length ? withInc : rows.slice(0, 1);
     const sobra = Math.max(0, Math.round(next6.reduce((a, r) => a + r.sobra, 0) / next6.length));
     const gastoMes = Math.round(rows.slice(0, 3).reduce((a, r) => a + r.gasta, 0) / 3);
-    const res = reserveBalance() || 0, resMin = gastoMes * P0.months, entradaMax = Math.max(0, res - resMin);
+    const res = totalSaved(), resMin = gastoMes * P0.months, entradaMax = Math.max(0, res - resMin);
     const parcMax = Math.floor(sobra * P0.pct / 100);
     const cards = limitCards().map(c => ({ c, u: cardUse(c) })).sort((a, b) => b.u.free - a.u.free);
     const fin = TOT ? TOT / PR : 1; // juros: o parcelado custa "fin" vezes o preço
@@ -2725,7 +2727,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   function overview(N0) {
     return Array.from({ length: 12 }, (_, k) => {
       const v = monthView(shiftMonth(N0, k)), taken = full(v.taken), saved = full(v.saved);
-      return { N: v.N, M: v.M, entra: v.totIn + taken, gasta: v.myBills + v.mySpent, saved, planLeft: v.planLeft, planToGo: v.planToGo, savePlan: v.plan, sobra: v.left, noIncome: !v.income.length };
+      return { N: v.N, M: v.M, entra: v.totIn + taken, gasta: v.myBills + v.mySpent, saved, savedPlan: v.savedPlan, planLeft: v.planLeft, planToGo: v.planToGo, savePlan: v.plan, sobra: v.left, noIncome: !v.income.length };
     });
   }
   // ---------- anos: resumo de cada ano (meses de janeiro a dezembro, como na aba Mês), comparação e arquivo ----------
@@ -2851,19 +2853,30 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     // "hoje" já inclui o que rendeu até agora; daqui para a frente: o bruto que falta e o IR de tudo
     const sofar = resNow == null ? 0 : reserveBalance.earned || 0, gross = Pj.gross - sofar;
     const net = gross - Pj.ir, final = (resNow || 0) + futIn + net, yc = yieldCfg();
-    const rw = (x) => (Math.max(0, x) / Math.max(1, (resNow || 0) + Math.max(0, futIn) + Math.max(0, net)) * 100).toFixed(1);
     $("yYieldTot").textContent = `+ ${fmt0(net)} líquido`;
+    // outros bancos (cofrinhos): saldo de hoje + o que está programado para eles, rendendo cada um no seu % do CDI
+    const vfut = []; for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) if (i.vault && (i.kind === "invest" || (i.kind === "in" && i.res))) { const d = itemDate(i, ym); if (d > t0) vfut.push({ id: i.vault, v: i.kind === "invest" ? i.amount : -i.amount, d }); }
+    const vNow = vaults().map(vt => ({ vt, b: vaultBalance(vt).bal }));
+    const vaultsAt = (at, from) => { let bal = 0, put = 0; for (const { vt, b } of vNow) {
+      const lots = [{ v: b, d: t0 }, ...vfut.filter(l => l.id === vt.id && l.d <= at)], y = lotsYield(lots, at, vaultRate(vt));
+      bal += lots.reduce((a, l) => a + l.v, 0) + y.gross - y.ir; put += vfut.filter(l => l.id === vt.id && l.d <= at && (!from || l.d > from)).reduce((a, l) => a + l.v, 0); } return { bal, put }; };
+    const vTodayTot = vNow.reduce((a, x) => a + x.b, 0), vEnd = vaultsAt(end), vfutSum = vfut.filter(l => l.d <= end).reduce((a, l) => a + l.v, 0);
+    const vGain = vNow.reduce((a, { vt, b }) => { const y = lotsYield([{ v: b, d: t0 }, ...vfut.filter(l => l.id === vt.id && l.d <= end)], end, vaultRate(vt)); return { gross: a.gross + y.gross, ir: a.ir + y.ir }; }, { gross: 0, ir: 0 });
+    const netAll = net + vGain.gross - vGain.ir, totalEnd = (resNow || 0) + futIn + net + vEnd.bal;
+    $("yYieldTot").textContent = `+ ${fmt0(netAll)} líquido`;
+    const rw2 = (x) => (Math.max(0, x) / Math.max(1, (resNow || 0) + vTodayTot + Math.max(0, futIn + vfutSum) + Math.max(0, netAll)) * 100).toFixed(1);
     // mês a mês: quanto entra, quanto rende (já sem IR) e quanto vai ter guardado depois do salário de cada mês
     let prevNet = 0;
     const proj = rows.map(r => {
       // linha de cada mês = o dia do salário que paga aquele mês (é quando o "Guardar no mês" dele sai)
       const at = lastBizDay(r.M), prev = lastBizDay(shiftMonth(r.M, -1)), inLots = fut.filter(l => l.d <= at), P = lotsYield([...now, ...inLots], at);
       const netK = P.gross - sofar - P.ir, put = fut.filter(l => (r === rows[0] || l.d > prev) && l.d <= at).reduce((a, l) => a + l.v, 0);
-      const saldo = (resNow || 0) + inLots.reduce((a, l) => a + l.v, 0) + netK, earn = netK - prevNet; prevNet = netK;
-      return { N: r.N, at, put, earn, saldo, real: r.saved || 0, entra: r.entra, gasta: r.gasta, sobra: r.sobra + (r.planLeft || 0) + (r.saved || 0) };
+      const va = vaultsAt(at, r === rows[0] ? null : prev);
+      const saldo = (resNow || 0) + inLots.reduce((a, l) => a + l.v, 0) + netK + va.bal, earn = netK - prevNet; prevNet = netK;
+      return { N: r.N, at, put: put + va.put, earn, saldo, real: r.savedPlan || r.saved || 0, entra: r.entra, gasta: r.gasta, sobra: r.sobra + (r.planLeft || 0) + (r.saved || 0) };
     });
     // meses cujo salário já passou viram uma linha só: "hoje"
-    const projF = proj.filter(x => x.at >= t0); if (resNow != null) { const P0 = lotsYield(now, t0); projF.unshift({ N: null, at: t0, put: 0, earn: 0, saldo: resNow + P0.gross - sofar - P0.ir }); }
+    const projF = proj.filter(x => x.at >= t0); if (resNow != null || vNow.length) { const P0 = lotsYield(now, t0); projF.unshift({ N: null, at: t0, put: 0, earn: 0, saldo: (resNow == null ? 0 : resNow + P0.gross - sofar - P0.ir) + vaultsAt(t0).bal }); }
     proj.length = 0; proj.push(...projF);
     // rende = quanto o saldo cresceu além do que entrou (já com o IR)
     proj.forEach((x, k) => { if (k) x.earn = x.saldo - proj[k - 1].saldo - x.put; });
@@ -2874,13 +2887,14 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         <span class="num">${x.N ? k0(x.entra) : ""}</span><span class="num">${x.N ? k0(x.gasta) : ""}</span><span class="num ${x.sobra < 0 ? "neg" : ""}">${x.N ? k0(x.sobra) : ""}</span><span class="num${x.real ? " up" : ""}">${x.real ? k0(x.real) + (x.put && x.put !== x.real ? `<small class="prev">prev. ${k0(x.put)}</small>` : "") : x.put ? (x.put > 0 ? "+" : "−") + k0(Math.abs(x.put)) : "—"}</span><span class="num ${x.earn >= 0 ? "up" : ""}">${!x.N || !x.earn ? "—" : (x.earn > 0 ? "+" : "−") + fmt0(Math.abs(x.earn)).replace("R$", "").trim()}</span>
         <span class="num tot">${k0(x.saldo)}<i style="width:${Math.max(2, x.saldo / pmax * 100).toFixed(1)}%"></i></span></div>`).join("")}</div></div>
       <p class="hint" style="margin:6px 0 0">${resNow == null ? "Sem o saldo de hoje da caixinha: o quadro mostra só o que vai juntar a partir de agora. " : ""}Em cada mês vale o valor de "Guardar no mês"; se estiver vazio, ${pct ? pct + "% da sobra daquele mês" : "nada (escolha uma % acima)"}. Saldo no dia do salário de cada mês, já sem o IR do que rendeu.</p>`;
-    $("yYield").innerHTML = `<div class="fv"><div class="fv-bar three" role="img" aria-label="Composição da reserva em ${endTxt}"><i style="width:${rw(resNow || 0)}%"></i><i style="width:${rw(futIn)}%"></i><i style="width:${rw(net)}%"></i></div></div>
-      ${resNow == null ? "" : `<div class="line nocheck"><span class="name"><b class="dot" style="background:var(--neutral)"></b> Hoje na caixinha</span><span class="val num">${fmt0(resNow)}</span></div>`}
-      <div class="line nocheck"><span class="name"><b class="dot" style="background:var(--accent)"></b> Vai guardar</span><span class="val num">${futIn >= 0 ? "+ " : "− "}${fmt0(Math.abs(futIn))}</span></div>
-      <div class="line nocheck"><span class="name"><b class="dot" style="background:transparent"></b> Vai render (bruto)</span><span class="val num">+ ${fmt0(gross)}</span></div>
-      <div class="line nocheck"><span class="name"><b class="dot" style="background:transparent"></b> IR estimado</span><span class="val num" style="color:var(--out)">− ${fmt0(Pj.ir)}</span></div>
-      <div class="line nocheck"><span class="name"><b class="dot" style="background:var(--accent-2)"></b> Rendimento líquido até lá</span><span class="val num" style="color:var(--in)">+ ${fmt0(net)}</span></div>
-      <div class="line nocheck total"><span class="name">${resNow == null ? "A mais" : "Total"} em ${endTxt}</span><span class="val num">${fmt0(resNow == null ? futIn + net : final)}</span></div>
+    $("yYield").innerHTML = `<div class="fv"><div class="fv-bar three" role="img" aria-label="Composição da reserva em ${endTxt}"><i style="width:${rw2((resNow || 0) + vTodayTot)}%"></i><i style="width:${rw2(futIn + vfutSum)}%"></i><i style="width:${rw2(netAll)}%"></i></div></div>
+      ${resNow == null ? "" : `<div class="line nocheck"><span class="name"><b class="dot" style="background:var(--neutral)"></b> Hoje em ${esc(state.settings.reserveName || "reserva")}</span><span class="val num">${fmt0(resNow)}</span></div>`}
+      ${vNow.map(({ vt, b }) => `<div class="line nocheck"><span class="name"><b class="dot" style="background:var(--neutral)"></b> Hoje em ${esc(vt.name)}</span><span class="val num">${fmt0(b)}</span></div>`).join("")}
+      <div class="line nocheck"><span class="name"><b class="dot" style="background:var(--accent)"></b> Vai guardar</span><span class="val num">${futIn + vfutSum >= 0 ? "+ " : "− "}${fmt0(Math.abs(futIn + vfutSum))}</span></div>
+      <div class="line nocheck"><span class="name"><b class="dot" style="background:transparent"></b> Vai render (bruto)</span><span class="val num">+ ${fmt0(gross + vGain.gross)}</span></div>
+      <div class="line nocheck"><span class="name"><b class="dot" style="background:transparent"></b> IR estimado</span><span class="val num" style="color:var(--out)">− ${fmt0(Pj.ir + vGain.ir)}</span></div>
+      <div class="line nocheck"><span class="name"><b class="dot" style="background:var(--accent-2)"></b> Rendimento líquido até lá</span><span class="val num" style="color:var(--in)">+ ${fmt0(netAll)}</span></div>
+      <div class="line nocheck total"><span class="name">${resNow == null && !vNow.length ? "A mais" : "Total"} em ${endTxt}</span><span class="val num">${fmt0(totalEnd)}</span></div>
       <div class="flabel" style="margin-top:14px">Mês a mês, se seguir o previsto · em R$</div>${projHtml}
       <details class="how"><summary>Como é calculado</summary><p class="hint">${String(yc.pct).replace(".", ",")}% do CDI, com CDI de ${String(yc.cdi).replace(".", ",")}% ao ano (${yc.src}). O IR segue a tabela regressiva, contado para cada valor desde que entrou (o saldo conta desde a última correção), e inclui o do que já rendeu. "Vai guardar" usa, em cada mês, o valor de "Guardar no mês"; sem ele, ${pct}% da sobra daquele mês; e soma o que já foi lançado como guardar.</p></details>`;
     $("yLbl").textContent = "Sobra nos próximos 12 meses";

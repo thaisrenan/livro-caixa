@@ -1086,7 +1086,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   <section class="block" aria-labelledby="hBal">
     <div class="block-head"><h2 id="hBal">Acerto da divisão</h2></div>
     <div id="balBox"></div>
-    <div class="row" style="padding:10px 0 4px"><button class="btn" id="oweAdd" type="button">+ O que eu devo</button><button class="btn" id="reportBtn" type="button">Copiar resumo</button></div>
+    <div class="row" style="padding:10px 0 4px"><button class="btn" id="oweAdd" type="button">+ O que eu devo</button><button class="btn" id="reportBtn" type="button">Copiar resumo</button><button class="btn" id="reportPdf" type="button">Baixar PDF</button></div>
   </section>
 
   <section class="block" aria-labelledby="hSync">
@@ -1574,6 +1574,56 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const pending = open.filter(x => x.left > 0);
     return { cut, pending, done, pays, upcoming, paid, extra: rest, total: pending.reduce((a, x) => a + x.left, 0) - rest };
   }
+  // ---------- relatório do acerto em PDF: os dois lados, item por item, e quem paga quem ----------
+  $("reportPdf").addEventListener("click", async () => {
+    const btn = $("reportPdf"); btn.disabled = true; const old = btn.textContent; btn.textContent = "Gerando…";
+    try {
+      if (!window.jspdf) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      const D = balData(balM), other = P(), nm0 = (profile().name || (store && store.account()) || "").replace(/^./, c => c.toUpperCase()).replace(/[._-].*$/, ""), me = nm0 || "Você", meTo = nm0 || "você";
+      const money = (c) => fmt(c).replace(/\u2212/g, "-"), nm = (i) => { const ip = instOf(i), d = (ip ? cleanInstDesc(i.desc) : i.desc); return ip ? `${d} (parcela ${ip[0]}/${ip[1]})` : d; };
+      const share = (i) => i.renan === i.amount ? "tudo" : Math.abs(i.renan * 2 - i.amount) <= 1 ? `metade de ${money(i.amount)}` : `${Math.round(i.renan / i.amount * 100)}% de ${money(i.amount)}`;
+      const his = D.hisAll.filter(x => !x.i.renanPaid).map(({ i, d, left }) => [ddmm(d), nm(i), share(i), left != null ? left : i.renan]);
+      const mine = [...D.groups.flatMap(g => g.items.filter(i => !i.paid).map(i => [i.day ? ddmm(itemDate(i, g.ym)) : ddmm(lastBizDay(g.ym)), nm(i), `cartão de ${other}${i.renan ? ` · sua parte de ${money(i.amount)}` : ""}`, i.amount - (i.renan || 0)])),
+        ...D.owes.filter(x => !x.i.owePaid).map(({ i, d }) => [ddmm(d), nm(i), "anotado", i.amount])];
+      const doc = new jspdf.jsPDF({ unit: "mm", format: "a4" }), W = 210, M = 16; let y = 0;
+      const ink = [19, 17, 31], muted = [107, 104, 128], line = [228, 226, 238], green = [15, 159, 138], red = [217, 45, 45];
+      // cabeçalho escuro, como a faixa do app
+      doc.setFillColor(21, 19, 42); doc.rect(0, 0, W, 38, "F");
+      doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text(nm0 ? `Acerto ${nm0} e ${other}` : `Acerto com ${other}`, M, 17);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(200, 196, 230);
+      doc.text(`${D.open ? `Tudo em aberto até ${ddmm(D.L.cut)}` : `Salário de ${ddmm(D.pay)}`} · gerado em ${today0().toLocaleDateString("pt-BR")}`, M, 26);
+      y = 50;
+      // resultado em destaque
+      doc.setTextColor(...muted); doc.setFontSize(10); doc.text("RESULTADO", M, y); y += 8;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.setTextColor(...(D.net > 0 ? green : D.net < 0 ? red : ink));
+      doc.text(D.net > 0 ? `${other} paga ${money(D.net)} a ${meTo}` : D.net < 0 ? `${me} paga ${money(-D.net)} a ${other}` : "Vocês estão quites", M, y); y += 7;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...muted);
+      doc.text(`${other} deve ${money(D.his)}  ·  ${me} deve ${money(D.mine)}`, M, y); y += 12;
+      const table = (title, rows, total) => {
+        if (y > 260) { doc.addPage(); y = 20; }
+        doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(...ink); doc.text(title, M, y);
+        doc.text(money(total), W - M, y, { align: "right" }); y += 3; doc.setDrawColor(...ink); doc.setLineWidth(0.4); doc.line(M, y, W - M, y); y += 6;
+        if (!rows.length) { doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...muted); doc.text("Nada.", M, y); y += 10; return; }
+        for (const [dt, desc, det, v] of rows) {
+          if (y > 280) { doc.addPage(); y = 20; }
+          doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...muted); doc.text(dt, M, y);
+          doc.setTextColor(...ink); doc.text(doc.splitTextToSize(desc, 105)[0], M + 16, y);
+          doc.setFontSize(8); doc.setTextColor(...muted); doc.text(doc.splitTextToSize(det, 105)[0], M + 16, y + 4);
+          doc.setFontSize(10); doc.setTextColor(...ink); doc.text(money(v), W - M, y, { align: "right" });
+          y += 7; doc.setDrawColor(...line); doc.setLineWidth(0.2); doc.line(M, y, W - M, y); y += 5;
+        }
+        y += 6;
+      };
+      table(`${other} deve a ${meTo}`, his, D.his);
+      table(`${me} deve a ${other}`, mine, D.mine);
+      doc.setFontSize(8); doc.setTextColor(...muted); doc.text("Gerado pelo Finance. Valores só com a parte de cada um; o que já foi marcado como pago não entra.", M, 290);
+      const file = `acerto-${other.toLowerCase()}-${isoOf(today0())}.pdf`, blob = doc.output("blob");
+      const f = new File([blob], file, { type: "application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: "Acerto" }).catch(() => {});
+      else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+    } catch (e) { toast("Não consegui gerar o PDF. Confira a internet e tente de novo."); }
+    btn.disabled = false; btn.textContent = old;
+  });
   $("reportBtn").addEventListener("click", () => {
     // o mesmo que aparece em "Em aberto" (ou no salário escolhido): os dois lados e o saldo final
     const D = balData(balM), nm = (i) => { const ip = instOf(i), d = (ip ? cleanInstDesc(i.desc) : i.desc).replace(/\s*\(?\d+\/\d+\)?\s*$/, ""); return ip ? `${d} (${ip[0]}/${ip[1]})` : d; };

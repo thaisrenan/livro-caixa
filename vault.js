@@ -206,15 +206,16 @@
       let pin = "";
       const h = new Date().getHours(), acc = LS.get("account") || "";
       const hello = (h < 5 || h >= 18 ? "Boa noite" : h < 12 ? "Bom dia" : "Boa tarde") + (acc ? ", " + acc.charAt(0).toUpperCase() + acc.slice(1).replace(/[._-].*$/, "") : "");
-      screen(`<div class="lk-brand"><img class="lock-icon" src="icon-192.png" alt=""><span>Finance</span></div>
-        <p class="lock-hello">${hello.replace(/[<>&"]/g, "")}</p>
-        <h1 class="lock-title">${title}</h1><p class="lock-sub" id="pinSub">${sub && sub !== "Finance" ? sub : ""}</p>
+      const now = new Date(), dt = now.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+      screen(`<div class="lk-info"><span class="lk-t">Finance</span><span class="lk-clock" id="lkClock">${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span><span class="lk-d">${dt}<br>${hello.replace(/[<>&"]/g, "")}</span></div>
+        <div class="lk-pin"><h1 class="lock-title">${title}</h1><p class="lock-sub" id="pinSub">${sub && sub !== "Finance" ? sub : ""}</p>
         <div class="pin-dots" id="pinDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <p class="lock-msg" id="pinMsg" role="alert"></p>
         <div class="keypad" id="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-k="${n}">${n}</button>`).join("")}<span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Apagar">⌫</button></div>
         <input id="pinInput" class="pin-input" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="PIN de 4 dígitos">
         <div class="lock-links">${links.map((l, i) => `<button type="button" class="lock-link" data-link="${i}">${l.label}</button>`).join("")}</div>
-        <p class="lock-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Criptografado de ponta a ponta</p>`);
+        <p class="lock-safe"><span class="kb-only">ou digite pelo teclado · </span>🔒 criptografado</p></div>`);
+      clearInterval(window.__lkT); window.__lkT = setInterval(() => { const c = $("lkClock"); if (c) c.textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); else clearInterval(window.__lkT); }, 10000);
       const dots = () => $("pinDots") && $("pinDots").querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i < pin.length));
       const push = (k) => {
         if (k === "del") pin = pin.slice(0, -1);

@@ -1415,7 +1415,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     v.left = v.totIn + v.renan - v.totBills - v.spent - full(v.saved) + full(v.taken);
     // quanto você quer guardar neste mês (bloco "Guardar no mês"): sai da sobra, só neste mês
     v.plan = (state.settings.savePlans || {})[N] || 0; // só o mês em que você definiu
-    v.planLeft = v.plan; // o valor digitado sai inteiro da sobra deste mês
+    // o que já foi lançado como "Guardar" neste salário conta para o valor do mês: só a diferença ainda sai da sobra (sem descontar duas vezes)
+    v.planLeft = Math.max(0, v.plan - full(v.saved));
     v.left -= v.planLeft;
     return v;
   }
@@ -1684,8 +1685,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     // guardar no mês: o valor que você escolheu e quanto já guardou
     const savedM = full(v.saved);
     $("tPlan").textContent = v.plan ? kfmt(v.plan) : "Definir";
-    $("tPlanSub").textContent = v.plan ? "já saiu da sobra deste mês" : "toque para escolher um valor";
-    $("tPlanBar").parentElement.hidden = true;
+    $("tPlanSub").textContent = !v.plan ? (savedM ? `${kfmt(savedM)} já guardado` : "toque para escolher um valor") : savedM >= v.plan ? `${kfmt(savedM)} guardado ✓` : savedM ? `${kfmt(savedM)} guardado · faltam ${kfmt(v.plan - savedM)}` : "ainda não guardado · já sai da sobra";
+    $("tPlanBar").parentElement.hidden = !v.plan; if (v.plan) $("tPlanBar").style.width = Math.min(100, savedM / v.plan * 100) + "%";
     // débito e PIX: barras por dia
     $("tDaily").textContent = kfmt(v.mySpent);
     $("tDailySub").textContent = `${v.daily.length} ${v.daily.length === 1 ? "gasto" : "gastos"}`;

@@ -643,10 +643,21 @@ dialog.ask .rep { text-align: center; }
 #syncIn { font-size: var(--fs-sm); resize: vertical; min-height: 56px; }
 .sync-q { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
 .sync-q p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; }
-.bal-net { display: grid; gap: 2px; padding: 6px 0 12px; }
-.bal-net b { font-family: var(--font-display); font-size: 2.2rem; letter-spacing: -.03em; line-height: 1.1; }
+.bal-net { display: grid; gap: 1px; padding: 4px 0 8px; }
+.bal-net b { font-family: var(--font-display); font-size: 1.65rem; letter-spacing: -.03em; line-height: 1.15; }
+#viewPartner .block { padding: 2px 16px 4px; }
+#viewPartner .block-head { padding: 12px 0 8px; min-height: 0; }
+#viewPartner .mchips { margin: 10px 0 6px; gap: 5px; }
+#viewPartner .mchips button { padding: 5px 11px; font-size: var(--fs-xs); }
+#viewPartner .line { padding: 10px 0; gap: 10px; }
+#viewPartner .line .name { font-size: var(--fs-md); }
+#viewPartner .line .meta { font-size: var(--fs-xs); }
+#viewPartner .val { font-size: var(--fs-md); }
+#viewPartner .row .btn { padding: 7px 12px; font-size: var(--fs-sm); box-shadow: none; }
+#viewPartner .sync-box { padding: 10px 0; gap: 8px; }
+#viewPartner .lk-card { padding: 12px; gap: 6px; }
 .bal-net.in b { color: var(--renan); } .bal-net.out b { color: var(--out); }
-.bal-net small { font-size: var(--fs-sm); color: var(--muted); }
+.bal-net small { font-size: var(--fs-xs); color: var(--muted); }
 #balBox .line.more .name { font-size: var(--fs-sm); color: var(--muted); font-weight: 500; }
 .sync-m { display: grid; gap: 6px; margin-bottom: 10px; }
 .sq-pick { max-width: 100%; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); color: var(--ink); font-size: var(--fs-sm); }
@@ -1687,8 +1698,9 @@ html.privacy .story-card .v { filter: blur(10px); }
     const n = P(), url = location.origin + location.pathname;
     $("hInvite").textContent = `${n} também pode usar o Finance`;
     $("inviteText").textContent = `Com o app próprio, ${n} lança os gastos dele e vocês conferem o acerto sem planilha.`;
-    $("inviteBox").hidden = !!link();
+    $("inviteBox").hidden = true;
   }
+  document.addEventListener("click", (e) => { if (e.target.closest("#inviteCopy2")) $("inviteCopy").click(); });
   $("inviteCopy").addEventListener("click", () => {
     const url = location.origin + location.pathname;
     const text = `Oi! Usa o Finance comigo pra organizar as contas 😊\n1. Abre ${url} no celular\n2. Toca em "Começar do zero" e cria um PIN\n3. No assistente, coloca seus cartões, o dia que vence e quantos dias antes cada fatura fecha\n4. Quando a fatura fechar, me manda o PDF de cada banco pra gente ajustar a conferência automática`;
@@ -2447,8 +2459,8 @@ html.privacy .story-card .v { filter: blur(10px); }
     setTimeout(restore, 0);
     const L0 = link(), n = P();
     if (!L0) {
-      $("linkBox").innerHTML = `<div class="lk-card"><b>🔗 Conectar com ${esc(n)}</b><p>Conecte uma vez e os dois apps passam a comparar o acerto sozinhos. Só o resumo do que um deve ao outro é compartilhado, criptografado. O resto continua privado.</p>
-        <div class="row"><button class="btn small primary" type="button" data-lk="new">Criar conexão</button><button class="btn small" type="button" data-lk="join">Tenho um código de conexão</button></div>
+      $("linkBox").innerHTML = `<div class="lk-card"><b>🔗 Conectar com ${esc(n)}</b><p>Os dois apps comparam o acerto sozinhos. Só o resumo é compartilhado, criptografado.</p>
+        <div class="row"><button class="btn small primary" type="button" data-lk="new">Criar conexão</button><button class="btn small" type="button" data-lk="join">Tenho um código</button><button class="btn small" type="button" id="inviteCopy2">${esc(n)} não usa o app? Convidar</button></div>
         <div id="lkStep"></div></div>`;
       return;
     }

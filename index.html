@@ -280,6 +280,7 @@ details.how p, details.how small { display: block; margin: 4px 0 0; }
 .chips button { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 7px 13px; font-weight: 500; font-size: var(--fs-sm); color: var(--muted); transition: all .15s; }
 .mchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -2px 10px; padding: 2px; }
 .mchips::-webkit-scrollbar { display: none; }
+.mchips button.late:not([aria-pressed="true"]) { border-color: var(--warn); color: var(--warn); }
 .mchips button { flex: none; }
 .mchips button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
 .chips button:hover { color: var(--ink); border-color: var(--neutral); }
@@ -2845,8 +2846,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   }
   function renderBalance() {
     const { L, def, open, M, pay, hisAll, his, owes, pc, groups, myPart, mine, net } = balData(balM);
-    const chips = [0, 1, 2, 3].map(k => shiftMonth(def, k)); // salários que já passaram ficam em "Em aberto"
-    let h = `<div class="chips mchips" role="group" aria-label="Escolher o salário"><button type="button" data-bm="open" aria-pressed="${open}">Em aberto</button>${chips.map(m => `<button type="button" data-bm="${m}" aria-pressed="${!open && m === M}">${ddmm(lastBizDay(m))}</button>`).join("")}</div>`;
+    // salários que já passaram só aparecem enquanto tiverem algo sem pagar (de um lado ou do outro)
+    const pendingAt = (m) => { const d = balData(m); return d.hisAll.some(x => !x.i.renanPaid) || d.owes.some(x => !x.i.owePaid) || d.groups.some(g => g.items.some(i => !i.paid)); };
+    const past = [-6, -5, -4, -3, -2, -1].map(k => shiftMonth(def, k)).filter(pendingAt);
+    const chips = [...past, ...[0, 1, 2, 3].map(k => shiftMonth(def, k))];
+    let h = `<div class="chips mchips" role="group" aria-label="Escolher o salário"><button type="button" data-bm="open" aria-pressed="${open}">Em aberto</button>${chips.map(m => `<button type="button" data-bm="${m}" aria-pressed="${!open && m === M}"${past.includes(m) ? ' class="late" title="Ainda tem algo sem pagar"' : ""}>${ddmm(lastBizDay(m))}${past.includes(m) ? " · pendente" : ""}</button>`).join("")}</div>`;
     // resultado primeiro: quem paga quem
     h += `<div class="bal-net ${net > 0 ? "in" : net < 0 ? "out" : ""}"><span class="hint">${net > 0 ? `${esc(P())} te paga` : net < 0 ? `Você paga a ${esc(P())}` : "Vocês estão quites"}</span><b class="num">${fmt(Math.abs(net))}</b><small>${open ? `tudo em aberto até ${ddmm(L.cut)}` : `no salário de ${ddmm(pay)}`}</small></div>`;
     const share = (i) => i.renan === i.amount ? `tudo de ${P()}` : Math.abs(i.renan * 2 - i.amount) <= 1 ? `metade de ${fmt(i.amount)}` : `${Math.round(i.renan / i.amount * 100)}% de ${fmt(i.amount)}`;

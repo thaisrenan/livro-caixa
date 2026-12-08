@@ -1186,6 +1186,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <div class="chips" id="fScope"><button type="button" data-scope="one" aria-pressed="true">Só este mês</button><button type="button" data-scope="next" aria-pressed="false" id="scopeNext">Este e os próximos</button></div>
     </div>
     <label class="field f-inline" id="rowRepeat" hidden><span id="repeatLbl">Repetir por quantos meses</span><input id="fRepeat" inputmode="numeric" value="1" maxlength="2" aria-describedby="repeatHint"><small class="hint" id="repeatHint"></small></label>
+    <div class="field" id="rowInstEdit" hidden><span class="flabel">O valor digitado é</span><div class="chips" id="fInstEdit"><button type="button" data-ie="parc" aria-pressed="true">De cada parcela</button><button type="button" data-ie="total" aria-pressed="false">O total da compra</button></div><small class="hint" id="instEditHint"></small></div>
     <div class="field" id="rowSplit"><span class="flabel" id="splitLbl">Dividir</span>
       <div class="chips" id="fSplit"><button type="button" data-split="0" aria-pressed="true">Não</button><button type="button" data-split="half" aria-pressed="false">Metade</button><button type="button" data-split="all" aria-pressed="false" id="splitAll">É tudo da pessoa</button><button type="button" data-split="pct" aria-pressed="false">Outra %</button></div>
       <label class="close-row" id="splitPctRow" hidden><span id="splitPctLbl">Parte da outra pessoa</span><span><input id="fSplitPct" inputmode="numeric" maxlength="3" aria-label="Porcentagem da outra pessoa"> %</span></label>
@@ -3341,6 +3342,12 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const instM = form.editing && /^(\d+)\/(\d+)$/.exec(form.editing.item.inst || "");
     $("rowRepeat").hidden = !["conta", "entrada", "gasto"].includes(form.kind) || !!(form.editing && form.editing.item.inst && !(instM && form.editing.item.group)) || (!form.editing && form.kind === "gasto" && !!onCard);
     $("repeatLbl").textContent = instM ? "Total de parcelas" : "Repetir por quantos meses";
+    // editando uma parcela: dá para dizer que o valor é o total da compra (o app divide pelas parcelas)
+    const ipE = form.editing && instOf(form.editing.item);
+    $("rowInstEdit").hidden = !ipE || form.kind === "entrada";
+    if (ipE) { const n = parseInt($("fRepeat").value, 10) || ipE[1], v = parseAmount($("fVal").value) || 0;
+      $("fInstEdit").querySelectorAll("[data-ie]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ie === (form.instEdit || "parc"))));
+      $("instEditHint").textContent = form.instEdit === "total" && v ? `${n} parcelas de ${fmt(Math.floor(v / n))}${form.split !== "0" ? `, e a divisão vale para cada parcela` : ""}.` : ""; }
     const what = form.kind === "entrada" ? "a entrada" : form.kind === "gasto" ? "o gasto" : "a conta";
     $("repeatHint").textContent = instM ? `Esta é a parcela ${instM[1]} de ${instM[2]}. Aumente o total para lançar mais parcelas depois da última.`
       : form.editing
@@ -3434,7 +3441,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   function openForm(ym, id) {
     const i = id ? itemsOf(ym).find(x => x.id === id) : null;
     if (id && !i) return;
-    form.editing = i ? { ym, item: i } : null; form.paySal = null;
+    form.editing = i ? { ym, item: i } : null; form.paySal = null; form.instEdit = "parc";
     $("fMsg").textContent = "";
     if (i) {
       form.kind = kindOf(i); form.how = howOf(i); form.vault = i.vault || null;
@@ -3488,6 +3495,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   $("fSal").addEventListener("click", (e) => { const b = e.target.closest("[data-sal]"); if (!b) return; form.paySal = b.dataset.sal === form.salDefault ? null : b.dataset.sal; syncForm(); });
   $("fDate").addEventListener("input", () => { form.paySal = null; });
   $("fVault").addEventListener("click", (e) => { const b = e.target.closest("[data-vid]"); if (!b) return; form.vault = b.dataset.vid || null; syncForm(); });
+  $("fInstEdit").addEventListener("click", (e) => { const b = e.target.closest("[data-ie]"); if (!b) return; form.instEdit = b.dataset.ie; syncForm(); });
+  $("fVal").addEventListener("input", () => { if (form.instEdit === "total") syncForm(); });
   $("fRepeat").addEventListener("input", () => { if (!form.editing && !/parcela/.test($("repeatHint").textContent)) { const n = +$("fRepeat").value; $("repeatHint").textContent = n > 1 ? `Entra em ${n} meses seguidos.` : ""; } });
   $("fDesc").addEventListener("change", () => {
     if (form.editing) return;
@@ -3540,7 +3549,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       else { await save(ym, itemsOf(ym).filter(i => i.id !== item.id)); await save(p.ym, itemsOf(p.ym).concat(merged)); }
       $("sheet").close(); toast("Pagamento corrigido."); return;
     }
-    const desc = $("fDesc").value.trim(), amount = parseAmount($("fVal").value), p = placement();
+    const desc = $("fDesc").value.trim(), p = placement();
+    let amount = parseAmount($("fVal").value);
+    // parcela editada com "o valor é o total da compra": cada parcela fica com o total dividido
+    const ipS = form.editing && instOf(form.editing.item);
+    if (ipS && form.instEdit === "total" && amount > 0) amount = Math.floor(amount / (parseInt($("fRepeat").value, 10) || ipS[1]));
     if (!desc) { $("fMsg").textContent = "Escreva o que foi."; $("fDesc").focus(); return; }
     if (!(amount > 0)) { $("fMsg").textContent = "Digite o valor, por exemplo 25,90."; $("fVal").focus(); return; }
     if (!p) { $("fMsg").textContent = "Escolha a data."; $("fDate").focus(); return; }

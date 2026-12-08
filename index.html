@@ -3368,7 +3368,10 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
 
   function seriesAfter(ym, item) {
     // mesma série: lançados juntos (repetição ou parcelas) ou, em contas e entradas antigas, o mesmo nome
+    // parcelas sem "grupo" (lançadas uma a uma ou importadas): mesma compra = mesmo nome e mesmo total de parcelas, número maior
+    const ip = instOf(item), base = (i) => fold(cleanInstDesc(i.desc)).replace(/\s*\(?\d+\/\d+\)?\s*$/, "").trim();
     const same = (i) => i.id !== item.id && i.kind === item.kind && !!i.res === !!item.res && (item.group ? i.group === item.group
+      : ip ? (() => { const q = instOf(i); return q && q[1] === ip[1] && q[0] > ip[0] && base(i) === base(item); })()
       : !item.inst && !i.inst && !i.group && ["fixed", "in"].includes(item.kind) && i.desc.trim().toLowerCase() === item.desc.trim().toLowerCase());
     return Object.keys(state.months).filter(m => m > ym).sort().flatMap(m => itemsOf(m).filter(same).map(i => [m, i.id]));
   }

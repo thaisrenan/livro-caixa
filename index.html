@@ -4018,7 +4018,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       </section>
       <div class="hm-sec"><h3>Últimos</h3><button type="button" class="linkbtn" data-hgo="search">pesquisar</button></div>
       <div class="hm-list">${recent.slice(0, 5).map(({ i, ym, d }) => { const [sc, st] = status(i); return `<button type="button" data-edit="${ym}|${i.id}"><span class="hm-ic">${ico(catIco(i))}</span><span class="hm-tx"><b>${esc(instOf(i) ? cleanInstDesc(i.desc) : i.desc)}</b><small>${[i.kind === "owe" ? `devo a ${P()}` : i.method ? (cardOf(i.method) ? cardOf(i.method).name : i.method) : "", +d === +t0 ? "hoje" : days(d, t0) === 1 ? "ontem" : ddmm(d)].filter(Boolean).map(esc).join(" · ")}</small></span><span class="hm-v"><span class="num ${i.kind === "in" ? "pos" : ""}">${i.kind === "in" ? "+" : "−"}${fmt(i.kind === "in" || !mine(i) ? i.amount : mine(i)).replace("R$", "").trim()}</span><em class="${sc}">${st}</em></span></button>`; }).join("") || `<p class="hint">Nada lançado ainda.</p>`}</div>
-      <div class="hm-tools">${tools.map(([k, ic, t]) => `<button type="button" data-hgo="${k}" class="${k === "arch" ? "m-only" : ""}">${ico(ic)}<span>${t}</span>${k === "review" && nRev ? `<em>${nRev}</em>` : ""}</button>`).join("")}</div>`;
+      <div class="hm-tools">${tools.map(([k, ic, t]) => `<button type="button" data-hgo="${k}" class="${k === "arch" ? "m-only" : ""}">${ico(ic)}<span>${t}</span>${k === "review" && nRev ? `<em>${nRev}</em>` : ""}</button>`).join("")}</div>`;    // redesenhar o Início troca os elementos da faixa escura: marca de novo o que fica sobre ela (texto claro)
+    band();
   }
   // ---------- "Posso comprar isso?": resposta rápida pela sobra deste mês e dos próximos ----------
   let buyN = 1;

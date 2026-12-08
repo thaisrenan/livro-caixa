@@ -690,6 +690,41 @@ dialog.ask .rep { text-align: center; }
 .lk-code .qr { width: 160px; }
 .lk-code textarea { width: 100%; }
 /* boas-vindas */
+/* cofrinhos, histórico e previsão da reserva */
+.rproj { display: grid; font-size: var(--fs-sm); }
+.vt-row { grid-template-columns: minmax(0, 1fr) auto; }
+.vt-row .vt-act { grid-column: 1 / -1; margin-top: -2px; }
+.vt-row .vt-act .btn { padding: 5px 12px; font-size: var(--fs-xs); }
+.vt-total .name { font-weight: 700; } .vt-total .val { font-weight: 800; }
+.vt-new { padding: 12px 0 4px; }
+.res-main { padding-top: 4px; } .res-main .name { font-weight: 700; } .vt-row .name { font-weight: 700; }
+.vt-form { display: grid; gap: 8px; padding: 12px; margin-top: 10px; border: 1px solid var(--rule); border-radius: 14px; }
+@media (max-width: 759px) {
+  #viewYear .hero .big { font-size: clamp(2rem, 9vw, 2.5rem); }
+  #viewYear .hero .sub { font-size: var(--fs-sm); }
+  #viewYear .line { padding: 9px 0; }
+  #viewYear .line .name, #viewYear .line .val { font-size: var(--fs-sm); }
+  #viewYear .importbox { font-size: var(--fs-sm); line-height: 1.45; }
+  #viewYear .block .hint, #viewYear .renan-box .hint { font-size: var(--fs-xs); }
+  #viewYear .chips button { padding: 6px 11px; font-size: var(--fs-xs); }
+  .renan-box .owed.res { font-size: 1.7rem; }
+}
+.lg-day { margin: 14px 0 2px; } .lg-row { cursor: default; } .lg-row[data-lg] { cursor: pointer; }
+.lg-row .name { font-size: var(--fs-md); font-weight: 500; } .lg-row .name b { font-weight: 700; }
+.lg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.lg-row.del .lg-dot, .lg-row.vdel .lg-dot { background: var(--out); } .lg-row.add .lg-dot, .lg-row.vadd .lg-dot { background: var(--in); }
+.lg-row.edit .lg-dot, .lg-row.move .lg-dot { background: var(--warn); }
+.rproj-wrap { overflow-x: auto; }
+.rproj { min-width: 330px; font-size: 0.75rem; }
+.rproj-r .neg { color: var(--out); }
+.rproj-r[data-month] { cursor: pointer; } .rproj-r[data-month]:hover { background: var(--sheet-2); }
+.rproj-r .prev { display: block; font-size: 0.625rem; color: var(--muted); font-weight: 500; }
+.rproj-h, .rproj-r { display: grid; grid-template-columns: 40px repeat(5, minmax(0, 1fr)) minmax(0, 1.25fr); gap: 4px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.rproj-h { font-size: 0.625rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+.rproj-h span:not(:first-child), .rproj-r .num { text-align: right; }
+.rproj-r .m { font-weight: 700; } .rproj-r .m small { display: block; font-size: 0.6875rem; color: var(--muted); font-weight: 500; }
+.rproj-r .up { color: var(--in); } .rproj-r .tot { font-weight: 800; position: relative; padding-bottom: 6px; }
+.rproj-r .tot i { position: absolute; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--grad); }
 /* início */
 .home { display: grid; gap: 0; }
 .hm-band { display: grid; gap: 12px; padding: 4px 0 18px; }
@@ -4003,6 +4038,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (nRev) alerts.push(["review", "bad", `${nRev} ${nRev === 1 ? "lançamento" : "lançamentos"} para revisar`]);
     const worst = (dg.out || []).find(o => o.st === "bad") || (dg.out || []).find(o => o.st === "warn"); if (worst) alerts.push(["plan", worst.st, worst.t]);
     const ends = endingInstallments(N0)[0]; if (ends) alerts.push(["year", "ok", endText(ends)]);
+    const ready = myPlans().filter(x => { const r = runPlan(false, x, true); return r && r.best; }); if (ready.length) alerts.push(["plan", "ok", ready.length === 1 ? `Já dá para comprar ${ready[0].desc}` : `${ready.length} planos já cabem no orçamento`]);
     const tools = [["recon", "fatura", "Conferir fatura"], ["review", "revisar", "Revisar"], ["log", "clock", "Histórico"], ["arch", "arch", "Anos"], ["settings", "perfil", "Ajustes"]];
     const wdn = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
     $("viewHome").innerHTML = `<section class="hm-band${v.left < 0 ? " neg" : ""}">

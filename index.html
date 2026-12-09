@@ -192,6 +192,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"] { background:
 .sublist { padding: 0 0 6px 36px; }
 .sublist .line { padding: 9px 0; font-size: var(--fs-md); }
 .sublist .line .name { font-weight: 400; }
+#balBox > .sublist { padding-left: 0; }
 .bk { display: inline-grid; place-items: center; min-width: 24px; height: 17px; padding: 0 5px; border-radius: 4px; font-size: 0.6875rem; font-weight: 800; color: #fff; text-transform: lowercase; margin-right: 7px; letter-spacing: 0.02em; }
 
 
@@ -672,14 +673,17 @@ dialog.ask .rep { text-align: center; }
 #syncIn { font-size: var(--fs-sm); resize: vertical; min-height: 56px; }
 .sync-q { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
 .sync-q p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; }
-.bal-sum { background: var(--band, #15132a); color: #f4f3fa; border-radius: 20px; padding: 14px; margin: 12px 0 4px; }
-.bs-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.bs-duo button { text-align: left; font: inherit; color: inherit; cursor: pointer; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 10px 12px; display: grid; gap: 1px; transition: background .2s; }
-.bs-duo button:hover { background: rgba(255,255,255,.12); }
-.bs-duo span { font-size: 13px; opacity: .72; } .bs-duo b { font-size: 19px; font-weight: 800; letter-spacing: -.02em; } .bs-duo small { font-size: 12px; opacity: .6; }
-.bs-res { margin-top: 10px; text-align: center; padding: 12px; border-radius: 14px; background: linear-gradient(100deg, #8b6cff, #38d0e0); color: #0b0b14; display: grid; gap: 1px; }
+.bal-sum { background: var(--band, #15132a); color: #f4f3fa; border-radius: 18px; padding: 10px; margin: 10px 0 4px; }
+.bs-res { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(100deg, #8b6cff, #38d0e0); color: #0b0b14; }
 .bs-res.even { background: rgba(255,255,255,.1); color: #f4f3fa; }
-.bs-res small { font-size: 12.5px; font-weight: 700; opacity: .8; } .bs-res b { font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+.bs-res div { display: grid; }
+.bs-res small { font-size: 12px; font-weight: 700; opacity: .85; line-height: 1.3; } .bs-res small + small { font-weight: 600; opacity: .65; }
+.bs-res b { font-size: 22px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+.bs-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.bs-duo button { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font: inherit; color: inherit; cursor: pointer; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 7px 10px; transition: background .2s; min-width: 0; }
+.bs-duo button:hover { background: rgba(255,255,255,.12); }
+.bs-duo span { font-size: 11.5px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bs-duo b { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+@media (max-width: 759px) { #viewPartner > section:first-child > .block-head { display: none; } #viewPartner > section:first-child { padding-top: 4px; } }
 .bal-net { display: grid; gap: 1px; padding: 4px 0 8px; }
 .bal-net b { font-family: var(--font-display); font-size: 1.65rem; letter-spacing: -.03em; line-height: 1.15; }
 #viewPartner .block { padding: 2px 16px 4px; }
@@ -775,6 +779,41 @@ dialog.ask .rep { text-align: center; }
 .g-ic .i { width: 17px; height: 17px; }
 .empty-cta { text-align: center; padding: 22px 8px 18px; }
 .empty-cta p { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-sm); }
+/* abas com contador e traço; contas com etiqueta; semana dos gastos */
+.mtabs { position: relative; background: none; border-radius: 0; padding: 0; gap: 0; border-bottom: 1px solid var(--rule); }
+.mtabs button { border-radius: 0; padding: 11px 0 12px; display: flex; gap: 6px; justify-content: center; align-items: center; }
+.mtabs button[aria-selected="true"] { background: none; box-shadow: none; }
+.mtabs em { font-style: normal; font-size: 11px; font-weight: 800; min-width: 19px; padding: 1px 6px; border-radius: 99px; background: var(--sheet-2); color: var(--muted); transition: background .2s, color .2s; }
+.mtabs button[aria-selected="true"] em { background: var(--ink); color: var(--paper); }
+.mt-ind { position: absolute; bottom: -1px; height: 3px; border-radius: 3px; background: var(--grad, var(--accent)); transition: left .3s var(--ease), width .3s var(--ease); pointer-events: none; }
+.line.l4 { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.line.l3 { grid-template-columns: auto minmax(0, 1fr) auto; }
+.tick { border-radius: 50%; }
+.stp { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 2px 8px; }
+.stp.ok { background: color-mix(in srgb, var(--in) 16%, transparent); color: var(--in); }
+.stp.wait { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.bsum { margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet); }
+.bsum > div { display: flex; justify-content: space-between; font-size: var(--fs-sm); color: var(--muted); }
+.bsum b { color: var(--ink); }
+.bsum .bc-bar { display: block; height: 7px; border-radius: 9px; background: var(--sheet-2); margin-top: 9px; overflow: hidden; }
+.bsum .bc-bar i { display: block; height: 100%; background: var(--in); border-radius: 9px; transition: width .5s var(--ease); }
+.gweek { margin: 12px 0 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet); }
+.gw-h { display: flex; justify-content: space-between; font-size: var(--fs-sm); color: var(--muted); }
+.gw-h b { color: var(--ink); }
+.gw-bars { display: flex; gap: 8px; align-items: flex-end; height: 82px; margin-top: 8px; }
+.gw-bars button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; height: 100%; background: none; border: 0; padding: 0; font: inherit; font-size: 11px; color: var(--muted); cursor: pointer; }
+.gw-bars i { width: 100%; border-radius: 6px; background: color-mix(in srgb, var(--accent) 22%, transparent); transition: height .4s var(--ease); }
+.gw-bars button.on i { background: var(--grad, var(--accent)); }
+.gw-bars button.on { color: var(--ink); font-weight: 700; }
+.gw-bars button.out { opacity: .35; }
+.gcats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 10px 0 0; padding-bottom: 2px; }
+.gcats::-webkit-scrollbar { display: none; }
+.gcats button { flex: none; display: flex; align-items: center; gap: 6px; }
+#viewPartner .mchips { background: var(--sheet-2); border-radius: 12px; padding: 3px; gap: 3px; }
+#viewPartner .mchips button { border: 0 !important; background: none; position: relative; padding: 7px 12px; border-radius: 9px; color: var(--muted) !important; }
+#viewPartner .mchips button[aria-pressed="true"] { background: var(--sheet) !important; color: var(--ink) !important; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+#viewPartner .mchips button.late::after { content: ""; position: absolute; top: 5px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
+.tabbar [role="tab"][aria-selected="true"] { background: var(--accent-soft); border-radius: 14px; }
 /* início */
 .home { display: grid; gap: 0; }
 .hm-band { display: grid; gap: 12px; padding: 4px 0 18px; }
@@ -1122,7 +1161,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   <button type="button" class="endnote" id="endNote" hidden></button>
   <div class="banknote" id="bankNote" hidden></div>
   <button type="button" class="banknote revnote" id="revNote" hidden></button>
-  <div class="mtabs" id="mTabs" role="tablist" aria-label="Partes do mês"><button type="button" role="tab" data-mt="contas">Contas</button><button type="button" role="tab" data-mt="cartoes">Cartões</button><button type="button" role="tab" data-mt="gastos">Gastos</button><button type="button" role="tab" data-mt="reserva">Reserva</button></div>
+  <div class="mtabs" id="mTabs" role="tablist" aria-label="Partes do mês"><button type="button" role="tab" data-mt="contas">Contas</button><button type="button" role="tab" data-mt="cartoes">Cartões</button><button type="button" role="tab" data-mt="gastos">Gastos</button><button type="button" role="tab" data-mt="reserva">Reserva</button><i class="mt-ind" id="mtInd"></i></div>
   <div id="details">
 
   <section class="block" data-mt="contas" aria-labelledby="hIn">
@@ -1143,6 +1182,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
 
   <section class="block" data-mt="gastos" aria-labelledby="hDaily">
     <div class="block-head"><h2 id="hDaily">Gastos do mês</h2><span class="tot num" id="totDaily"></span></div>
+    <div id="gTop"></div>
     <div id="listDaily"></div>
   </section>
 
@@ -1656,11 +1696,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     };
     // valor mostrado = sua parte; quando dividido, a meta lembra o valor inteiro
     const whole = (i) => i.renan ? `conta toda ${fmt(i.amount)}` : "";
-    const lineEdit = (i, ym, txt, meta) => { const m = [meta, whole(i)].filter(Boolean).join(" · "); return `<div class="line nocheck tap" data-edit="${ym}|${i.id}"><div><div class="name">${txt}</div>${m ? `<div class="meta">${m}</div>` : ""}</div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`; };
+    const lineEdit = (i, ym, txt, meta, icon) => { const m = [meta, whole(i)].filter(Boolean).join(" · "); return `<div class="line nocheck tap${icon ? " l3" : ""}" data-edit="${ym}|${i.id}">${icon || ""}<div><div class="name">${txt}</div>${m ? `<div class="meta">${m}</div>` : ""}</div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`; };
     // cada entrada com a data dela (o 13º de 18/12 aparece como 18/12, não no dia do salário)
     let h = v.income.slice().sort((a, b) => itemDate(a, v.M) - itemDate(b, v.M)).map(i => {
       const d = i.day ? itemDate(i, v.M) : v.payday;
-      return lineEdit(i, v.M, `${esc(i.desc)} ${ddmm(d)}`, d > t0 ? "previsto" : "");
+      return lineEdit(i, v.M, esc(i.desc), ddmm(d) + (d > t0 ? " · previsto" : ""), `<span class="g-ic" style="--c:#10b981">${ico("work")}</span>`);
     }).join("");
     if (!v.income.length) h += `<p class="empty">Nenhum salário lançado para ${ddmm(v.payday)}.</p>`;
     if (v.carry < 0) h += `<div class="line nocheck carry"><div><div class="name">Saldo negativo de ${monthOnly(v.carryFrom)}</div><div class="meta">o que faltou no mês passado sai deste salário</div></div><span class="val num" style="color:var(--out)">− ${fmt(-v.carry)}</span></div>`;
@@ -1695,21 +1735,37 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("listCards").innerHTML = hc || `<p class="empty">Nenhuma fatura para pagar em ${ddmm(v.payday)}.</p>`;
     $("totCards").textContent = hc ? fmt(cardsTot) : "";
     $("hCards").textContent = `Faturas · pagas em ${ddmm(v.payday)}`;
-    h = v.bills.map(([i, ym]) => `<div class="line${i.paid ? " done" : ""}">${tick(String(!!i.paid), `data-paid="${ym}|${i.id}"`, i.desc + " paga")}
-        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${esc(i.desc)}</div>${i.renan ? `<div class="meta">conta toda ${fmt(i.amount)} · ${esc(P())} ${fmt(i.renan)}</div>` : ""}</div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`).join("");
+    const ICC = { cart: "#10b981", pill: "#ec4899", car: "#3b82f6", casa: "#8b5cf6", bag: "#f59e0b", gasto: "#64748b", work: "#10b981" };
+    const gIc = (i) => { const k = catIco(i); return `<span class="g-ic" style="--c:${ICC[k] || ICC.gasto}">${ico(k)}</span>`; };
+    h = v.bills.map(([i, ym]) => `<div class="line l4${i.paid ? " done" : ""}">${tick(String(!!i.paid), `data-paid="${ym}|${i.id}"`, i.desc + " paga")}${gIc(i)}
+        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${esc(i.desc)}</div>${i.renan ? `<div class="meta">conta toda ${fmt(i.amount)} · ${esc(P())} ${fmt(i.renan)}</div>` : ""}<span class="stp ${i.paid ? "ok" : "wait"}">${i.paid ? "pago" : "a pagar"}</span></div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`).join("");
+    const nPaid = v.bills.filter(([i]) => i.paid).length, billsMine = v.bills.reduce((t, [i]) => t + i.amount - (i.renan || 0), 0), paidMine = v.bills.reduce((t, [i]) => t + (i.paid ? i.amount - (i.renan || 0) : 0), 0);
+    if (h) h = `<div class="bsum"><div><span>Pagas em ${ddmm(v.payday)}</span><span><b>${nPaid}</b> de ${v.bills.length} · <b class="num">${fmt(paidMine)}</b></span></div><span class="bc-bar"><i style="width:${billsMine ? (paidMine / billsMine * 100).toFixed(1) : 0}%"></i></span></div>` + h;
     $("listBills").innerHTML = h || `<p class="empty">Nenhuma conta fora do cartão para ${ddmm(v.payday)}.</p>`;
     $("totBills").textContent = h ? fmt(v.bills.reduce((t, [i]) => t + i.amount - (i.renan || 0), 0)) : "";
 
     // gastos do mês
     const dd = v.daily.slice().sort((a, b) => (a.day ? itemDate(a, v.N) : 9e15) - (b.day ? itemDate(b, v.N) : 9e15));
-    const ICC = { cart: "#10b981", pill: "#ec4899", car: "#3b82f6", casa: "#8b5cf6", bag: "#f59e0b", gasto: "#64748b", work: "#10b981" };
     const WD3 = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
-    const byDay = []; dd.forEach(i => { const d = i.day ? itemDate(i, v.N) : null, k = d ? +d : 0, g = byDay.find(x => x.k === k); g ? g.l.push(i) : byDay.push({ k, d, l: [i] }); });
+    // semana do ciclo (seg a dom) em barras e filtros por categoria: só mudam o que aparece na lista
+    const dOf = (i) => i.day ? itemDate(i, v.N) : null, mineOf = (i) => i.amount - (i.renan || 0);
+    const ref = new Date(Math.min(+t0, +v.next - 864e5)), mon = new Date(ref); mon.setDate(ref.getDate() - (ref.getDay() + 6) % 7);
+    const gwk = Array.from({ length: 7 }, (_, k) => { const d = new Date(mon); d.setDate(mon.getDate() + k); return { d, x: dd.filter(i => dOf(i) && +dOf(i) === +d).reduce((t, i) => t + mineOf(i), 0) }; });
+    const wTot = gwk.reduce((t, w) => t + w.x, 0), wMax = Math.max(1, ...gwk.map(w => w.x));
+    const elapsed = Math.max(1, days(v.payday, ref) + 1), wAvg = Math.round(dd.filter(i => !dOf(i) || dOf(i) <= ref).reduce((t, i) => t + mineOf(i), 0) / Math.max(1, elapsed / 7));
+    if (state.gDay && !gwk.some(w => +w.d === state.gDay)) state.gDay = null;
+    const cats = [...new Set(dd.map(i => i.cat || "Outros"))];
+    if (state.gCat && !cats.includes(state.gCat)) state.gCat = null;
+    $("gTop").innerHTML = !dd.length ? "" : `<div class="gweek"><div class="gw-h"><span>${+mon <= +t0 && +t0 < +mon + 7 * 864e5 ? "Esta semana" : `Semana de ${ddmm(mon)}`}</span><span><b class="num">${fmt(wTot)}</b>${elapsed >= 7 ? ` · média ${kfmt(wAvg)}` : ""}</span></div>
+      <div class="gw-bars">${gwk.map((w, k) => `<button type="button" data-gday="${+w.d}" class="${state.gDay === +w.d ? "on" : ""}${w.d < v.payday || w.d >= v.next ? " out" : ""}" aria-label="${ddmm(w.d)}: ${fmt(w.x)}"><i style="height:${Math.max(4, w.x / wMax * 56).toFixed(0)}px"></i>${WD3[w.d.getDay()]}</button>`).join("")}</div></div>
+      ${cats.length > 1 ? `<div class="chips gcats"><button type="button" data-gcat="" aria-pressed="${!state.gCat}">Todos</button>${cats.map(c => { const it = dd.find(i => (i.cat || "Outros") === c); return `<button type="button" data-gcat="${esc(c)}" aria-pressed="${state.gCat === c}"><b class="dot" style="background:${ICC[catIco(it)] || ICC.gasto}"></b>${esc(c)}</button>`; }).join("")}</div>` : ""}`;
+    const ddf = dd.filter(i => (!state.gCat || (i.cat || "Outros") === state.gCat) && (!state.gDay || (dOf(i) && +dOf(i) === state.gDay)));
+    const byDay = []; ddf.forEach(i => { const d = i.day ? itemDate(i, v.N) : null, k = d ? +d : 0, g = byDay.find(x => x.k === k); g ? g.l.push(i) : byDay.push({ k, d, l: [i] }); });
     $("listDaily").innerHTML = byDay.map(({ d, l }) => {
       const dif = d ? days(d, t0) : null, lbl = !d ? "Sem data" : `${dif === 0 ? "Hoje · " : dif === 1 ? "Ontem · " : ""}${WD3[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}${d > t0 ? " · previsto" : ""}`;
       return `<div class="gday"><span>${lbl}</span><span class="num">${fmt(l.reduce((t, i) => t + i.amount - (i.renan || 0), 0))}</span></div>` +
         l.map(i => { const k = catIco(i); return dateRow(i, v.N, null, t0, `<span class="g-ic" style="--c:${ICC[k] || ICC.gasto}">${ico(k)}</span>`); }).join("");
-    }).join("") || `<div class="empty-cta"><p>Nenhum gasto lançado neste mês ainda.</p><button class="btn primary" type="button" data-addg="1">+ Lançar gasto</button></div>`;
+    }).join("") || (dd.length ? `<p class="empty">Nenhum gasto com esse filtro.</p>` : "") || `<div class="empty-cta"><p>Nenhum gasto lançado neste mês ainda.</p><button class="btn primary" type="button" data-addg="1">+ Lançar gasto</button></div>`;
     $("totDaily").textContent = fmt(v.mySpent);
 
     $("descs").innerHTML = [...new Set(allItems().map(i => i.desc))].sort().map(d => `<option value="${esc(d)}">`).join("");
@@ -1717,6 +1773,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     renderBalance();
     renderCats(v);
     renderTiles(v);
+    const cnt = { contas: v.bills.length, cartoes: names.length + (pcGroup ? 1 : 0), gastos: v.daily.length };
+    document.querySelectorAll("#mTabs [data-mt]").forEach(b => { const n = cnt[b.dataset.mt]; b.innerHTML = `${b.dataset.lbl || (b.dataset.lbl = b.textContent)}${n ? `<em>${n}</em>` : ""}`; });
     setMTab(state.mTab || "contas");
     renderEndNote(v);
     renderBankNote(); renderInvite(); renderReview();
@@ -2578,11 +2636,15 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     state.mTab = t;
     document.querySelectorAll("#details > section[data-mt]").forEach(s => { s.hidden = s.dataset.mt !== t; });
     document.querySelectorAll("#mTabs [data-mt]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mt === t)));
+    requestAnimationFrame(() => { const b = document.querySelector(`#mTabs [data-mt="${t}"]`), ind = $("mtInd"); if (b && ind && b.offsetWidth) { ind.style.left = b.offsetLeft + 8 + "px"; ind.style.width = b.offsetWidth - 16 + "px"; } });
   }
+  addEventListener("resize", () => state.mTab && setMTab(state.mTab));
   $("mTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-mt]"); if (b) setMTab(b.dataset.mt); });
   $("details").addEventListener("click", (e) => {
     if (e.target.closest("[data-plan]")) openPlan();
     if (e.target.closest("[data-addg]")) $("fab").click();
+    const gd = e.target.closest("[data-gday]"); if (gd) { state.gDay = state.gDay === +gd.dataset.gday ? null : +gd.dataset.gday; render(); }
+    const gc = e.target.closest("[data-gcat]"); if (gc) { state.gCat = gc.dataset.gcat || null; render(); }
   });
   $("detail").addEventListener("close", () => { [...$("detailBody").children].forEach(c => $("details").appendChild(c)); });
   $("detailClose").addEventListener("click", () => $("detail").close());
@@ -2993,14 +3055,15 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const chips = [...past, ...[0, 1, 2, 3].map(k => shiftMonth(def, k))];
     // resumo no painel escuro: o que cada um deve e o resultado
     const nM = owes.length + groups.length;
-    let h = `<div class="bal-sum"><div class="bs-duo"><button type="button" data-toggle="balHis"><span>${esc(P())} te deve</span><b class="num">${fmt(his)}</b><small>${hisAll.length} ${hisAll.length === 1 ? "conta" : "contas"}</small></button><button type="button" data-toggle="balMine"><span>Você deve</span><b class="num">${fmt(mine)}</b><small>${nM} ${nM === 1 ? "item" : "itens"}</small></button></div>
-      <div class="bs-res${net ? "" : " even"}"><small>${net > 0 ? `${esc(P())} te paga` : net < 0 ? `Você paga a ${esc(P())}` : "Vocês estão quites"}</small><b class="num">${fmt(Math.abs(net))}</b><small>${open ? `tudo em aberto até ${ddmm(L.cut)}` : `no salário de ${ddmm(pay)}`}</small></div></div>`;
-    h += `<div class="chips mchips" role="group" aria-label="Escolher o salário"><button type="button" data-bm="open" aria-pressed="${open}">Em aberto</button>${chips.map(m => `<button type="button" data-bm="${m}" aria-pressed="${!open && m === M}"${past.includes(m) ? ' class="late" title="Ainda tem algo sem pagar"' : ""}>${ddmm(lastBizDay(m))}${past.includes(m) ? " · pendente" : ""}</button>`).join("")}</div>`;
+    let h = `<div class="bal-sum"><div class="bs-res${net ? "" : " even"}"><div><small>${net > 0 ? `${esc(P())} te paga` : net < 0 ? `Você paga a ${esc(P())}` : "Vocês estão quites"}</small><small>${open ? `em aberto até ${ddmm(L.cut)}` : `salário de ${ddmm(pay)}`}</small></div><b class="num">${fmt(Math.abs(net))}</b></div>
+      <div class="bs-duo"><button type="button" data-toggle="balHis"><span>Te deve</span><b class="num">${fmt(his)}</b></button><button type="button" data-toggle="balMine"><span>Você deve</span><b class="num">${fmt(mine)}</b></button></div></div>`;
+    h += `<div class="chips mchips" role="group" aria-label="Escolher o salário"><button type="button" data-bm="open" aria-pressed="${open}">Em aberto</button>${chips.map(m => `<button type="button" data-bm="${m}" aria-pressed="${!open && m === M}"${past.includes(m) ? ' class="late" title="Ainda tem algo sem pagar"' : ""}>${ddmm(lastBizDay(m))}</button>`).join("")}</div>`;
     const share = (i) => i.renan === i.amount ? `tudo de ${P()}` : Math.abs(i.renan * 2 - i.amount) <= 1 ? `metade de ${fmt(i.amount)}` : `${Math.round(i.renan / i.amount * 100)}% de ${fmt(i.amount)}`;
-    const hisLine = ({ i, d, ym, left }) => { const ip = instOf(i); return `<div class="line${i.renanPaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.renanPaid}" aria-label="${esc(P())} pagou ${esc(i.desc)}" data-rpaid="${ym}|${i.id}">${i.renanPaid ? "✓" : ""}</button>
-        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${left != null && left < i.renan && !i.renanPaid ? `falta ${fmt(left)} · ` : ""}${share(i)}${ip ? ` · parcela ${ip[0]} de ${ip[1]}` : ""}</div></div><span class="val num">${fmt(left != null && !i.renanPaid ? left : i.renan)}</span></div>`; };
-    const tickOwe = ({ i, d, ym }) => `<div class="line${i.owePaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.owePaid}" aria-label="Paguei ${esc(i.desc)} a ${esc(P())}" data-opaid="${ym}|${i.id}">${i.owePaid ? "✓" : ""}</button>
-        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(i.desc)}</div><div class="meta">${i.owePaid ? "você já pagou" : `salário de ${ddmm(lastBizDay(owePayM(i, ym)))} · <button type="button" class="linkbtn" style="padding:0" data-opay="${ym}|${i.id}">trocar</button>`}</div></div><span class="val num">${fmt(i.amount)}</span></div>`;
+    const dch = (d) => `<span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}</span>`;
+    const hisLine = ({ i, d, ym, left }) => { const ip = instOf(i); return `<div class="line l4${i.renanPaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.renanPaid}" aria-label="${esc(P())} pagou ${esc(i.desc)}" data-rpaid="${ym}|${i.id}">${i.renanPaid ? "✓" : ""}</button>
+        ${dch(d)}<div class="tap" data-edit="${ym}|${i.id}"><div class="name">${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${left != null && left < i.renan && !i.renanPaid ? `falta ${fmt(left)} · ` : ""}${share(i)}${ip ? ` · parcela ${ip[0]} de ${ip[1]}` : ""}</div></div><span class="val num">${fmt(left != null && !i.renanPaid ? left : i.renan)}</span></div>`; };
+    const tickOwe = ({ i, d, ym }) => `<div class="line l4${i.owePaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.owePaid}" aria-label="Paguei ${esc(i.desc)} a ${esc(P())}" data-opaid="${ym}|${i.id}">${i.owePaid ? "✓" : ""}</button>
+        ${dch(d)}<div class="tap" data-edit="${ym}|${i.id}"><div class="name">${esc(i.desc)}</div><div class="meta">${i.owePaid ? "você já pagou" : `salário de ${ddmm(lastBizDay(owePayM(i, ym)))} · <button type="button" class="linkbtn" style="padding:0" data-opay="${ym}|${i.id}">trocar</button>`}</div></div><span class="val num">${fmt(i.amount)}</span></div>`;
     const cardLine = ({ ym, items }) => { const op = items.filter(i => !i.paid), key = "balCard" + ym; return `<div class="line${op.length ? "" : " done"}"><button type="button" class="tick" role="checkbox" aria-checked="${!op.length}" aria-label="Mandei o dinheiro do ${esc(cardLabel(pc))}" data-cardpay="${ym}">${op.length ? "" : "✓"}</button>
         <div class="tap" data-toggle="${key}"><div class="name">${badge(pc.method)}${esc(cardLabel(pc))} · ${ddmm(lastBizDay(ym))}</div><div class="meta">${items.length} ${items.length === 1 ? "compra" : "compras"}${items.length > op.length ? ` · ${items.length - op.length} já ${items.length - op.length === 1 ? "paga" : "pagas"}` : ""} · ${state.open[key] ? "fechar" : "ver compras"}</div></div><span class="val num">${fmt(myPart(op))}</span></div>` +
       (state.open[key] ? `<div class="sublist">${items.slice().sort((a, b) => (a.day ? itemDate(a, ym) : 9e15) - (b.day ? itemDate(b, ym) : 9e15)).map(i => { const ip = instOf(i), d = i.day ? itemDate(i, ym) : null;

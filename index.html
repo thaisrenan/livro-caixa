@@ -814,38 +814,69 @@ dialog.ask .rep { text-align: center; }
 #viewPartner .mchips button[aria-pressed="true"] { background: var(--sheet) !important; color: var(--ink) !important; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
 #viewPartner .mchips button.late::after { content: ""; position: absolute; top: 5px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
 .tabbar [role="tab"][aria-selected="true"] { background: var(--accent-soft); border-radius: 14px; }
+/* 12 meses: gráfico da sobra, aviso, lista mês a mês */
+.y12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin: 14px 0 4px; }
+.y12 button { display: grid; justify-items: center; border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.y12 .up, .y12 .dn { display: flex; width: 100%; } .y12 .up { height: 86px; align-items: flex-end; } .y12 .dn { height: 26px; align-items: flex-start; border-top: 1px dashed rgba(127,127,140,.4); }
+.y12 i { display: block; width: 100%; border-radius: 4px; background: var(--grad, var(--accent)); transition: height .5s var(--ease); }
+.y12 .dn i { background: #ff6b7a; }
+.y12 small { font-size: 0.6875rem; opacity: .6; margin-top: 4px; text-transform: uppercase; }
+.yfix { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+.yfix-sum { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); border-radius: 14px; padding: 11px 13px; cursor: pointer; }
+.yfix-sum i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; background: var(--accent); color: var(--on-grad, #fff); flex: none; }
+.yfix-sum span { flex: 1; } .yfix-sum b { white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ylg { display: flex; gap: 10px; align-items: center; font-size: var(--fs-xs); color: var(--muted); } .ylg b { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: -6px; }
+.ym-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) 92px; gap: 12px; align-items: center; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.ym-row .m { font-weight: 800; font-size: var(--fs-md); line-height: 1.15; } .ym-row .m small { display: block; white-space: nowrap; font-size: 0.6875rem; color: var(--muted); font-weight: 600; }
+.ym-bars { display: grid; gap: 4px; } .ym-bars i { display: block; height: 6px; border-radius: 9px; background: var(--in); } .ym-bars i + i { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.ym-row .s { text-align: right; } .ym-row .s b { font-size: var(--fs-md); font-weight: 800; } .ym-row .s small { display: block; font-size: 0.6875rem; color: var(--muted); }
+.ym-row .s.neg b { color: var(--out); }
+.ym-row.open { border-bottom-color: transparent; }
+.ym-det { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
+.ym-det div { background: var(--sheet-2); border-radius: 10px; padding: 7px 9px; display: grid; } .ym-det span { font-size: 0.6875rem; color: var(--muted); } .ym-det b { font-size: var(--fs-sm); }
+.ym-det .linkbtn { justify-self: start; align-self: center; }
+@media (max-width: 759px) { #viewYear .hero .hero-stats { display: none; } }
+@media (min-width: 760px) { .ym-det { grid-template-columns: repeat(5, 1fr) auto; } }
 /* início */
 .home { display: grid; gap: 0; }
-.hm-band { display: grid; gap: 12px; padding: 4px 0 18px; }
+.hm-band { display: grid; gap: 14px; padding: 6px 0 20px; }
 .hm-band button { font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.hm-lim { display: grid; gap: 6px; border: 0; border-radius: 16px; padding: 12px 14px; background: #fff; color: #13111f !important; }
-.hm-lim .r { display: flex; justify-content: space-between; font-size: var(--fs-sm); font-weight: 800; }
-.hm-lim .r b { color: #6d4bff; } .hm-lim .r b.over { color: #d92d2d; }
-.hm-lim small { font-size: var(--fs-xs); color: #6b6880; }
-.hm-bar { display: block; height: 8px; border-radius: 9px; background: #ecebf3; overflow: hidden; }
-.hm-bar i { display: block; height: 100%; border-radius: 9px; background: var(--grad); }
-.hm-rest { margin: -2px 2px 0; font-size: var(--fs-sm); color: var(--muted); } .hm-rest b { color: var(--ink); }
-.hm-ok { display: flex; align-items: center; gap: 8px; border: 0; border-top: 1px solid var(--rule); background: none; padding: 12px 2px 0; font-size: var(--fs-md); font-weight: 700; }
-.hm-ok i { width: 20px; height: 20px; border-radius: 50%; background: #2dd4a7; color: #0b0b14; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 900; flex: none; }
-.hm-ok.warn i { background: #f0b73a; }
-.hm-day { display: grid; gap: 2px; border: 1px solid var(--rule); background: var(--sheet); border-radius: 18px; padding: 14px; }
-.hm-day > span { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; }
-.hm-day b { font-size: 2.2rem; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; margin: 2px 0; } .hm-day b small { font-size: .45em; color: var(--muted); font-weight: 700; letter-spacing: 0; }
-.hm-day > small { font-size: var(--fs-xs); color: var(--muted); line-height: 1.5; }
-.hm-band.neg .hm-day b { color: var(--out); }
-.hm-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.hm-acts button { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 12px 8px; border-radius: 14px; border: 1px solid var(--rule); background: none; font-size: var(--fs-sm); font-weight: 700; }
-.hm-acts button:last-child { background: var(--grad); color: var(--on-grad); border-color: transparent; }
-.hm-acts .i { width: 17px; height: 17px; }
+.hm-top { display: flex; align-items: center; gap: 16px; border: 0; background: none; padding: 0; }
+.hm-ring { width: 96px; height: 96px; flex: none; }
+.hm-ring circle { transition: stroke-dashoffset .8s var(--ease); }
+.hm-ring text { fill: currentColor; font: 800 17px var(--font-body); } .hm-ring text.s { font-size: 9.5px; font-weight: 700; opacity: .6; }
+.hm-tt { display: grid; gap: 1px; min-width: 0; }
+.hm-tt .lbl { font-size: 0.75rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; opacity: .65; }
+.hm-tt b { font-size: 2.1rem; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; }
+.hm-tt small:last-child { font-size: var(--fs-sm); opacity: .65; }
+.hm-band.neg .hm-tt b { color: #ff8a96; }
+.hm-kp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.hm-kp button { display: grid; gap: 2px; padding: 9px 10px; border-radius: 13px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.11); transition: background .2s; min-width: 0; }
+.hm-kp button:hover { background: rgba(255,255,255,.12); }
+.hm-kp span { font-size: 0.6875rem; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-kp b { font-size: 0.9375rem; font-weight: 800; white-space: nowrap; }
+.hm-kp .warn b { color: #ffc56b; }
+.hm-qa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 16px 0 6px; }
+.hm-qa button { display: grid; justify-items: center; gap: 6px; border: 0; background: none; font: inherit; font-size: 0.75rem; font-weight: 700; color: var(--ink); text-align: center; cursor: pointer; line-height: 1.25; }
+.hm-qa i { width: 50px; height: 50px; border-radius: 17px; display: grid; place-items: center; background: var(--sheet); border: 1px solid var(--rule); color: var(--accent); transition: transform .15s; }
+.hm-qa button:active i { transform: scale(.92); }
+.hm-qa button:first-child i { background: var(--grad); color: var(--on-grad); border-color: transparent; }
+.hm-qa .i { width: 21px; height: 21px; }
 .hm-week { margin: 14px 0 0; border: 1px solid var(--rule); border-radius: 18px; padding: 14px; background: var(--sheet); }
-.hm-week .h { display: flex; justify-content: space-between; align-items: baseline; } .hm-week .h b { font-size: 0.75rem; letter-spacing: .12em; color: var(--muted); font-weight: 800; } .hm-week .h span { font-size: var(--fs-xs); color: var(--muted); }
-.hm-week .big { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 6px 0 8px; } .hm-week .big b { font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; } .hm-week .big small { font-size: var(--fs-xs); color: var(--muted); font-weight: 700; text-align: right; }
-.hm-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 70px; margin-top: 12px; }
-.hm-days div { display: grid; gap: 4px; justify-items: center; font-size: 0.6875rem; color: var(--muted); font-weight: 700; }
-.hm-days i { width: 100%; max-width: 22px; border-radius: 6px; background: var(--rule); display: block; } .hm-days i.on { background: var(--grad); } .hm-days i.today { outline: 2px solid var(--accent); outline-offset: 1px; }
-.hm-tips { margin-top: 10px; display: grid; gap: 6px; } .hm-tips div { display: flex; gap: 8px; font-size: var(--fs-sm); line-height: 1.4; }
-.hm-tips em { width: 7px; height: 7px; border-radius: 50%; margin-top: 6px; flex: none; background: var(--muted); } .hm-tips em.ok { background: var(--in); } .hm-tips em.bad { background: var(--out); } .hm-tips em.warn { background: var(--warn); } .hm-tips em.acc { background: var(--accent); }
-.hm-alerts { display: grid; margin: 0 -16px; border-bottom: 1px solid var(--rule); }
+.hm-week .h { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--fs-sm); color: var(--muted); } .hm-week .h > b { font-size: 0.75rem; letter-spacing: .12em; }
+.hm-week .h span b { color: var(--ink); font-size: var(--fs-md); }
+.hm-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; align-items: end; height: 90px; margin-top: 12px; }
+.hm-days div { display: grid; gap: 5px; justify-items: center; font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+.hm-days i { width: 100%; border-radius: 7px; background: var(--sheet-2); display: block; } .hm-days i.on { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.hm-days .today { color: var(--ink); font-weight: 800; } .hm-days .today i { background: var(--grad); min-height: 6px; }
+.hm-days .fut i:not(.on) { background: repeating-linear-gradient(45deg, var(--sheet-2) 0 4px, transparent 4px 8px); }
+.hm-tip { margin: 12px 0 0; font-size: var(--fs-sm); color: var(--muted); line-height: 1.5; } .hm-tip b { color: var(--ink); }
+.hm-last { margin-top: 14px; border: 1px solid var(--rule); border-radius: 18px; background: var(--sheet); overflow: hidden; }
+.hm-last .hm-sec { padding: 12px 16px 2px; }
+.hm-last .hm-list { margin: 0; }
+.hm-last .hm-list button:last-child { border-bottom: 0; }
+.hm-alerts { display: grid; margin: 8px 0 0; border: 1px solid var(--rule); border-radius: 16px; background: var(--sheet); overflow: hidden; }
 .hm-alerts button { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 0; background: none; text-align: left; font: inherit; font-size: var(--fs-md); font-weight: 600; color: var(--ink); cursor: pointer; }
 .hm-alerts button + button { border-top: 1px solid var(--line); }
 .hm-alerts i { width: 8px; height: 8px; border-radius: 50%; background: var(--in); flex: none; } .hm-alerts .warn i { background: var(--warn); } .hm-alerts .bad i { background: var(--out); }
@@ -859,7 +890,7 @@ dialog.ask .rep { text-align: center; }
 .hm-tx { display: grid; flex: 1; min-width: 0; } .hm-tx b { font-size: var(--fs-md); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-tx small { font-size: var(--fs-xs); color: var(--muted); }
 .hm-v { display: grid; justify-items: end; gap: 1px; } .hm-v .num { font-weight: 800; font-size: var(--fs-md); } .hm-v .pos { color: var(--in); }
 .hm-v em { font-style: normal; font-size: 0.75rem; font-weight: 700; } .hm-v em.pago { color: var(--in); } .hm-v em.apagar { color: var(--warn); }
-.hm-tools { display: grid; grid-template-columns: repeat(5, 1fr); margin: 18px -16px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.hm-tools { display: grid; grid-template-columns: repeat(4, 1fr); margin: 18px -16px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .hm-tools button { position: relative; display: grid; justify-items: center; gap: 6px; padding: 14px 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
 .hm-tools button + button { border-left: 1px solid var(--rule); }
 .hm-tools .i { width: 20px; height: 20px; color: var(--accent); }
@@ -874,11 +905,10 @@ dialog.ask .rep { text-align: center; }
 .buy-opt.linkrow b { color: var(--accent); cursor: pointer; }
 @media (min-width: 1000px) {
   .home { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
-  .home > * { grid-column: 1 / -1; } .hm-band { padding: 28px; grid-template-columns: 1fr 1fr; column-gap: 20px; }
-  .hm-band > .hm-lim, .hm-band > .hm-rest, .hm-band > .hm-ok { grid-column: 1; } .hm-band > .hm-day { grid-column: 2; grid-row: 1 / span 3; } .hm-band > .hm-acts { grid-column: 1 / -1; }
-  .home { grid-auto-flow: row dense; } .hm-week { grid-column: 1; grid-row: span 2; margin-top: 14px; } .hm-sec { grid-column: 2; padding-top: 14px; } .hm-list { grid-column: 2; margin: 0; align-self: start; }
+  .home > * { grid-column: 1 / -1; } .hm-band { padding: 28px; grid-template-columns: auto minmax(0, 1fr); column-gap: 36px; align-items: center; }
+  .home { grid-auto-flow: row dense; } .hm-week { grid-column: 1; margin-top: 14px; } .hm-last { grid-column: 2; align-self: start; }
   .hm-alerts, .hm-tools { margin-left: 0; margin-right: 0; }
-  .hm-tools .m-only { display: none; } .hm-tools { grid-template-columns: repeat(4, 1fr); }
+  .hm-tools .m-only { display: none; } .hm-tools { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 999px) { #tabArch { display: none; } }
 .wk { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -1028,19 +1058,33 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <span class="lbl" id="yLbl">Sobra nos próximos 12 meses</span>
       <span class="big num" id="yLeft">—</span>
       <span class="sub" id="ySub"></span>
+      <div class="y12" id="yChart" role="img" aria-label="Sobra de cada mês"></div>
       <div class="hero-stats">
         <div><span>Entra</span><b id="yIn">—</b></div>
         <div><span>Gasta</span><b id="yOut">—</b></div>
         <div><span>Guarda</span><b id="ySaved">—</b></div>
       </div>
     </section>
+    <section class="block full yfix" aria-labelledby="hTable">
+      <button type="button" class="yfix-sum" id="yFixSum"><i>i</i><span id="yFixSumT"></span><b id="yFixSumGo">Ajustar ›</b></button>
+      <div id="yFixBody" hidden>
+      <h2 id="hTable" class="sr">Para a previsão ficar certa</h2>
+      <div class="importbox" id="yFix2" hidden style="margin:10px 0 4px"><span id="yFix2Text"></span><div class="fixlist" id="yFix2List"></div></div>
+      <div class="importbox" id="yFix" hidden style="margin:10px 0 4px"><span id="yFixText"></span><div class="row"><button class="btn small primary" type="button" id="yFixBtn">Repetir o salário</button></div></div>
+      </div>
+    </section>
 
     <section class="block full" aria-labelledby="hSave">
-      <div class="block-head"><h2 id="hSave">Sugestão para guardar</h2><span class="tot num" id="ySaveTot"></span></div>
+      <div class="block-head"><h2 id="hSave">Guardar por mês</h2><span class="tot num" id="ySaveTot"></span></div>
       <div class="renan-box">
         <span class="hint" id="ySaveHint">Quanto da sobra de cada mês ir para a reserva</span>
-        <div class="chips" id="ySavePct"></div>
+        <div class="seg" id="ySavePct" role="group" aria-label="Quanto guardar"></div>
       </div>
+    </section>
+    <section class="block full" aria-labelledby="hMonths">
+      <div class="block-head"><h2 id="hMonths">Mês a mês</h2><span class="ylg"><b style="background:var(--in)"></b>entra <b style="background:color-mix(in srgb, var(--accent) 35%, transparent)"></b>gasta</span></div>
+      <div id="yMonths"></div>
+      <details class="how"><summary>Como os valores são calculados</summary><p class="hint" id="yNote"></p></details>
     </section>
     <section class="block full" aria-labelledby="hEnds" id="endsBlock" hidden>
       <div class="block-head"><h2 id="hEnds">Parcelas acabando</h2><span class="tot num" id="endsTot" style="color:var(--in)"></span></div>
@@ -1052,12 +1096,6 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <div id="yYield"></div>
     </section>
 
-    <section class="block full" aria-labelledby="hTable">
-      <div class="block-head"><h2 id="hTable">Para a previsão ficar certa</h2></div>
-      <div class="importbox" id="yFix2" hidden style="margin:10px 0 4px"><span id="yFix2Text"></span><div class="fixlist" id="yFix2List"></div></div>
-      <div class="importbox" id="yFix" hidden style="margin:10px 0 4px"><span id="yFixText"></span><div class="row"><button class="btn small primary" type="button" id="yFixBtn">Repetir o salário</button></div></div>
-      <details class="how"><summary>Como os valores são calculados</summary><p class="hint" id="yNote"></p></details>
-    </section>
   </div>
 
   <div id="viewPlan" class="stack" hidden>
@@ -3216,7 +3254,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       if (r.savePlan) { r.plan = r.savePlan; r.sug = 0; }
       else { r.plan = Math.max(0, Math.floor((r.sobra + r.saved) * pct / 100 / 1000) * 1000); r.sug = r.saved ? 0 : r.plan; }
     });
-    $("ySavePct").innerHTML = [0, 30, 50, 70].map(v => `<button type="button" data-pct="${v}" aria-pressed="${v === pct}">${v ? v + "% da sobra" : "Não guardar"}</button>`).join("");
+    $("ySavePct").innerHTML = [0, 30, 50, 70].map(v => `<button type="button" data-pct="${v}" aria-pressed="${v === pct}">${v ? v + "%" : "Nada"}</button>`).join("");
     const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
     const tot = { entra: sum("entra"), gasta: sum("gasta"), saved: sum("saved"), sug: sum("sug"), plan: sum("plan"), sobra: sum("sobra") };
     const toSave = rows.reduce((a, r) => a + (r.savedPlan || r.saved || 0) + (r.savePlan ? r.planToGo : r.sug), 0), resNow = reserveBalance();
@@ -3262,13 +3300,6 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     proj.length = 0; proj.push(...projF);
     // rende = quanto o saldo cresceu além do que entrou (já com o IR)
     proj.forEach((x, k) => { if (k) x.earn = x.saldo - proj[k - 1].saldo - x.put; });
-    const pmax = Math.max(1, ...proj.map(x => x.saldo));
-    const k0 = (c) => c == null ? "" : Math.round(c / 100).toLocaleString("pt-BR");
-    const projHtml = `<div class="rproj-wrap"><div class="rproj"><div class="rproj-h"><span>Mês</span><span>Entra</span><span>Gasta</span><span>Sobra</span><span>Guarda</span><span>Rende</span><span>Vai ter</span></div>${proj.map(x => `<div class="rproj-r"${x.N ? ` data-month="${x.N}"` : ""}>
-        <span class="m">${x.N ? `${MES3[+x.N.slice(5) - 1]} ${x.N.slice(2, 4)}<small>${ddmm(x.at)}</small>` : "hoje<small>sem IR</small>"}</span>
-        <span class="num">${x.N ? k0(x.entra) : ""}</span><span class="num">${x.N ? k0(x.gasta) : ""}</span><span class="num ${x.sobra < 0 ? "neg" : ""}">${x.N ? k0(x.sobra) : ""}</span><span class="num${x.real ? " up" : ""}">${x.real ? k0(x.real) + (x.put && x.put !== x.real ? `<small class="prev">prev. ${k0(x.put)}</small>` : "") : x.put ? (x.put > 0 ? "+" : "−") + k0(Math.abs(x.put)) : "—"}</span><span class="num ${x.earn >= 0 ? "up" : ""}">${!x.N || !x.earn ? "—" : (x.earn > 0 ? "+" : "−") + fmt0(Math.abs(x.earn)).replace("R$", "").trim()}</span>
-        <span class="num tot">${k0(x.saldo)}<i style="width:${Math.max(2, x.saldo / pmax * 100).toFixed(1)}%"></i></span></div>`).join("")}</div></div>
-      <p class="hint" style="margin:6px 0 0">${resNow == null ? "Sem o saldo de hoje da caixinha: o quadro mostra só o que vai juntar a partir de agora. " : ""}Em cada mês vale o valor de "Guardar no mês"; se estiver vazio, ${pct ? pct + "% da sobra daquele mês" : "nada (escolha uma % acima)"}. Saldo no dia do salário de cada mês, já sem o IR do que rendeu.</p>`;
     $("yYield").innerHTML = `<div class="fv"><div class="fv-bar three" role="img" aria-label="Composição da reserva em ${endTxt}"><i style="width:${rw2((resNow || 0) + vTodayTot)}%"></i><i style="width:${rw2(futIn + vfutSum)}%"></i><i style="width:${rw2(netAll)}%"></i></div></div>
       ${resNow == null ? "" : `<div class="line nocheck"><span class="name"><b class="dot" style="background:var(--neutral)"></b> Hoje em ${esc(state.settings.reserveName || "reserva")}</span><span class="val num">${fmt0(resNow)}</span></div>`}
       ${vNow.map(({ vt, b }) => `<div class="line nocheck"><span class="name"><b class="dot" style="background:var(--neutral)"></b> Hoje em ${esc(vt.name)}</span><span class="val num">${fmt0(b)}</span></div>`).join("")}
@@ -3277,8 +3308,17 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <div class="line nocheck"><span class="name"><b class="dot" style="background:transparent"></b> IR estimado</span><span class="val num" style="color:var(--out)">− ${fmt0(Pj.ir + vGain.ir)}</span></div>
       <div class="line nocheck"><span class="name"><b class="dot" style="background:var(--accent-2)"></b> Rendimento líquido até lá</span><span class="val num" style="color:var(--in)">+ ${fmt0(netAll)}</span></div>
       <div class="line nocheck total"><span class="name">${resNow == null && !vNow.length ? "A mais" : "Total"} em ${endTxt}</span><span class="val num">${fmt0(totalEnd)}</span></div>
-      <div class="flabel" style="margin-top:14px">Mês a mês, se seguir o previsto · em R$</div>${projHtml}
+
       <details class="how"><summary>Como é calculado</summary><p class="hint">${String(yc.pct).replace(".", ",")}% do CDI, com CDI de ${String(yc.cdi).replace(".", ",")}% ao ano (${yc.src}). O IR segue a tabela regressiva, contado para cada valor desde que entrou (o saldo conta desde a última correção), e inclui o do que já rendeu. "Vai guardar" usa, em cada mês, o valor de "Guardar no mês"; sem ele, ${pct}% da sobra daquele mês; e soma o que já foi lançado como guardar.</p></details>`;
+    const pm2 = Math.max(1, ...proj.filter(x => x.N).map(x => Math.max(x.entra, x.gasta)));
+    $("yMonths").innerHTML = proj.filter(x => x.N).map(x => { const op = state.open["ym" + x.N], noInc = (rows.find(r => r.N === x.N) || {}).noIncome;
+      return `<button type="button" class="ym-row${op ? " open" : ""}" data-ymo="${x.N}"><span class="m">${MES3[+x.N.slice(5) - 1]} ${x.N.slice(2, 4)}<small>${noInc ? "sem salário" : ddmm(x.at)}</small></span>
+        <span class="ym-bars"><i style="width:${Math.max(1.5, x.entra / pm2 * 100).toFixed(1)}%"></i><i style="width:${Math.max(1.5, x.gasta / pm2 * 100).toFixed(1)}%"></i></span>
+        <span class="s${x.sobra < 0 ? " neg" : ""}"><b class="num">${fmt0(x.sobra)}</b><small>sobra</small></span></button>` +
+        (op ? `<div class="ym-det"><div><span>Entra</span><b class="num">${fmt0(x.entra)}</b></div><div><span>Gasta</span><b class="num">${fmt0(x.gasta)}</b></div><div><span>Guarda</span><b class="num">${x.real ? fmt0(x.real) : x.put ? fmt0(x.put) : "—"}</b></div><div><span>Rende</span><b class="num">${x.earn ? (x.earn > 0 ? "+" : "−") + fmt0(Math.abs(x.earn)) : "—"}</b></div><div><span>Vai ter</span><b class="num">${fmt0(x.saldo)}</b></div><button type="button" class="linkbtn" data-month="${x.N}">abrir o mês ›</button></div>` : "");
+    }).join("") + `<p class="hint" style="margin:8px 0 0">${resNow == null ? "Sem o saldo de hoje da caixinha: \"Vai ter\" mostra só o que vai juntar a partir de agora. " : ""}Em cada mês, "Guarda" é o valor de "Guardar no mês"; se estiver vazio, ${pct ? pct + "% da sobra daquele mês" : "nada (escolha uma % acima)"}. "Vai ter" é o saldo no dia do salário, já sem o IR.</p>`;
+    const ymax = Math.max(1, ...rows.map(r => Math.abs(r.sobra))), hasNeg = rows.some(r => r.sobra < 0);
+    $("yChart").innerHTML = rows.map(r => { const h = Math.max(3, Math.abs(r.sobra) / ymax * (hasNeg ? 62 : 84)); return `<button type="button" data-month="${r.N}" title="${monthOnly(r.N)}: ${fmt0(r.sobra)}" class="${r.sobra < 0 ? "neg" : ""}"><span class="up">${r.sobra >= 0 ? `<i style="height:${h.toFixed(0)}px"></i>` : ""}</span>${hasNeg ? `<span class="dn">${r.sobra < 0 ? `<i style="height:${h.toFixed(0)}px"></i>` : ""}</span>` : ""}<small>${MES3[+r.N.slice(5) - 1][0]}</small></button>`; }).join("");
     $("yLbl").textContent = "Sobra nos próximos 12 meses";
     countTo($("yLeft"), tot.sobra, fmt0);
     $("yLeft").style.color = tot.sobra < 0 ? "var(--out)" : "";
@@ -3294,6 +3334,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     }
     $("yFix2").hidden = !mf.length;
     $("yFix").closest("section").hidden = $("yFix").hidden && !mf.length;
+    { const nmf = new Set(mf.map(x => x.i.desc.trim().toLowerCase())).size, parts = [miss.length && sal ? `${miss.length} ${miss.length === 1 ? "mês sem salário" : "meses sem salário"}` : "", nmf ? `${nmf} ${nmf === 1 ? "conta fixa faltando" : "contas fixas faltando"}` : ""].filter(Boolean);
+      $("yFixSumT").textContent = parts.join(" e ") + " na previsão"; $("yFixBody").hidden = !state.open.yFix; $("yFixSumGo").textContent = state.open.yFix ? "Fechar" : "Ajustar ›"; }
     if (mf.length) {
       const names = [...new Set(mf.map(x => x.i.desc))];
       const byName = {}; mf.forEach(x => { const k = x.i.desc.trim().toLowerCase(); (byName[k] = byName[k] || { i: x.i, n: 0 }).n++; });
@@ -3330,7 +3372,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const b = e.target.closest("[data-pct]"); if (!b || !store) return;
     store.putSettings({ ...state.settings, savePct: +b.dataset.pct });
   });
-  $("yYield").addEventListener("click", (e) => { const tr = e.target.closest("[data-month]"); if (tr) { state.month = tr.dataset.month; setView("month"); } });
+  $("viewYear").addEventListener("click", (e) => {
+    const tr = e.target.closest("[data-month]"); if (tr) { state.month = tr.dataset.month; setView("month"); return; }
+    const ro = e.target.closest("[data-ymo]"); if (ro) { state.open["ym" + ro.dataset.ymo] = !state.open["ym" + ro.dataset.ymo]; renderYear(); return; }
+    if (e.target.closest("#yFixSum")) { state.open.yFix = !state.open.yFix; renderYear(); }
+  });
   function setView(vw) {
     state.view = vw;
     $("viewHome").hidden = vw !== "home"; $("tabHome").setAttribute("aria-selected", String(vw === "home"));
@@ -4186,6 +4232,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     fatura: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
     revisar: '<path d="m9 11 3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
     busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    mais: '<path d="M12 5v14M5 12h14"/>',
     perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/>',
     pill: '<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/>',
@@ -4232,23 +4279,23 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const worst = (dg.out || []).find(o => o.st === "bad") || (dg.out || []).find(o => o.st === "warn"); if (worst) alerts.push(["plan", worst.st, worst.t]);
     const ends = endingInstallments(N0)[0]; if (ends) alerts.push(["year", "ok", endText(ends)]);
     const ready = myPlans().filter(x => { const r = runPlan(false, x, true); return r && r.best; }); if (ready.length) alerts.push(["plan", "ok", ready.length === 1 ? `Já dá para comprar ${ready[0].desc}` : `${ready.length} planos já cabem no orçamento`]);
-    const tools = [["recon", "fatura", "Conferir fatura"], ["review", "revisar", "Revisar"], ["log", "clock", "Histórico"], ["arch", "arch", "Anos"], ["settings", "perfil", "Ajustes"]];
+    const tools = [["review", "revisar", "Revisar"], ["log", "clock", "Histórico"], ["arch", "arch", "Anos"], ["settings", "perfil", "Ajustes"]];
     const wdn = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+    const unpaid = Object.values(v.cards).flat().filter(i => !i.paid).reduce((t, i) => t + mine(i), 0) + v.bills.filter(([i]) => !i.paid).reduce((t, [i]) => t + mine(i), 0) + v.owe.filter(i => !i.owePaid).reduce((t, i) => t + i.amount, 0);
+    const R = 38, C = 2 * Math.PI * R, rp = Math.min(100, pct);
     $("viewHome").innerHTML = `<section class="hm-band${v.left < 0 ? " neg" : ""}">
-        <button type="button" class="hm-lim" data-hgo="limit"><span class="r"><span>Limite do mês: ${kfmt(lim)}</span><b class="${pct >= 100 ? "over" : ""}">${pct}%</b></span><span class="hm-bar"><i style="width:${Math.min(100, pct)}%"></i></span><small>já foram ${fmt(used)} · ${state.settings.spendLimit ? "toque para mudar" : "toque para definir o seu limite"}</small></button>
-        <p class="hm-rest">${lim - used >= 0 ? `Restam <b>${fmt(lim - used)}</b> do limite` : `Passou <b>${fmt(used - lim)}</b> do limite`}</p>
-        <button type="button" class="hm-ok${open ? " warn" : ""}" data-hgo="bills"><i>${open ? "!" : "✓"}</i>${open ? `${open} ${open === 1 ? "conta" : "contas"} de ${ddmm(v.payday)} a pagar` : `Todas as contas de ${ddmm(v.payday)} pagas`}</button>
-        <button type="button" class="hm-day" data-hgo="month"><span>Quanto posso gastar por dia sem me endividar?</span><b class="num">${fmt(perDay)}<small> /dia</small></b><small>Próximo salário: ${ddmm(v.next)} · ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"}<br>${v.left >= 0 ? `Sobra até lá, já sem as contas: ${fmt(v.left)}` : `No vermelho: faltam ${fmt(-v.left)} até o salário`}</small></button>
-        <div class="hm-acts"><button type="button" data-hgo="plan">${ico("conta")}Planejamento</button><button type="button" data-hgo="buy">${ico("busca")}Posso comprar isso?</button></div>
+        <button type="button" class="hm-top" data-hgo="month"><svg class="hm-ring" viewBox="0 0 92 92" aria-hidden="true"><defs><linearGradient id="hmg"><stop offset="0" stop-color="#8b6cff"/><stop offset="1" stop-color="#38d0e0"/></linearGradient></defs><circle cx="46" cy="46" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle cx="46" cy="46" r="${R}" fill="none" stroke="${pct >= 100 ? "#ff6b7a" : "url(#hmg)"}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - rp / 100)).toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="45" text-anchor="middle">${pct}%</text><text x="46" y="60" text-anchor="middle" class="s">do limite</text></svg>
+          <span class="hm-tt"><small class="lbl">Pode gastar por dia</small><b class="num">${fmt(perDay)}</b><small>${v.left >= 0 ? `até o salário de ${ddmm(v.next)} · ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"}` : `no vermelho: faltam ${fmt(-v.left)} até ${ddmm(v.next)}`}</small></span></button>
+        <div class="hm-kp"><button type="button" data-hgo="limit"><span>${lim - used >= 0 ? "Resta do limite" : "Passou o limite"}</span><b class="num">${kfmt(Math.abs(lim - used))}</b></button><button type="button" data-hgo="bills" class="${open ? "warn" : ""}"><span>Contas de ${ddmm(v.payday)}</span><b class="num">${open ? `${open} · ${kfmt(unpaid)}` : "pagas ✓"}</b></button><button type="button" data-hgo="month"><span>Sobra até lá</span><b class="num">${kfmt(v.left)}</b></button></div>
       </section>
+      <div class="hm-qa"><button type="button" data-hgo="add"><i>${ico("mais")}</i>Lançar</button><button type="button" data-hgo="buy"><i>${ico("busca")}</i>Posso comprar?</button><button type="button" data-hgo="plan"><i>${ico("conta")}</i>Planejamento</button><button type="button" data-hgo="recon"><i>${ico("fatura")}</i>Conferir fatura</button></div>
       ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 3).map(([k, st, t]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span>${esc(t)}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
-      <section class="hm-week"><div class="h"><b>ESTA SEMANA</b><span>${ddmm(mon)} a ${ddmm(sun)}</span></div>
-        <div class="big"><b class="num">${fmt(wk)}</b><small>de ${fmt(perDay * 7)} para a semana</small></div><span class="hm-bar"><i style="width:${Math.min(100, perDay ? wk / (perDay * 7) * 100 : 0)}%"></i></span>
-        <div class="hm-days">${perWd.map((x, k) => `<div><i class="${x ? "on" : ""}${k === todayIx ? " today" : ""}" style="height:${x ? Math.max(6, x / wmax * 46) : 4}px"></i>${wdn[k]}</div>`).join("")}</div>
-        <div class="hm-tips">${cmp != null && wk ? `<div><em class="${cmp > 10 ? "bad" : cmp < -10 ? "ok" : ""}"></em><span>${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da sua média semanal (${kfmt(Math.round(avg))})</span></div>` : ""}${top ? `<div><em class="warn"></em><span>Mais gasto: ${esc(top[0])}, ${fmt(top[1][0])} · ${top[1][1]} ${top[1][1] === 1 ? "compra" : "compras"}</span></div>` : `<div><em></em><span>Nenhum gasto nesta semana ainda.</span></div>`}<div><em class="acc"></em><span>Dá para gastar ${fmt(leftWeek)} até ${days(t0, sun) + 1 > daysLeft ? `o salário (${ddmm(v.next)})` : "domingo"}</span></div></div>
+      <section class="hm-week"><div class="h"><b>ESTA SEMANA</b><span><b class="num">${fmt(wk)}</b> de ${kfmt(perDay * 7)}</span></div>
+        <div class="hm-days">${perWd.map((x, k) => `<div class="${k === todayIx ? "today" : k > todayIx ? "fut" : ""}"><i class="${x ? "on" : ""}" style="height:${k > todayIx && !x ? 62 : x ? Math.max(6, x / wmax * 62) : 4}px"></i>${wdn[k]}</div>`).join("")}</div>
+        <p class="hm-tip">${[cmp != null && wk ? `${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da média (${kfmt(Math.round(avg))})` : "", top ? `mais gasto em <b>${esc(top[0])}</b>` : "nenhum gasto nesta semana ainda", `dá pra gastar <b>${fmt(leftWeek)}</b> até ${days(t0, sun) + 1 > daysLeft ? `o salário (${ddmm(v.next)})` : "domingo"}`].filter(Boolean).join(" · ")}</p>
       </section>
-      <div class="hm-sec"><h3>Últimos</h3><button type="button" class="linkbtn" data-hgo="search">pesquisar</button></div>
-      <div class="hm-list">${recent.slice(0, 5).map(({ i, ym, d }) => { const [sc, st] = status(i); return `<button type="button" data-edit="${ym}|${i.id}"><span class="hm-ic">${ico(catIco(i))}</span><span class="hm-tx"><b>${esc(instOf(i) ? cleanInstDesc(i.desc) : i.desc)}</b><small>${[i.kind === "owe" ? `devo a ${P()}` : i.method ? (cardOf(i.method) ? cardOf(i.method).name : i.method) : "", +d === +t0 ? "hoje" : days(d, t0) === 1 ? "ontem" : ddmm(d)].filter(Boolean).map(esc).join(" · ")}</small></span><span class="hm-v"><span class="num ${i.kind === "in" ? "pos" : ""}">${i.kind === "in" ? "+" : "−"}${fmt(i.kind === "in" || !mine(i) ? i.amount : mine(i)).replace("R$", "").trim()}</span><em class="${sc}">${st}</em></span></button>`; }).join("") || `<p class="hint">Nada lançado ainda.</p>`}</div>
+      <section class="hm-last"><div class="hm-sec"><h3>Últimos</h3><button type="button" class="linkbtn" data-hgo="search">pesquisar</button></div>
+      <div class="hm-list">${recent.slice(0, 5).map(({ i, ym, d }) => { const [sc, st] = status(i); return `<button type="button" data-edit="${ym}|${i.id}"><span class="hm-ic">${ico(catIco(i))}</span><span class="hm-tx"><b>${esc(instOf(i) ? cleanInstDesc(i.desc) : i.desc)}</b><small>${[i.kind === "owe" ? `devo a ${P()}` : i.method ? (cardOf(i.method) ? cardOf(i.method).name : i.method) : "", +d === +t0 ? "hoje" : days(d, t0) === 1 ? "ontem" : ddmm(d)].filter(Boolean).map(esc).join(" · ")}</small></span><span class="hm-v"><span class="num ${i.kind === "in" ? "pos" : ""}">${i.kind === "in" ? "+" : "−"}${fmt(i.kind === "in" || !mine(i) ? i.amount : mine(i)).replace("R$", "").trim()}</span><em class="${sc}">${st}</em></span></button>`; }).join("") || `<p class="hint" style="padding:8px 16px 14px">Nada lançado ainda.</p>`}</div></section>
       <div class="hm-tools">${tools.map(([k, ic, t]) => `<button type="button" data-hgo="${k}" class="${k === "arch" ? "m-only" : ""}">${ico(ic)}<span>${t}</span>${k === "review" && nRev ? `<em>${nRev}</em>` : ""}</button>`).join("")}</div>`;    // redesenhar o Início troca os elementos da faixa escura: marca de novo o que fica sobre ela (texto claro)
     band();
   }
@@ -4280,6 +4327,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const g = e.target.closest("[data-hgo]"); if (!g) return;
     const k = g.dataset.hgo;
     if (k === "search") return $("srchBtn").click();
+    if (k === "add") return $("fab").click();
     if (k === "settings") return $("settingsBtn").click();
     if (k === "review") { renderReviewList(); return $("revDlg").showModal(); }
     if (k === "log") return openLog();

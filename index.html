@@ -827,6 +827,14 @@ dialog.ask .rep { text-align: center; }
 .yfix-sum span { flex: 1; } .yfix-sum b { white-space: nowrap; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .ylg { display: flex; gap: 10px; align-items: center; font-size: var(--fs-xs); color: var(--muted); } .ylg b { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: -6px; }
+.ym-card { display: grid; gap: 8px; width: 100%; padding: 13px 0; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.ym-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.ym-top .m { font-weight: 800; font-size: var(--fs-md); text-transform: capitalize; } .ym-top .m small { font-weight: 600; font-size: var(--fs-xs); color: var(--muted); text-transform: none; }
+.ym-top .s small { font-size: var(--fs-xs); color: var(--muted); } .ym-top .s b { font-size: var(--fs-md); font-weight: 800; } .ym-top .s.neg b { color: var(--out); }
+.ym-card .ym-bars i { height: 5px; }
+.ym-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.ym-grid span { display: grid; gap: 1px; } .ym-grid small { font-size: 0.6875rem; color: var(--muted); } .ym-grid b { font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
+.ym-grid b.in { color: var(--in); } .ym-grid b.acc { color: var(--accent); }
 .ym-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) 92px; gap: 12px; align-items: center; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
 .ym-row .m { font-weight: 800; font-size: var(--fs-md); line-height: 1.15; } .ym-row .m small { display: block; white-space: nowrap; font-size: 0.6875rem; color: var(--muted); font-weight: 600; }
 .ym-bars { display: grid; gap: 4px; } .ym-bars i { display: block; height: 6px; border-radius: 9px; background: var(--in); } .ym-bars i + i { background: color-mix(in srgb, var(--accent) 35%, transparent); }
@@ -836,7 +844,6 @@ dialog.ask .rep { text-align: center; }
 .ym-det { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
 .ym-det div { background: var(--sheet-2); border-radius: 10px; padding: 7px 9px; display: grid; } .ym-det span { font-size: 0.6875rem; color: var(--muted); } .ym-det b { font-size: var(--fs-sm); }
 .ym-det .linkbtn { justify-self: start; align-self: center; }
-@media (max-width: 759px) { #viewYear .hero .hero-stats { display: none; } }
 @media (min-width: 760px) { .ym-det { grid-template-columns: repeat(5, 1fr) auto; } }
 /* início */
 .home { display: grid; gap: 0; }
@@ -1082,7 +1089,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       </div>
     </section>
     <section class="block full" aria-labelledby="hMonths">
-      <div class="block-head"><h2 id="hMonths">Mês a mês</h2><span class="ylg"><b style="background:var(--in)"></b>entra <b style="background:color-mix(in srgb, var(--accent) 35%, transparent)"></b>gasta</span></div>
+      <div class="block-head"><h2 id="hMonths">Mês a mês · em R$</h2><span class="ylg"><b style="background:var(--in)"></b>entra <b style="background:color-mix(in srgb, var(--accent) 35%, transparent)"></b>gasta</span></div>
       <div id="yMonths"></div>
       <details class="how"><summary>Como os valores são calculados</summary><p class="hint" id="yNote"></p></details>
     </section>
@@ -3311,11 +3318,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
 
       <details class="how"><summary>Como é calculado</summary><p class="hint">${String(yc.pct).replace(".", ",")}% do CDI, com CDI de ${String(yc.cdi).replace(".", ",")}% ao ano (${yc.src}). O IR segue a tabela regressiva, contado para cada valor desde que entrou (o saldo conta desde a última correção), e inclui o do que já rendeu. "Vai guardar" usa, em cada mês, o valor de "Guardar no mês"; sem ele, ${pct}% da sobra daquele mês; e soma o que já foi lançado como guardar.</p></details>`;
     const pm2 = Math.max(1, ...proj.filter(x => x.N).map(x => Math.max(x.entra, x.gasta)));
-    $("yMonths").innerHTML = proj.filter(x => x.N).map(x => { const op = state.open["ym" + x.N], noInc = (rows.find(r => r.N === x.N) || {}).noIncome;
-      return `<button type="button" class="ym-row${op ? " open" : ""}" data-ymo="${x.N}"><span class="m">${MES3[+x.N.slice(5) - 1]} ${x.N.slice(2, 4)}<small>${noInc ? "sem salário" : ddmm(x.at)}</small></span>
+    const n0 = (c) => Math.round((c || 0) / 100).toLocaleString("pt-BR");
+    $("yMonths").innerHTML = proj.filter(x => x.N).map(x => { const noInc = (rows.find(r => r.N === x.N) || {}).noIncome, g = x.real || x.put || 0;
+      return `<button type="button" class="ym-card" data-month="${x.N}"><span class="ym-top"><span class="m">${monthOnly(x.N)} <small>${x.N.slice(0, 4)} · ${noInc ? "sem salário lançado" : `salário ${ddmm(x.at)}`}</small></span><span class="s${x.sobra < 0 ? " neg" : ""}"><small>sobra</small> <b class="num">${fmt0(x.sobra)}</b></span></span>
         <span class="ym-bars"><i style="width:${Math.max(1.5, x.entra / pm2 * 100).toFixed(1)}%"></i><i style="width:${Math.max(1.5, x.gasta / pm2 * 100).toFixed(1)}%"></i></span>
-        <span class="s${x.sobra < 0 ? " neg" : ""}"><b class="num">${fmt0(x.sobra)}</b><small>sobra</small></span></button>` +
-        (op ? `<div class="ym-det"><div><span>Entra</span><b class="num">${fmt0(x.entra)}</b></div><div><span>Gasta</span><b class="num">${fmt0(x.gasta)}</b></div><div><span>Guarda</span><b class="num">${x.real ? fmt0(x.real) : x.put ? fmt0(x.put) : "—"}</b></div><div><span>Rende</span><b class="num">${x.earn ? (x.earn > 0 ? "+" : "−") + fmt0(Math.abs(x.earn)) : "—"}</b></div><div><span>Vai ter</span><b class="num">${fmt0(x.saldo)}</b></div><button type="button" class="linkbtn" data-month="${x.N}">abrir o mês ›</button></div>` : "");
+        <span class="ym-grid"><span><small>Entra</small><b class="num in">${n0(x.entra)}</b></span><span><small>Gasta</small><b class="num">${n0(x.gasta)}</b></span><span><small>Guarda</small><b class="num acc">${g ? n0(g) : "—"}</b></span><span><small>Rende</small><b class="num">${x.earn ? (x.earn > 0 ? "+" : "−") + n0(Math.abs(x.earn)) : "—"}</b></span><span><small>Vai ter</small><b class="num">${n0(x.saldo)}</b></span></span></button>`;
     }).join("") + `<p class="hint" style="margin:8px 0 0">${resNow == null ? "Sem o saldo de hoje da caixinha: \"Vai ter\" mostra só o que vai juntar a partir de agora. " : ""}Em cada mês, "Guarda" é o valor de "Guardar no mês"; se estiver vazio, ${pct ? pct + "% da sobra daquele mês" : "nada (escolha uma % acima)"}. "Vai ter" é o saldo no dia do salário, já sem o IR.</p>`;
     const ymax = Math.max(1, ...rows.map(r => Math.abs(r.sobra))), hasNeg = rows.some(r => r.sobra < 0);
     $("yChart").innerHTML = rows.map(r => { const h = Math.max(3, Math.abs(r.sobra) / ymax * (hasNeg ? 62 : 84)); return `<button type="button" data-month="${r.N}" title="${monthOnly(r.N)}: ${fmt0(r.sobra)}" class="${r.sobra < 0 ? "neg" : ""}"><span class="up">${r.sobra >= 0 ? `<i style="height:${h.toFixed(0)}px"></i>` : ""}</span>${hasNeg ? `<span class="dn">${r.sobra < 0 ? `<i style="height:${h.toFixed(0)}px"></i>` : ""}</span>` : ""}<small>${MES3[+r.N.slice(5) - 1][0]}</small></button>`; }).join("");

@@ -406,12 +406,12 @@ dialog.detail .sheet-head { margin-bottom: -6px; }
 #detailBody .block-head { padding-top: 0; }
 #detailBody .block-head h2 { font-family: var(--font-display); font-size: var(--fs-lg); letter-spacing: -.01em; text-transform: none; color: var(--ink); }
 #detailBody { overflow-x: hidden; }
-#detailBody .line { position: relative; background: var(--sheet); touch-action: pan-y; }
-#detailBody .line.swiping { transition: none; }
-#detailBody .line.back { transition: transform .25s var(--ease); }
-#detailBody .line::after { content: attr(data-swipe); position: absolute; top: 0; bottom: 0; left: 100%; width: 120px; display: flex; align-items: center; padding-left: 16px; font-weight: 700; font-size: var(--fs-sm); color: #fff; background: var(--in); opacity: 0; }
-#detailBody .line.swiping::after { opacity: 1; }
-#detailBody .line[data-swipe^="🗑"]::after { background: var(--out); }
+:is(#detailBody, #details) .line { position: relative; background: var(--sheet); touch-action: pan-y; }
+:is(#detailBody, #details) .line.swiping { transition: none; }
+:is(#detailBody, #details) .line.back { transition: transform .25s var(--ease); }
+:is(#detailBody, #details) .line::after { content: attr(data-swipe); position: absolute; top: 0; bottom: 0; left: 100%; width: 120px; display: flex; align-items: center; padding-left: 16px; font-weight: 700; font-size: var(--fs-sm); color: #fff; background: var(--in); opacity: 0; }
+:is(#detailBody, #details) .line.swiping::after { opacity: 1; }
+:is(#detailBody, #details) .line[data-swipe^="🗑"]::after { background: var(--out); }
 .toast button { border: 0; background: none; color: var(--accent); font-weight: 700; margin-left: 12px; padding: 0; }
 .toast:has(button) { display: flex; align-items: center; white-space: nowrap; }
 
@@ -554,7 +554,7 @@ html.locked body { overflow: hidden; }
   .tabbar { left: 50%; right: auto; transform: translateX(-50%); bottom: 18px; width: 460px; border: 1px solid var(--rule); border-radius: 24px; padding: 8px 10px; box-shadow: var(--shadow-lg); }
   .swipe-hint { display: none; }
   /* duas colunas em mosaico: cada bloco ocupa a altura que tem e o próximo sobe para o espaço livre (sem buracos) */
-  .stack:not([hidden]), html #details[hidden] { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: 2px; grid-auto-flow: row dense; column-gap: 18px; row-gap: 0; align-items: start; }
+  .stack:not([hidden]), html #details { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: 2px; grid-auto-flow: row dense; column-gap: 18px; row-gap: 0; align-items: start; }
   .stack > *, #details > section { margin: 0 0 18px !important; min-width: 0; }
   .stack > .hero, .stack > .ychips, .stack > .story-open, .stack > .full, #details > .full { grid-column: 1 / -1; }
   .story-open { justify-self: start; }
@@ -576,6 +576,7 @@ dialog.ask .rep { text-align: center; }
 .fixrow .row { flex-wrap: nowrap; }
 /* planejador e limites */
 .plan-form { display: grid; gap: 12px; padding: 14px 0 12px; }
+.plan-form .pl-step:not([hidden]) { display: grid; gap: 12px; }
 .plan-form .money input { padding-left: 38px; }
 .field span small { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .plan-ctx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
@@ -627,6 +628,13 @@ dialog.ask .rep { text-align: center; }
 .mp-act { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .mp-x { margin-left: auto; border: 0; background: none; color: var(--muted); font-size: 1.3rem; padding: 2px 6px; }
 .mp-x:hover { color: var(--out); }
+.pl-dots { display: flex; gap: 6px; padding: 14px 0 2px; }
+.pl-dots i { flex: 1; height: 4px; border-radius: 9px; background: var(--sheet-2); transition: background .3s; }
+.pl-dots i.on { background: var(--grad, var(--accent)); }
+.pl-nav { display: flex; gap: 8px; justify-content: flex-end; }
+.pl-nav .btn.primary { flex: 1; }
+.mp-none { grid-column: 1 / -1; }
+.mp-none b { color: var(--ink); }
 .mp-empty { display: flex; gap: 12px; align-items: center; padding: 16px 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.5; }
 .mp-empty span { font-size: 2rem; }
 .mp-empty p { margin: 0; }
@@ -664,6 +672,14 @@ dialog.ask .rep { text-align: center; }
 #syncIn { font-size: var(--fs-sm); resize: vertical; min-height: 56px; }
 .sync-q { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
 .sync-q p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; }
+.bal-sum { background: var(--band, #15132a); color: #f4f3fa; border-radius: 20px; padding: 14px; margin: 12px 0 4px; }
+.bs-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bs-duo button { text-align: left; font: inherit; color: inherit; cursor: pointer; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 10px 12px; display: grid; gap: 1px; transition: background .2s; }
+.bs-duo button:hover { background: rgba(255,255,255,.12); }
+.bs-duo span { font-size: 12px; opacity: .72; } .bs-duo b { font-size: 19px; font-weight: 800; letter-spacing: -.02em; } .bs-duo small { font-size: 11px; opacity: .6; }
+.bs-res { margin-top: 10px; text-align: center; padding: 12px; border-radius: 14px; background: linear-gradient(100deg, #8b6cff, #38d0e0); color: #0b0b14; display: grid; gap: 1px; }
+.bs-res.even { background: rgba(255,255,255,.1); color: #f4f3fa; }
+.bs-res small { font-size: 11.5px; font-weight: 700; opacity: .8; } .bs-res b { font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
 .bal-net { display: grid; gap: 1px; padding: 4px 0 8px; }
 .bal-net b { font-family: var(--font-display); font-size: 1.65rem; letter-spacing: -.03em; line-height: 1.15; }
 #viewPartner .block { padding: 2px 16px 4px; }
@@ -725,6 +741,38 @@ dialog.ask .rep { text-align: center; }
 .rproj-r .m { font-weight: 700; } .rproj-r .m small { display: block; font-size: 0.6875rem; color: var(--muted); font-weight: 500; }
 .rproj-r .up { color: var(--in); } .rproj-r .tot { font-weight: 800; position: relative; padding-bottom: 6px; }
 .rproj-r .tot i { position: absolute; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--grad); }
+/* aba Mês: abas, faturas no cartão do banco e gastos por dia */
+#bento > .tile:not(#hero) { display: none; }
+#bento > #hero { grid-column: 1 / -1; }
+.mtabs { display: flex; gap: 4px; margin: 14px 0 12px; background: var(--sheet-2); border-radius: 13px; padding: 4px; }
+.mtabs button { flex: 1; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; padding: 9px 0; border-radius: 10px; color: var(--muted); cursor: pointer; transition: background .2s, color .2s; }
+.mtabs button[aria-selected="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+#details > section { margin-bottom: 12px; overflow: hidden; }
+#details .line { background: none; }
+.tile.mplan { display: grid; gap: 3px; width: 100%; text-align: left; box-shadow: none !important; padding: 12px 0 14px !important; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.tile.mplan .tk { display: none; }
+.tile.mplan .tv { font-size: 24px; }
+.bankc { --bc: #5f6a76; position: relative; overflow: hidden; border-radius: 18px; padding: 14px 16px 12px; margin: 12px 0 2px; color: #fff; background: linear-gradient(135deg, var(--bc), color-mix(in srgb, var(--bc) 62%, #000)); }
+.bankc::after { content: ""; position: absolute; right: -34px; top: -34px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,.12); pointer-events: none; }
+.bankc .bc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; position: relative; z-index: 1; }
+.bankc .tick { border-color: rgba(255,255,255,.75); }
+.bankc .tick[aria-checked="true"] { background: #fff; border-color: #fff; color: var(--bc); }
+.bankc .tick[aria-checked="mixed"] { background: rgba(255,255,255,.35); border-color: #fff; }
+.bankc .bc-main { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer; position: relative; z-index: 1; }
+.bankc .bc-main > b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.03em; margin: 8px 0 2px; }
+.bankc small { display: block; font-size: 12px; opacity: .88; }
+.bankc .bc-bar { display: block; height: 6px; border-radius: 9px; background: rgba(255,255,255,.25); margin: 11px 0 7px; overflow: hidden; }
+.bankc .bc-bar i { display: block; height: 100%; border-radius: 9px; background: #fff; transition: width .5s var(--ease); }
+.bankc .bc-foot { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; opacity: .92; }
+.bankc.done { filter: saturate(.55); }
+@media (min-width: 760px) { #listCards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 14px; align-items: start; } #listCards > .sublist, #listCards > .empty { grid-column: 1 / -1; } }
+.gday { display: flex; justify-content: space-between; padding: 14px 0 4px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.gday:first-child { padding-top: 10px; }
+.bal-h { width: 100%; background: none; border: 0; font: inherit; font-size: 11px; cursor: pointer; padding-top: 16px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.g-ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); }
+.g-ic .i { width: 17px; height: 17px; }
+.empty-cta { text-align: center; padding: 22px 8px 18px; }
+.empty-cta p { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-sm); }
 /* início */
 .home { display: grid; gap: 0; }
 .hm-band { display: grid; gap: 12px; padding: 4px 0 18px; }
@@ -852,7 +900,7 @@ html.privacy .story-card .v { filter: blur(10px); }
   #myPlans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
   #myPlans .mp-h, #myPlans .mp-empty { grid-column: 1 / -1; }
   /* listas completas visíveis, em duas colunas */
-  html #details[hidden] { margin-top: 22px; }
+  html #details { margin-top: 4px; }
   #details > section.flash { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
   .swipe-hint { display: none; }
   .toast { left: calc(50% + 126px); }
@@ -974,17 +1022,25 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   <div id="viewPlan" class="stack" hidden>
     <section class="block pl-form" aria-labelledby="hPlanForm">
       <div class="block-head"><h2 id="hPlanForm">O que você quer comprar?</h2></div>
+      <div class="pl-dots" id="plDots" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="plan-form">
+        <div class="pl-step" data-st="1">
         <label class="field"><span>O que é</span><input id="plDesc" class="lock-text" placeholder="Ex.: Celular novo" autocomplete="off"></label>
+        <div class="field"><span>É…</span><div class="seg" id="plNeed" role="group"><button type="button" data-need="1" aria-pressed="false">Necessidade</button><button type="button" data-need="0" aria-pressed="true">Desejo</button></div></div>
+        </div>
+        <div class="pl-step" data-st="2" hidden>
         <div class="two">
           <label class="field"><span>Preço à vista</span><span class="money"><b>R$</b><input id="plPrice" class="lock-text" inputmode="decimal" placeholder="0,00" autocomplete="off"></span></label>
           <label class="field"><span>Total parcelado <small>(se for mais caro)</small></span><span class="money"><b>R$</b><input id="plTotal" class="lock-text" inputmode="decimal" placeholder="igual" autocomplete="off"></span></label>
         </div>
         <div class="two">
           <label class="field"><span>A loja parcela em até</span><input id="plMaxN" class="lock-text" inputmode="numeric" maxlength="2" placeholder="10"></label>
+        </div>
+        </div>
+        <div class="pl-step" data-st="3" hidden>
+        <div class="two">
           <label class="field" id="plSplitRow"><span id="plSplitLbl">Parte do Renan (%)</span><input id="plSplit" class="lock-text" inputmode="numeric" maxlength="3" placeholder="0"></label>
         </div>
-        <div class="field"><span>É…</span><div class="seg" id="plNeed" role="group"><button type="button" data-need="1" aria-pressed="false">Necessidade</button><button type="button" data-need="0" aria-pressed="true">Desejo</button></div></div>
         <details class="how"><summary>Regras do conselho</summary>
           <div class="two" style="margin-top:8px">
             <label class="field"><span>Parcela até % da sobra</span><input id="plPct" class="lock-text" inputmode="numeric" maxlength="2"></label>
@@ -992,7 +1048,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
           </div>
           <p class="hint" style="margin-top:6px">Parcelas de no máximo 30% da sobra evitam aperto se aparecer um imprevisto. A reserva mínima é o seu colchão: a entrada só sai do que passar dela.</p>
         </details>
-        <button class="btn primary" id="plGo" type="button">Analisar</button>
+        </div>
+        <div class="pl-nav"><button class="btn" id="plBack" type="button" hidden>Voltar</button><button class="btn primary" id="plNext" type="button">Continuar</button><button class="btn primary" id="plGo" type="button" hidden>Analisar</button></div>
       </div>
     </section>
     <section class="block pl-res" aria-labelledby="hPlanRes" id="planRes" hidden>
@@ -1057,32 +1114,42 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   <button type="button" class="tile" data-open="hIn"><span class="tk">Entra</span><b class="tv num" id="tIn">—</b><small id="tInSub"></small><svg class="spark" id="tInSpark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"></svg></button>
   <button type="button" class="tile" data-open="hBills"><span class="tk" id="tBillsK">Contas do dia</span><b class="tv num" id="tBills">—</b><small id="tBillsSub"></small><span class="tprog"><i id="tBillsBar"></i></span></button>
   <button type="button" class="tile w2" id="tCatsTile" data-open="hCats"><span class="tk">Onde você gasta</span><span class="tmore">ver tudo ›</span><span class="tcats" id="tCats"></span></button>
-  <button type="button" class="tile" id="tPlanTile" data-plan="1"><span class="tk">Guardar no mês</span><b class="tv num" id="tPlan" style="color:var(--accent)">—</b><small id="tPlanSub"></small><span class="tprog"><i id="tPlanBar"></i></span></button>
   <button type="button" class="tile" data-open="hRes"><span class="tk">Reserva</span><b class="tv num" id="tRes" style="color:var(--accent)">—</b><small id="tResSub"></small><span class="tprog"><i id="tResBar"></i></span></button>
   <button type="button" class="tile" id="tDailyTile" data-open="hDaily"><span class="tk">Débito e PIX</span><b class="tv num" id="tDaily">—</b><small id="tDailySub"></small><span class="tbars" id="tDailyBars"></span></button>
   </div>
   <button type="button" class="endnote" id="endNote" hidden></button>
   <div class="banknote" id="bankNote" hidden></div>
   <button type="button" class="banknote revnote" id="revNote" hidden></button>
-  <div id="details" hidden>
+  <div class="mtabs" id="mTabs" role="tablist" aria-label="Partes do mês"><button type="button" role="tab" data-mt="contas">Contas</button><button type="button" role="tab" data-mt="cartoes">Cartões</button><button type="button" role="tab" data-mt="gastos">Gastos</button><button type="button" role="tab" data-mt="reserva">Reserva</button></div>
+  <div id="details">
 
-  <section class="block" aria-labelledby="hIn">
+  <section class="block" data-mt="contas" aria-labelledby="hIn">
     <div class="block-head"><h2 id="hIn">Entra</h2><span class="tot num" id="totIn"></span></div>
     <div id="listIn"></div>
   </section>
 
-  <section class="block" aria-labelledby="hBills">
+  <section class="block" data-mt="contas" aria-labelledby="hBills">
     <div class="block-head"><h2 id="hBills">Contas do dia</h2><span class="tot num" id="totBills"></span></div>
     <div id="listBills"></div>
-    <div class="row" style="padding:6px 0 10px"><button class="btn" id="reconBtn" type="button">Conferir fatura (PDF ou print)</button><input type="file" id="reconFile" accept="application/pdf,.pdf,image/*"></div>
   </section>
 
-  <section class="block" aria-labelledby="hDaily">
-    <div class="block-head"><h2 id="hDaily">Gastos do mês (débito e PIX)</h2><span class="tot num" id="totDaily"></span></div>
+  <section class="block full" data-mt="cartoes" aria-labelledby="hCards">
+    <div class="block-head"><h2 id="hCards">Faturas</h2><span class="tot num" id="totCards"></span></div>
+    <div id="listCards"></div>
+    <div class="row" style="padding:10px 0 12px"><button class="btn" id="reconBtn" type="button">Conferir fatura (PDF ou print)</button><input type="file" id="reconFile" accept="application/pdf,.pdf,image/*"></div>
+  </section>
+
+  <section class="block" data-mt="gastos" aria-labelledby="hDaily">
+    <div class="block-head"><h2 id="hDaily">Gastos do mês</h2><span class="tot num" id="totDaily"></span></div>
     <div id="listDaily"></div>
   </section>
 
-  <section class="block" aria-labelledby="hRes">
+  <section class="block" data-mt="reserva" aria-labelledby="hPlanM">
+    <div class="block-head"><h2 id="hPlanM">Guardar no mês</h2></div>
+    <button type="button" class="tile mplan" id="tPlanTile" data-plan="1"><span class="tk">Guardar no mês</span><b class="tv num" id="tPlan" style="color:var(--accent)">—</b><small id="tPlanSub"></small><span class="tprog"><i id="tPlanBar"></i></span></button>
+  </section>
+
+  <section class="block" data-mt="reserva" aria-labelledby="hRes">
     <div class="block-head"><h2 id="hRes">Reserva</h2></div>
     <div class="renan-box">
       <span class="hint" id="resLbl">Você tem guardado</span>
@@ -1109,7 +1176,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     </div>
   </section>
 
-  <section class="block full" aria-labelledby="hCats">
+  <section class="block full" data-mt="gastos" aria-labelledby="hCats">
     <div class="block-head"><h2 id="hCats">Onde você gasta</h2>
       <div class="mseg" id="catMode" role="group" aria-label="Valor considerado"><button type="button" data-cm="mine" aria-pressed="true">Sua parte</button><button type="button" data-cm="full" aria-pressed="false">Valor cheio</button></div></div>
     <div id="catsBox"></div>
@@ -1566,10 +1633,18 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
 
     // entra
     // linha com etiqueta de data, divisão e valor inteiro (fatura e débito/PIX)
-    const dateRow = (i, ym, d, today) => {
+    const bankCard = (o) => {
+      const pct = o.total > 0 ? Math.min(100, o.paidAmt / o.total * 100) : o.st === "true" ? 100 : 0;
+      const foot = o.st === "true" ? "paga ✓" : o.paidAmt > 0 ? `${fmt(o.paidAmt)} pago` : `a pagar em ${ddmm(v.payday)}`;
+      return `<div class="bankc${o.st === "true" ? " done" : ""}" style="--bc:${esc(o.color || "#5f6a76")}">
+        <div class="bc-top"><span>${o.title}</span>${tick(o.st, o.tickAttr, o.title.replace(/<[^>]*>/g, "") + " paga")}</div>
+        <button type="button" class="bc-main" data-toggle="${esc(o.tog)}"><b class="num">${fmt(o.total)}</b>${o.sub ? `<small>${o.sub}</small>` : ""}
+        <span class="bc-bar"><i style="width:${pct.toFixed(1)}%"></i></span><span class="bc-foot"><span>${foot}</span><span>${o.n} ${o.n === 1 ? o.unit[0] : o.unit[1]} · ${o.open ? "fechar" : "ver"} ›</span></span></button></div>`;
+    };
+    const dateRow = (i, ym, d, today, icon) => {
       const ip = instOf(i), last = ip && ip[0] === ip[1];
       const instPill = ip ? `<span class="fpill inst${last ? " last" : ""}">${last ? "última parcela" : `parcela ${ip[0]} de ${ip[1]}`}</span>` : "";
-      const tag = d ? `<span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}</span>` : `<span class="dchip none">${ip ? "parc." : "mensal"}</span>`;
+      const tag = icon || d ? icon || `<span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}</span>` : `<span class="dchip none">${ip ? "parc." : "mensal"}</span>`;
       const mine = i.amount - (i.renan || 0), split = i.renan ? (i.renan >= i.amount ? `tudo de ${P()}` : Math.abs(i.renan * 2 - i.amount) <= 1 ? `metade com ${P()}` : `${Math.round(i.renan / i.amount * 100)}% de ${P()}`) : "";
       const subPill = !ip && isSub(i) ? `<span class="fpill sub">🔁 assinatura</span>` : "";
       const pills = [instPill, subPill, split ? `<span class="fpill${mine ? "" : " all"}">${esc(split)}</span>` : "", today && d && d > today ? `<span class="fpill all">previsto</span>` : ""].join("");
@@ -1602,30 +1677,37 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       const cardL = pcm ? (v.cards[pcm] || []) : [], all = [...cardL.map(i => [i, v.M, !!i.paid]), ...v.owe.map(i => [i, v.oweYm[i.id], !!i.owePaid])];
       const np = all.filter(x => x[2]).length, st = np === all.length ? "true" : np ? "mixed" : "false", open = state.open["card:pc"];
       const title = pcm ? cardName(pcm) : `Cartão de ${esc(P())}`, tot = full(cardL) - renanOf(cardL) + v.oweOut;
-      pcGroup = `<div class="line${st === "true" ? " done" : ""}">${tick(st, `data-pcard="${v.M}"`, title + " pago")}
-          <div class="tap" data-toggle="card:pc"><div class="name">${pcm ? badge(pcm) : ""}${title}</div><div class="meta">${all.length} ${all.length === 1 ? "item" : "itens"} · o que você manda a ${esc(P())} · ${open ? "fechar" : "ver"}</div></div>
-          <span class="val num">${fmt(tot)}</span></div>` +
+      const pc = cardOf(pcm) || partnerCard() || {}, np2 = all.filter(x => x[2]).reduce((t, [i]) => t + (i.kind === "owe" ? i.amount : i.amount - (i.renan || 0)), 0);
+      pcGroup = bankCard({ color: pc.color, title, st, tickAttr: `data-pcard="${v.M}"`, tog: "card:pc", total: tot, paidAmt: np2, n: all.length, unit: ["item", "itens"], sub: `o que você manda a ${esc(P())}`, open }) +
         (open ? `<div class="sublist fatura">${all.map(([i, ym]) => [i, ym, i.day ? itemDate(i, ym) : null]).sort((a, b) => (a[2] || 9e15) - (b[2] || 9e15)).map(([i, ym, d]) => dateRow(i, ym, d)).join("")}</div>` : "");
     }
-    h = names.map(m => {
+    let cardsTot = pcGroup ? full(pcm ? (v.cards[pcm] || []) : []) - renanOf(pcm ? (v.cards[pcm] || []) : []) + v.oweOut : 0;
+    const hc = names.map(m => {
       const list = v.cards[m], paid = list.filter(i => i.paid).length, st = paid === list.length ? "true" : paid ? "mixed" : "false";
-      const open = state.open["card:" + m];
-      return `<div class="line${st === "true" ? " done" : ""}">${tick(st, `data-card="${esc(m)}"`, cardName(m) + " paga")}
-          <div class="tap" data-toggle="card:${esc(m)}"><div class="name">${badge(m)}${cardName(m)}</div><div class="meta">${list.length} ${list.length === 1 ? "compra" : "compras"}${renanOf(list) ? ` · fatura toda ${fmt(full(list))}` : ""} · ${open ? "fechar" : "ver compras"}</div></div>
-          <span class="val num">${fmt(full(list) - renanOf(list))}</span></div>` +
-        (open ? `<div class="sublist fatura">${list.slice().sort((a, b) => (a.day ? itemDate(a, v.M) : 9e15) - (b.day ? itemDate(b, v.M) : 9e15)).map(i => {
-          // fatura em ordem de data, como no extrato do banco; a data fica numa etiqueta à esquerda
-          return dateRow(i, v.M, i.day ? itemDate(i, v.M) : null);
-        }).join("")}</div>` : "");
+      const open = state.open["card:" + m], c = cardOf(m) || {}, mine = full(list) - renanOf(list);
+      cardsTot += mine;
+      const dates = [c.closing ? `fecha dia ${c.closing}` : "", c.due ? `vence dia ${c.due}` : ""].filter(Boolean).join(" · ");
+      return bankCard({ color: c.color, title: cardName(m), st, tickAttr: `data-card="${esc(m)}"`, tog: "card:" + m, total: mine, paidAmt: list.filter(i => i.paid).reduce((t, i) => t + i.amount - (i.renan || 0), 0), n: list.length, unit: ["compra", "compras"], sub: [dates, renanOf(list) ? `fatura toda ${fmt(full(list))}` : ""].filter(Boolean).join(" · "), open }) +
+        (open ? `<div class="sublist fatura">${list.slice().sort((a, b) => (a.day ? itemDate(a, v.M) : 9e15) - (b.day ? itemDate(b, v.M) : 9e15)).map(i => dateRow(i, v.M, i.day ? itemDate(i, v.M) : null)).join("")}</div>` : "");
     }).join("") + pcGroup;
-    h += v.bills.map(([i, ym]) => `<div class="line${i.paid ? " done" : ""}">${tick(String(!!i.paid), `data-paid="${ym}|${i.id}"`, i.desc + " paga")}
+    $("listCards").innerHTML = hc || `<p class="empty">Nenhuma fatura para pagar em ${ddmm(v.payday)}.</p>`;
+    $("totCards").textContent = hc ? fmt(cardsTot) : "";
+    $("hCards").textContent = `Faturas · pagas em ${ddmm(v.payday)}`;
+    h = v.bills.map(([i, ym]) => `<div class="line${i.paid ? " done" : ""}">${tick(String(!!i.paid), `data-paid="${ym}|${i.id}"`, i.desc + " paga")}
         <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${esc(i.desc)}</div>${i.renan ? `<div class="meta">conta toda ${fmt(i.amount)} · ${esc(P())} ${fmt(i.renan)}</div>` : ""}</div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`).join("");
-    $("listBills").innerHTML = h || `<p class="empty">Nada lançado para pagar em ${ddmm(v.payday)}.</p>`;
-    $("totBills").textContent = fmt(v.myBills);
+    $("listBills").innerHTML = h || `<p class="empty">Nenhuma conta fora do cartão para ${ddmm(v.payday)}.</p>`;
+    $("totBills").textContent = h ? fmt(v.bills.reduce((t, [i]) => t + i.amount - (i.renan || 0), 0)) : "";
 
     // gastos do mês
     const dd = v.daily.slice().sort((a, b) => (a.day ? itemDate(a, v.N) : 9e15) - (b.day ? itemDate(b, v.N) : 9e15));
-    $("listDaily").innerHTML = dd.map(i => dateRow(i, v.N, i.day ? itemDate(i, v.N) : null, t0)).join("") || `<p class="empty">Nenhum gasto ainda. Toque em + Lançar.</p>`;
+    const ICC = { cart: "#10b981", pill: "#ec4899", car: "#3b82f6", casa: "#8b5cf6", bag: "#f59e0b", gasto: "#64748b", work: "#10b981" };
+    const WD3 = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+    const byDay = []; dd.forEach(i => { const d = i.day ? itemDate(i, v.N) : null, k = d ? +d : 0, g = byDay.find(x => x.k === k); g ? g.l.push(i) : byDay.push({ k, d, l: [i] }); });
+    $("listDaily").innerHTML = byDay.map(({ d, l }) => {
+      const dif = d ? days(d, t0) : null, lbl = !d ? "Sem data" : `${dif === 0 ? "Hoje · " : dif === 1 ? "Ontem · " : ""}${WD3[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}${d > t0 ? " · previsto" : ""}`;
+      return `<div class="gday"><span>${lbl}</span><span class="num">${fmt(l.reduce((t, i) => t + i.amount - (i.renan || 0), 0))}</span></div>` +
+        l.map(i => { const k = catIco(i); return dateRow(i, v.N, null, t0, `<span class="g-ic" style="--c:${ICC[k] || ICC.gasto}">${ico(k)}</span>`); }).join("");
+    }).join("") || `<div class="empty-cta"><p>Nenhum gasto lançado neste mês ainda.</p><button class="btn primary" type="button" data-addg="1">+ Lançar gasto</button></div>`;
     $("totDaily").textContent = fmt(v.mySpent);
 
     $("descs").innerHTML = [...new Set(allItems().map(i => i.desc))].sort().map(d => `<option value="${esc(d)}">`).join("");
@@ -1633,6 +1715,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     renderBalance();
     renderCats(v);
     renderTiles(v);
+    setMTab(state.mTab || "contas");
     renderEndNote(v);
     renderBankNote(); renderInvite(); renderReview();
   }
@@ -2321,6 +2404,23 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   function planCfg() { const p = state.settings.planRules || {}; return { pct: p.pct ?? 30, months: p.months ?? 3 }; }
   $("tabPlan").addEventListener("click", () => { const c = planCfg(); $("plPct").value = c.pct; $("plMonths").value = c.months; $("plSplitRow").hidden = !hasPartner(); $("plSplitLbl").textContent = `Parte de ${P()} (%)`; });
   $("plGo").addEventListener("click", () => runPlan(true));
+  // formulário em 3 passos: o que é, quanto custa, como paga
+  const PL_T = ["O que você quer comprar?", "Quanto custa?", "Como vai pagar?"];
+  function setPlStep(n) {
+    plan.step = n;
+    document.querySelectorAll("#viewPlan .pl-step").forEach(el => { el.hidden = +el.dataset.st !== n; });
+    $("plDots").querySelectorAll("i").forEach((d, k) => d.className = k < n ? "on" : "");
+    $("hPlanForm").textContent = PL_T[n - 1];
+    $("plBack").hidden = n === 1; $("plNext").hidden = n === 3; $("plGo").hidden = n !== 3;
+  }
+  $("plNext").addEventListener("click", () => {
+    if (plan.step === 1 && !$("plDesc").value.trim()) { $("plDesc").focus(); return toast("Diga o que você quer comprar."); }
+    if (plan.step === 2 && !(parseAmount($("plPrice").value) > 0)) { $("plPrice").focus(); return toast("Informe o preço à vista."); }
+    setPlStep(plan.step + 1); const f = document.querySelector(`#viewPlan .pl-step[data-st="${plan.step}"] input`); if (f && plan.step === 2) f.focus();
+  });
+  $("plBack").addEventListener("click", () => setPlStep(Math.max(1, plan.step - 1)));
+  $("plDesc").addEventListener("keydown", (e) => { if (e.key === "Enter") $("plNext").click(); });
+  setPlStep(1);
   // ---------- meus planos: compras salvas, urgentes e para quando der ----------
   const myPlans = () => state.settings.plans || [];
   const savePlans = (list) => store && store.putSettings({ ...state.settings, plans: list });
@@ -2335,8 +2435,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   function renderMyPlans() {
     const list = myPlans();
     $("mpTot").textContent = list.length ? `${list.length} ${list.length === 1 ? "plano" : "planos"}` : "";
-    $("myPlans").closest("section").hidden = !list.length;
-    if (!list.length) { $("myPlans").innerHTML = ""; return; }
+    if (!list.length) { $("myPlans").innerHTML = `<div class="empty-cta mp-none"><p><b>Nenhum plano salvo ainda.</b><br>Analise uma compra e salve aqui para acompanhar quando ela cabe no seu mês.</p><button class="btn primary" type="button" data-mp-new>Analisar uma compra</button></div>`; return; }
     const card = (x) => {
       const r = runPlan(false, x, true) || {}, b = r.best, m = r.m || 1;
       const st = b ? "ok" : r.mesesJuntar != null && r.mesesJuntar <= 12 ? "wait" : "far";
@@ -2353,12 +2452,13 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("myPlans").innerHTML = (now.length ? `<h3 class="mp-h">🔥 Urgentes</h3>${now.map(card).join("")}` : "") + (later.length ? `<h3 class="mp-h">🌱 Quando der</h3>${later.map(card).join("")}` : "");
   }
   $("myPlans").addEventListener("click", async (e) => {
+    if (e.target.closest("[data-mp-new]")) { setPlStep(1); $("hPlanForm").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("plDesc").focus(), 300); return; }
     const el = e.target.closest("[data-plan]"); if (!el) return;
     const x = myPlans().find(y => y.id === el.dataset.plan); if (!x) return;
     if (e.target.closest("[data-mp-open]")) {
       $("plDesc").value = x.desc; $("plPrice").value = toInput(x.price); $("plTotal").value = x.total ? toInput(x.total) : ""; $("plMaxN").value = x.maxN || 10; $("plSplit").value = x.split || "";
       $("plNeed").querySelectorAll("[data-need]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.need === "1") === !!x.need)));
-      plan.editing = x.id; plan.prio = x.prio; runPlan(true); return;
+      plan.editing = x.id; plan.prio = x.prio; setPlStep(3); runPlan(true); return;
     }
     if (e.target.closest("[data-mp-prio]")) { await savePlans(myPlans().map(y => y.id === x.id ? { ...y, prio: y.prio === "now" ? "later" : "now" } : y)); return; }
     if (e.target.closest("[data-mp-done], [data-mp-del]")) {
@@ -2468,9 +2568,20 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const wide = window.matchMedia("(min-width: 1000px)");
   function openDetail(h) {
     const sec = document.querySelector(`section[aria-labelledby="${h}"]`); if (!sec) return;
-    if (wide.matches) { sec.scrollIntoView({ behavior: "smooth", block: "start" }); sec.classList.add("flash"); setTimeout(() => sec.classList.remove("flash"), 1400); return; }
-    $("detailBody").appendChild(sec); $("detail").showModal();
+    setMTab(sec.dataset.mt || "contas");
+    setTimeout(() => { sec.scrollIntoView({ behavior: "smooth", block: "start" }); sec.classList.add("flash"); setTimeout(() => sec.classList.remove("flash"), 1400); }, 30);
   }
+  // abas do mês: Contas, Cartões, Gastos e Reserva
+  function setMTab(t) {
+    state.mTab = t;
+    document.querySelectorAll("#details > section[data-mt]").forEach(s => { s.hidden = s.dataset.mt !== t; });
+    document.querySelectorAll("#mTabs [data-mt]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mt === t)));
+  }
+  $("mTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-mt]"); if (b) setMTab(b.dataset.mt); });
+  $("details").addEventListener("click", (e) => {
+    if (e.target.closest("[data-plan]")) openPlan();
+    if (e.target.closest("[data-addg]")) $("fab").click();
+  });
   $("detail").addEventListener("close", () => { [...$("detailBody").children].forEach(c => $("details").appendChild(c)); });
   $("detailClose").addEventListener("click", () => $("detail").close());
   $("detail").addEventListener("click", (e) => { if (e.target === $("detail")) $("detail").close(); });
@@ -2878,9 +2989,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const pendingAt = (m) => { const d = balData(m); return d.hisAll.some(x => !x.i.renanPaid) || d.owes.some(x => !x.i.owePaid) || d.groups.some(g => g.items.some(i => !i.paid)); };
     const past = [-6, -5, -4, -3, -2, -1].map(k => shiftMonth(def, k)).filter(pendingAt);
     const chips = [...past, ...[0, 1, 2, 3].map(k => shiftMonth(def, k))];
-    let h = `<div class="chips mchips" role="group" aria-label="Escolher o salário"><button type="button" data-bm="open" aria-pressed="${open}">Em aberto</button>${chips.map(m => `<button type="button" data-bm="${m}" aria-pressed="${!open && m === M}"${past.includes(m) ? ' class="late" title="Ainda tem algo sem pagar"' : ""}>${ddmm(lastBizDay(m))}${past.includes(m) ? " · pendente" : ""}</button>`).join("")}</div>`;
-    // resultado primeiro: quem paga quem
-    h += `<div class="bal-net ${net > 0 ? "in" : net < 0 ? "out" : ""}"><span class="hint">${net > 0 ? `${esc(P())} te paga` : net < 0 ? `Você paga a ${esc(P())}` : "Vocês estão quites"}</span><b class="num">${fmt(Math.abs(net))}</b><small>${open ? `tudo em aberto até ${ddmm(L.cut)}` : `no salário de ${ddmm(pay)}`}</small></div>`;
+    // resumo no painel escuro: o que cada um deve e o resultado
+    const nM = owes.length + groups.length;
+    let h = `<div class="bal-sum"><div class="bs-duo"><button type="button" data-toggle="balHis"><span>${esc(P())} te deve</span><b class="num">${fmt(his)}</b><small>${hisAll.length} ${hisAll.length === 1 ? "conta" : "contas"}</small></button><button type="button" data-toggle="balMine"><span>Você deve</span><b class="num">${fmt(mine)}</b><small>${nM} ${nM === 1 ? "item" : "itens"}</small></button></div>
+      <div class="bs-res${net ? "" : " even"}"><small>${net > 0 ? `${esc(P())} te paga` : net < 0 ? `Você paga a ${esc(P())}` : "Vocês estão quites"}</small><b class="num">${fmt(Math.abs(net))}</b><small>${open ? `tudo em aberto até ${ddmm(L.cut)}` : `no salário de ${ddmm(pay)}`}</small></div></div>`;
+    h += `<div class="chips mchips" role="group" aria-label="Escolher o salário"><button type="button" data-bm="open" aria-pressed="${open}">Em aberto</button>${chips.map(m => `<button type="button" data-bm="${m}" aria-pressed="${!open && m === M}"${past.includes(m) ? ' class="late" title="Ainda tem algo sem pagar"' : ""}>${ddmm(lastBizDay(m))}${past.includes(m) ? " · pendente" : ""}</button>`).join("")}</div>`;
     const share = (i) => i.renan === i.amount ? `tudo de ${P()}` : Math.abs(i.renan * 2 - i.amount) <= 1 ? `metade de ${fmt(i.amount)}` : `${Math.round(i.renan / i.amount * 100)}% de ${fmt(i.amount)}`;
     const hisLine = ({ i, d, ym, left }) => { const ip = instOf(i); return `<div class="line${i.renanPaid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.renanPaid}" aria-label="${esc(P())} pagou ${esc(i.desc)}" data-rpaid="${ym}|${i.id}">${i.renanPaid ? "✓" : ""}</button>
         <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${ddmm(d)} · ${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${left != null && left < i.renan && !i.renanPaid ? `falta ${fmt(left)} · ` : ""}${share(i)}${ip ? ` · parcela ${ip[0]} de ${ip[1]}` : ""}</div></div><span class="val num">${fmt(left != null && !i.renanPaid ? left : i.renan)}</span></div>`; };
@@ -2892,11 +3005,13 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         // cada compra com o próprio quadradinho: as já pagas aparecem riscadas e não entram no total
         return `<div class="line${i.paid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.paid}" aria-label="Paguei ${esc(i.desc)}" data-paid="${ym}|${i.id}">${i.paid ? "✓" : ""}</button><div class="tap" data-edit="${ym}|${i.id}"><div class="name">${d ? ddmm(d) + " · " : ""}${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${[i.paid ? "já paga" : "", ip ? `parcela ${ip[0]} de ${ip[1]}` : "", i.renan ? `sua parte de ${fmt(i.amount)}` : ""].filter(Boolean).join(" · ")}</div></div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`; }).join("")}</div>` : ""); };
     const empty = `<p class="empty">${open ? "Nada em aberto." : "Nada neste salário."}</p>`;
-    h += `<div class="line nocheck tap renan" data-toggle="balHis"><div><div class="name">${esc(P())} te deve</div><div class="meta">${hisAll.length} ${hisAll.length === 1 ? "conta" : "contas"} · ${state.open.balHis ? "fechar" : "ver quais"}</div></div><span class="val num">${fmt(his)}</span></div>`;
-    if (state.open.balHis) h += `<div class="sublist">${hisAll.map(hisLine).join("") || empty}</div>`;
-    const nMine = owes.length + groups.length;
-    h += `<div class="line nocheck tap" data-toggle="balMine"><div><div class="name">Você deve a ${esc(P())}</div><div class="meta">${nMine} ${nMine === 1 ? "item" : "itens"} · ${state.open.balMine ? "fechar" : "ver quais"}</div></div><span class="val num" style="color:var(--out)">− ${fmt(mine)}</span></div>`;
-    if (state.open.balMine) h += `<div class="sublist">${groups.map(cardLine).join("")}${owes.map(tickOwe).join("")}${!nMine ? empty : ""}</div>`;
+    // listas abertas por padrão; o título recolhe
+    const opn = (k) => state.open[k] !== false;
+    const head = (k, t, val) => `<button type="button" class="gday bal-h" data-toggle="${k}" data-def="1"><span>${t} · ${opn(k) ? "recolher" : "ver"}</span><span class="num">${val}</span></button>`;
+    h += head("balHis", `${esc(P())} te deve`, fmt(his));
+    if (opn("balHis")) h += `<div class="sublist">${hisAll.map(hisLine).join("") || empty}</div>`;
+    h += head("balMine", `Você deve a ${esc(P())}`, fmt(mine));
+    if (opn("balMine")) h += `<div class="sublist">${groups.map(cardLine).join("")}${owes.map(tickOwe).join("")}${!nM ? empty : ""}</div>`;
     // histórico só em "Em aberto": o que já foi pago, pagamentos avulsos e o que ainda vai vencer
     const group = (key, title, list, body) => !list.length ? "" : `<div class="line nocheck tap more" data-toggle="${key}"><div class="name">${title}</div><span class="meta">${state.open[key] ? "fechar" : "ver"}</span></div>${state.open[key] ? `<div class="sublist">${body}</div>` : ""}`;
     if (open) {
@@ -3188,11 +3303,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   (() => {
     let row = null, x0 = 0, y0 = 0, dx = 0, lock = null;
     const actionOf = (line) => line.querySelector(":scope > .tick") ? "✓ Pago" : line.querySelector(":scope > [data-edit], :scope[data-edit]") || line.matches(".tap[data-edit]") ? "🗑 Apagar" : null;
-    $("detailBody").addEventListener("touchstart", (e) => {
+    $("details").addEventListener("touchstart", (e) => {
       const line = e.target.closest(".line"); if (!line || e.target.closest("button.tick") || !actionOf(line)) return;
       row = line; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; lock = null;
     }, { passive: true });
-    $("detailBody").addEventListener("touchmove", (e) => {
+    $("details").addEventListener("touchmove", (e) => {
       if (!row) return;
       const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
       if (lock == null && (Math.abs(mx) > 8 || Math.abs(my) > 8)) lock = Math.abs(mx) > Math.abs(my) ? "x" : "y";
@@ -3200,7 +3315,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       dx = Math.min(0, mx); row.dataset.swipe = actionOf(row); row.classList.add("swiping"); row.classList.remove("back");
       row.style.transform = `translateX(${Math.max(-140, dx)}px)`;
     }, { passive: true });
-    $("detailBody").addEventListener("touchend", () => {
+    $("details").addEventListener("touchend", () => {
       if (!row) return;
       const line = row, act = actionOf(line); row = null;
       line.classList.remove("swiping"); line.classList.add("back"); line.style.transform = "";
@@ -3268,7 +3383,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     }
     if (paid) { const [ym, id] = paid.dataset.paid.split("|"); save(ym, itemsOf(ym).map(i => i.id === id ? { ...i, paid: !i.paid } : i)); return; }
     if (ed) { const [ym, id] = ed.dataset.edit.split("|"); openForm(ym, id); return; }
-    if (tog) { state.open[tog.dataset.toggle] = !state.open[tog.dataset.toggle]; render(); }
+    if (tog) { const k = tog.dataset.toggle, def = tog.dataset.def || (/^bal(His|Mine)$/.test(k) ? "1" : ""); state.open[k] = def ? state.open[k] === false : !state.open[k]; render(); }
   });
   $("prev").addEventListener("click", () => { state.month = shiftMonth(state.month, -1); state.open = {}; render(); });
   $("next").addEventListener("click", () => { state.month = shiftMonth(state.month, 1); state.open = {}; render(); });

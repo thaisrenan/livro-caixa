@@ -845,6 +845,12 @@ dialog.ask .rep { text-align: center; }
 .ym-det div { background: var(--sheet-2); border-radius: 10px; padding: 7px 9px; display: grid; } .ym-det span { font-size: 0.6875rem; color: var(--muted); } .ym-det b { font-size: var(--fs-sm); }
 .ym-det .linkbtn { justify-self: start; align-self: center; }
 @media (min-width: 760px) { .ym-det { grid-template-columns: repeat(5, 1fr) auto; } }
+/* categoria no lançamento */
+.cat-chips { flex-wrap: wrap; gap: 6px; }
+.cat-chips button { padding: 6px 11px; font-size: var(--fs-sm); }
+.cat-chips .cat-new { border-style: dashed; color: var(--accent); }
+#rowCat .flabel small { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
+#rowCat.need .flabel small { color: var(--warn); font-weight: 700; }
 /* início */
 .home { display: grid; gap: 0; }
 .hm-band { display: grid; gap: 14px; padding: 6px 0 20px; }
@@ -1333,6 +1339,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     <label class="f-amount"><b>R$</b><input id="fVal" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Valor"></label>
     <input id="fDesc" class="f-desc" list="descs" maxlength="80" autocomplete="off" placeholder="O que foi? Ex.: Mercado" aria-label="O que foi">
     <datalist id="descs"></datalist>
+    <div class="field" id="rowCat" hidden><span class="flabel">Categoria <small id="catHint"></small></span><div class="chips cat-chips" id="fCat"></div></div>
     <div class="f-day" id="fDay" role="group" aria-label="Data"><button type="button" data-d="0">Hoje</button><button type="button" data-d="-1">Ontem</button><label class="f-date"><input id="fDate" type="date" aria-label="Outra data"></label></div>
     <div class="field" id="rowSal" hidden><span class="flabel">Pago com o salário de</span><div class="chips" id="fSal"></div></div>
     <div class="field" id="rowVault" hidden><span class="flabel">Cofrinho</span><div class="chips" id="fVault"></div></div>
@@ -3598,6 +3605,23 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     // escolha do salário: o padrão e os vizinhos
     const showSal = !!(p && SAL_KINDS.includes(form.kind) && form.salDefault);
     $("rowSal").hidden = !showSal;
+    // categoria: obrigatória em gasto e conta; sugere pelo nome (o que já usou antes ou o palpite), você confirma ou troca
+    const needCat = form.kind === "gasto" || form.kind === "conta";
+    $("rowCat").hidden = !needCat;
+    if (needCat) {
+      const dsc = $("fDesc").value.trim();
+      if (!form.catTouched) {
+        const prevC = dsc && allItems().filter(i => i.desc.trim().toLowerCase() === dsc.toLowerCase() && i.cat && i.kind !== "in").pop();
+        const g = prevC ? prevC.cat : dsc && window.LivroCaixaImport ? LivroCaixaImport.guessCat(dsc) : null;
+        form.cat = g && g !== "Outros" ? g : null;
+      }
+      const opts = catOptions(), list = form.cat && !opts.includes(form.cat) ? [form.cat, ...opts] : opts;
+      const catHtml = list.map(c => `<button type="button" data-cat="${esc(c)}" aria-pressed="${c === form.cat}">${esc(c)}</button>`).join("") + `<button type="button" data-cat="+" class="cat-new">+ Nova</button>`;
+      // só redesenha se mudou: o toque num chip logo depois de sair do campo de nome não se perde
+      if ($("fCat").innerHTML !== catHtml) $("fCat").innerHTML = catHtml;
+      $("catHint").textContent = form.cat ? (form.catTouched ? "" : "· sugerida, toque para trocar") : "· escolha uma";
+      $("rowCat").classList.toggle("need", !form.cat);
+    }
     if (showSal) $("fSal").innerHTML = [-1, 0, 1, 2].map(k => shiftMonth(form.salDefault, k)).map(m => `<button type="button" data-sal="${m}" aria-pressed="${m === p.sal}">${ddmm(lastBizDay(m))}<small> ${MES3[+ymOf(lastBizDay(m)).slice(5) - 1]}</small></button>`).join("");
   }
   // onde o lançamento entra, em palavras e no mês em que fica guardado
@@ -3679,6 +3703,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const i = id ? itemsOf(ym).find(x => x.id === id) : null;
     if (id && !i) return;
     form.editing = i ? { ym, item: i } : null; form.paySal = null; form.instEdit = "parc";
+    form.cat = i && i.cat && i.kind !== "in" ? i.cat : null; form.catTouched = !!form.cat;
     $("fMsg").textContent = "";
     if (i) {
       form.kind = kindOf(i); form.how = howOf(i); form.vault = i.vault || null;
@@ -3711,6 +3736,13 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   $("fClose").addEventListener("click", () => $("sheet").close());
   $("sheet").addEventListener("close", () => { $("fKind").hidden = false; $("fDesc").hidden = false; });
   $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) $("sheet").close(); });
+  $("fCat").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cat]"); if (!b) return;
+    let c = b.dataset.cat;
+    if (c === "+") { c = (prompt("Nome da nova categoria:") || "").trim().replace(/\s+/g, " ").slice(0, 40); if (!c) return; c = c[0].toUpperCase() + c.slice(1); }
+    form.cat = c; form.catTouched = true; $("fMsg").textContent = ""; syncForm();
+  });
+  $("fDesc").addEventListener("input", () => { if (!form.catTouched && !$("rowCat").hidden) syncForm(); });
   $("fKind").addEventListener("click", (e) => {
     const b = e.target.closest("[data-kind]"); if (!b) return;
     form.kind = b.dataset.kind;
@@ -3803,7 +3835,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const pctv = Math.max(0, Math.min(100, parseInt($("fSplitPct").value, 10) || 0));
     const renan = kind === "in" || !hasPartner() ? 0 : form.split === "all" ? amount : form.split === "half" ? ((cardOf(method) || {}).partner ? Math.ceil(amount / 2) : Math.floor(amount / 2)) : form.split === "pct" ? Math.round(amount * pctv / 100) : 0;
     const keep = form.editing && $("fDate").value === form.editDate;
+    if (kind !== "in" && !form.cat) { $("fMsg").textContent = "Escolha a categoria do lançamento."; $("rowCat").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     const base = { kind, desc, amount, method, renan };
+    if (kind !== "in") base.cat = form.cat;
     // gasto no débito/PIX com salário escolhido: o acerto usa esse salário (não a data da compra)
     if (kind === "var" && !onCard) { if (p.sal && p.sal !== form.salDefault) base.paySal = p.sal; else if (!(form.editing && form.editing.item.paySal && p.ym === form.editing.ym)) base.paySal = undefined; }
     if (!keep) { base.day = p.d.getDate(); base.pm = ymOf(p.d) !== p.ym ? ymOf(p.d) : null; if (kind === "fixed") base.adv = false; }
@@ -3872,7 +3906,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         }
         toast([more ? `alterada em mais ${more} ${more === 1 ? "mês" : "meses"}` : "", added ? `lançada em mais ${added} ${added === 1 ? "mês" : "meses"}` : ""].filter(Boolean).join(" e ").replace(/^./, c => c.toUpperCase()) || "Alteração salva.");
       } else {
-        base.cat = kind === "in" ? "Salário" : window.LivroCaixaImport ? LivroCaixaImport.guessCat(desc) : "Outros";
+        base.cat = kind === "in" ? "Salário" : form.cat || (window.LivroCaixaImport ? LivroCaixaImport.guessCat(desc) : "Outros");
         const n = onCard && kind === "var" ? Math.max(1, Math.min(48, parseInt($("fInst").value, 10) || 1)) : 1;
         // conta: repete o mesmo valor nos meses seguintes, sem virar parcela
         const reps = kind === "fixed" || kind === "in" || (kind === "var" && !onCard) ? Math.max(1, Math.min(60, parseInt($("fRepeat").value, 10) || 1)) : 1;

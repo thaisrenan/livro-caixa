@@ -274,8 +274,9 @@
         <h1 class="lock-hero">Seu dinheiro,<br>em ordem.</h1>
         <p class="lock-sub">Contas, cartões, reserva e a divisão com quem mora com você, num lugar só.</p>
         <ul class="lk-feats"><li>Criptografado</li><li>Sincroniza entre aparelhos</li><li>Sem anúncios</li></ul>
-        <div class="lock-actions col"><button type="button" class="btn primary" id="frLogin">Já uso o Finance: entrar</button><button type="button" class="btn" id="frNew">Começar do zero</button></div>`);
+        <div class="lock-actions col"><button type="button" class="btn primary" id="frLogin">Já uso o Finance: entrar</button><button type="button" class="btn" id="frNew">Começar do zero</button><button type="button" class="linkbtn lk-demo" id="frDemo">Só quero ver como funciona (demonstração)</button></div>`);
       $("frNew").onclick = () => resolve("new");
+      $("frDemo").onclick = () => resolve("demo");
       $("frLogin").onclick = () => resolve("login");
     });
   }
@@ -357,7 +358,16 @@
     return Promise.race([done, recovered]);
   }
 
+  // demonstração: dados de exemplo só na memória, sem PIN e sem servidor
+  async function startDemo(hooks) {
+    closeLock(); document.onkeydown = null;
+    const st = window.LCDemo.store(hooks);
+    await st.start();
+    return st;
+  }
+
   async function boot(hooks) {
+    if (window.LCDemo && window.LCDemo.wanted()) return startDemo(hooks);
     if (!cfg.url || !cfg.anonKey) {
       screen(`<h1 class="lock-title">Falta configurar o servidor</h1><p class="lock-sub">Preencha o endereço e a chave pública do Supabase no arquivo <code>config.js</code>.</p>`);
       return new Promise(() => {});
@@ -376,6 +386,7 @@
     } else {
       while (!secret) {
         const how = await firstRun();
+        if (how === "demo" && window.LCDemo) return startDemo(hooks);
         if (how === "new") {
           const s = toUrl(b64(rand(32)));
           const pin = await choosePin("Crie seu PIN");

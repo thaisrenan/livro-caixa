@@ -1,7 +1,7 @@
 // Guarda o app no aparelho para abrir rápido e funcionar sem internet.
 // Os dados não passam por aqui: as chamadas ao Supabase vão sempre direto para a rede.
-const VERSION = "lc-v164";
-const SHELL = ["./", "index.html", "config.js", "importer.js", "vault.js", "qrcode.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const VERSION = "lc-v165";
+const SHELL = ["./", "index.html", "config.js", "importer.js", "demo.js", "vault.js", "qrcode.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

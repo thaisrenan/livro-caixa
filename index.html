@@ -855,6 +855,13 @@ dialog.ask .rep { text-align: center; }
 .ct-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .ct-row b { display: block; font-size: var(--fs-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ct-row small { font-size: var(--fs-xs); color: var(--muted); }
 .ct-row .catsel { grid-column: auto; max-width: 170px; }
+/* modo demonstração */
+.demo-bar { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 6px); display: flex; align-items: center; gap: 10px; padding: 5px 6px 5px 12px; border-radius: 99px; background: #ffd84d; color: #13111f; font-size: 0.75rem; box-shadow: 0 6px 20px rgba(0,0,0,.18); white-space: nowrap; max-width: calc(100vw - 24px); }
+.demo-bar span { overflow: hidden; text-overflow: ellipsis; }
+.demo-bar button { border: 0; border-radius: 99px; background: #13111f; color: #fff; font: inherit; font-weight: 700; padding: 4px 11px; cursor: pointer; }
+.sync.demo::before { background: #ffd84d !important; }
+html:has(.demo-bar) .top { margin-top: 30px; }
+.lk-demo { margin-top: 4px; color: inherit; opacity: .75; font-size: var(--fs-sm); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
 /* início */
 .home { display: grid; gap: 0; }
 .hm-band { display: grid; gap: 14px; padding: 6px 0 20px; }
@@ -1520,6 +1527,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
 
 <script src="config.js"></script>
 <script src="importer.js"></script>
+<script src="demo.js"></script>
 <script src="vault.js"></script>
 <script>
 (() => {
@@ -4023,7 +4031,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (undo) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Desfazer"; b.onclick = () => { el.hidden = true; undo(); }; el.appendChild(b); }
     el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.hidden = true, undo ? 5000 : 2800);
   }
-  const SYNC = { syncing: "Sincronizando…", ok: "Sincronizado", pending: "Salvando…", offline: "Sem internet · salvo no aparelho", error: "Erro ao sincronizar" };
+  const SYNC = { demo: "Demonstração · dados de exemplo", syncing: "Sincronizando…", ok: "Sincronizado", pending: "Salvando…", offline: "Sem internet · salvo no aparelho", error: "Erro ao sincronizar" };
   // ---------- teclado do celular: esconde a barra ao digitar e devolve tudo ao lugar quando o teclado fecha ----------
   const isField = (el) => el && (el.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select")) && !el.closest("dialog");
   document.addEventListener("focusin", (e) => { if (isField(e.target)) document.documentElement.classList.add("typing"); });
@@ -4472,6 +4480,13 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   render();
   LCVault.boot({ onData, onSettings, onStatus: setSync }).then((s) => {
     store = s;
+    // demonstração: aviso fixo e botão para sair (nada é salvo)
+    if (s.demo) {
+      const bar = document.createElement("div"); bar.className = "demo-bar"; bar.setAttribute("role", "status");
+      bar.innerHTML = `<span><b>Demonstração</b> · dados de exemplo, nada é salvo</span><button type="button">Sair</button>`;
+      bar.querySelector("button").onclick = () => LCDemo.leave();
+      document.body.appendChild(bar);
+    }
     // tudo o que muda nas configurações (meta de guardar, saldo, cofrinhos) também entra no histórico
     putSettingsRaw = s.putSettings.bind(s); s.putSettings = (v) => { try { logSettings(state.settings || {}, v || {}); } catch (e) {} return putSettingsRaw(v); };
     render(); refreshCdi(); setTimeout(() => linkSync(false), 1500);

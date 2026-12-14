@@ -1678,17 +1678,20 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const payRuleDate = (d) => { const m0 = salaryMonthOf(d); if (+lastBizDay(m0) === +d) return d; const next = lastBizDay(shiftMonth(m0, 1)); return days(d, next) >= 7 ? next : lastBizDay(shiftMonth(m0, 2)); };
   const owePayDefault = (i, ym) => ymOf(payRuleDate(itemDate(i, ym)));
   const owePayM = (i, ym) => { if (i.paySal) return i.paySal; const C = i.payOn || owePayDefault(i, ym); return [shiftMonth(C, -1), C].find(M => ymOf(lastBizDay(M)) === C) || C; };
+  // primeiro mês cuja sobra passa para o seguinte (antes disso, só o que faltou passava)
+  const CARRY_FROM = "2026-12";
   function monthView(N) {
     if (!baseCache.has(N)) baseCache.set(N, baseMonth(N));
-    const v = { ...baseCache.get(N) }, from = shiftMonth(shiftMonth(salaryMonthOf(today0()), 1), -1);
+    const v = { ...baseCache.get(N) }, cur = shiftMonth(salaryMonthOf(today0()), 1), from = shiftMonth(cur, -1);
     let c = 0, cm = null;
-    if (N > from) for (let k = from; k < N; k = shiftMonth(k, 1)) {
+    // o que falta passa sempre para o mês seguinte; o que sobra só passa depois que o mês virou (mês já encerrado)
+    for (let k = CARRY_FROM < from ? CARRY_FROM : from; k < N; k = shiftMonth(k, 1)) {
       if (!baseCache.has(k)) baseCache.set(k, baseMonth(k));
       // mês sem salário lançado é dado incompleto, não saldo negativo de verdade: não passa adiante
       const bk = baseCache.get(k); if (!bk.income.length) { c = 0; continue; }
-      const l = bk.left + c; c = Math.min(0, l); if (c < 0) cm = k;
+      const l = bk.left + c; c = k < cur && k >= CARRY_FROM ? l : Math.min(0, l); cm = c ? k : null;
     }
-    v.carry = c; v.carryFrom = c < 0 ? cm : null; v.left += c;
+    v.carry = c; v.carryFrom = cm; v.left += c;
     return v;
   }
   function baseMonth(N) {
@@ -1765,7 +1768,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("heroPct").innerHTML = future ? `<small>ainda não começou</small>` : v.left < 0 ? `!<small>passou</small>` : `${Math.round(used)}%<small>gasto</small>`;
     // por semana; na última semana antes do salário, o valor da semana é a própria sobra (nunca passa dela)
     const wk = daysLeft >= 7 ? ` · ${fmt(Math.floor(v.left / daysLeft * 7))} por semana` : daysLeft > 1 ? ` · ${fmt(v.left)} nesta última semana` : "";
-    $("heroSub").textContent = (v.carry < 0 ? `Já desconta ${fmt(-v.carry)} que ficou no vermelho em ${monthOnly(v.carryFrom)} · ` : "") + (v.plan ? (v.planToGo ? `Separei ${kfmt(v.planToGo)} para guardar${v.savedPlan ? ` (${kfmt(v.savedPlan)} já guardado)` : ""} · ` : `${kfmt(v.savedPlan)} já guardado · `) : "") + (v.left <= 0 ? "Não sobra para o mês." : living ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}, até o salário de ${ddmm(v.next)}` : future ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}` : "");
+    $("heroSub").textContent = (v.carry < 0 ? `Já desconta ${fmt(-v.carry)} que ficou no vermelho em ${monthOnly(v.carryFrom)} · ` : v.carry > 0 ? `Inclui ${fmt(v.carry)} que sobrou de ${monthOnly(v.carryFrom)} · ` : "") + (v.plan ? (v.planToGo ? `Separei ${kfmt(v.planToGo)} para guardar${v.savedPlan ? ` (${kfmt(v.savedPlan)} já guardado)` : ""} · ` : `${kfmt(v.savedPlan)} já guardado · `) : "") + (v.left <= 0 ? "Não sobra para o mês." : living ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}, até o salário de ${ddmm(v.next)}` : future ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}` : "");
 
     // entra
     // linha com etiqueta de data, divisão e valor inteiro (fatura e débito/PIX)
@@ -1799,6 +1802,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     }).join("");
     if (!v.income.length) h += `<p class="empty">Nenhum salário lançado para ${ddmm(v.payday)}.</p>`;
     if (v.carry < 0) h += `<div class="line nocheck carry"><div><div class="name">Saldo negativo de ${monthOnly(v.carryFrom)}</div><div class="meta">o que faltou no mês passado sai deste salário</div></div><span class="val num" style="color:var(--out)">− ${fmt(-v.carry)}</span></div>`;
+    if (v.carry > 0) h += `<div class="line nocheck carry"><div><div class="name">Sobrou de ${monthOnly(v.carryFrom)}</div><div class="meta">o que não foi gasto no mês passado passa para este</div></div><span class="val num" style="color:var(--in)">+ ${fmt(v.carry)}</span></div>`;
     $("listIn").innerHTML = h;
     $("totIn").textContent = fmt(v.totIn);
 

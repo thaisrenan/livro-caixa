@@ -832,6 +832,20 @@ dialog.ask .rep { text-align: center; }
 .ym-top .m { font-weight: 800; font-size: var(--fs-md); text-transform: capitalize; } .ym-top .m small { font-weight: 600; font-size: var(--fs-xs); color: var(--muted); text-transform: none; }
 .ym-top .s small { font-size: var(--fs-xs); color: var(--muted); } .ym-top .s b { font-size: var(--fs-md); font-weight: 800; } .ym-top .s.neg b { color: var(--out); }
 .ym-card .ym-bars i { height: 5px; }
+.sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+.sim-f { display: grid; gap: 5px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.sim-f select, .sim-f input { width: 100%; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 11px; background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--fs-md); font-weight: 500; }
+.sim-f input:focus, .sim-f select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.sim-q { margin-top: 10px; }
+.sim-res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 12px; }
+.sim-res > .hint { grid-column: 1 / -1; margin: 0; }
+.sim-kpi { display: grid; gap: 3px; align-content: start; padding: 11px 12px; border-radius: 13px; background: var(--sheet-2); min-width: 0; }
+.sim-kpi span { font-size: 0.6875rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.sim-kpi b { font-size: var(--fs-md); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sim-kpi small { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); } .sim-kpi small.up { color: var(--in); } .sim-kpi small.down { color: var(--out); }
+@media (max-width: 520px) { .sim-res { grid-template-columns: 1fr 1fr; } .sim-res .sim-kpi:first-of-type { grid-column: 1 / -1; } }
+.hero.simu .lbl::after { content: "simulação"; margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: #facc15; color: #1a1a1a; font-size: 0.625rem; letter-spacing: .06em; vertical-align: 1px; }
+.ym-top .s em.up { color: var(--in); } .ym-top .s em.down { color: var(--out); }
 @media (min-width: 1000px) { #yMonths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } #yMonths > :not(.ym-card) { grid-column: 1 / -1; } }
 .ym-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 .ym-top .s { text-align: right; white-space: nowrap; } .ym-top .s em { display: block; font-style: normal; font-size: var(--fs-xs); color: var(--muted); font-weight: 600; } .ym-top .s.neg em { color: var(--out); }
@@ -1102,6 +1116,21 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         <div><span>Entra</span><b id="yIn">—</b></div>
         <div><span>Gasta</span><b id="yOut">—</b></div>
         <div><span>Guarda</span><b id="ySaved">—</b></div>
+      </div>
+    </section>
+    <section class="block full ysim" aria-labelledby="hSim">
+      <div class="block-head"><h2 id="hSim">E se…?</h2><button type="button" class="linkbtn" id="simToggle">Simular</button></div>
+      <p class="hint" id="simIntro">Veja os próximos meses se uma conta aumentar, diminuir, acabar ou aparecer. Nada é salvo.</p>
+      <div id="simBody" hidden>
+        <div class="sim-grid">
+          <label class="sim-f"><span>Conta</span><select id="simBill"></select></label>
+          <label class="sim-f" id="simNameF" hidden><span>Nome da conta</span><input id="simName" placeholder="Ex.: Academia" autocomplete="off"></label>
+          <label class="sim-f"><span>Novo valor por mês</span><input id="simVal" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off"></label>
+          <label class="sim-f"><span>A partir de</span><select id="simFrom"></select></label>
+        </div>
+        <div class="chips sim-q" id="simQuick"></div>
+        <div class="sim-res" id="simRes"></div>
+        <div class="row"><button class="btn small" type="button" id="simClear">Limpar simulação</button><button class="btn small primary" type="button" id="simApply" hidden>Aplicar de verdade</button></div>
       </div>
     </section>
     <section class="block full yfix" aria-labelledby="hTable">
@@ -1624,7 +1653,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
 
   const state = { months: {}, settings: {}, month: null, open: {}, view: "home" };
   let store = null;
-  const itemsOf = (ym) => state.months[ym] || [];
+  // simOn: só enquanto a aba 12 meses é desenhada com a simulação "E se…?" (nada é salvo)
+  let simOn = false, simBase = null;
+  const itemsOf = (ym) => { const a = state.months[ym] || []; return simOn ? simItems(ym, a) : a; };
   const allItems = () => Object.values(state.months).flat();
   const save = (ym, items) => (baseCache.clear(), store) ? (logDiff(ym, itemsOf(ym), items), store.putMonth(ym, items).catch(() => toast("Não foi possível salvar. Verifique a internet."))) : null;
   // ---------- histórico: cada mudança feita neste aparelho vira um registro (guardado junto, criptografado) ----------
@@ -3356,7 +3387,61 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     }
     return out;
   }
+  // ---------- simulação "E se…?": muda uma conta (ou cria uma) só na memória e refaz os 12 meses com as mesmas contas do app ----------
+  const simCyc = (i, ym) => isAdvance(i) ? ym : shiftMonth(ym, 1);
+  const simAmt = () => { const s = state.sim; return s && s.open && s.key ? parseAmount(s.val) : NaN; };
+  const simActive = () => simAmt() >= 0 && !(state.sim.key === "__new" && !(simAmt() > 0));
+  const simHit = (i, ym) => i.kind === "fixed" && !i.paid && fold(i.desc).trim() === state.sim.key && simCyc(i, ym) >= state.sim.from;
+  function simItems(ym, arr) {
+    const s = state.sim, amt = simAmt();
+    if (s.key === "__new") return shiftMonth(ym, 1) >= s.from ? [...arr, { id: "__sim", kind: "fixed", desc: (s.name || "").trim() || "Conta nova", amount: amt, method: "Boleto", cat: "Outros", adv: false, paid: false }] : arr;
+    return arr.flatMap(i => !simHit(i, ym) ? [i] : amt ? [{ ...i, amount: amt, renan: i.renan ? Math.round(i.renan * amt / i.amount) : i.renan }] : []);
+  }
+  function simBills(N0) {
+    const m = new Map();
+    for (let k = -1; k < 12; k++) { const ym = shiftMonth(N0, k); (state.months[ym] || []).forEach(i => { const key = fold(i.desc).trim(); if (i.kind === "fixed" && !i.paid && !m.has(key) && simCyc(i, ym) >= N0) m.set(key, { key, desc: i.desc, amount: i.amount }); }); }
+    return [...m.values()].sort((a, b) => b.amount - a.amount);
+  }
+  const brl2 = (c) => (c / 100).toFixed(2).replace(".", ",");
+  function renderSim(N0) {
+    const s = state.sim, open = !!(s && s.open);
+    $("simBody").hidden = !open; $("simIntro").hidden = open; $("simToggle").textContent = open ? "Fechar" : "Simular";
+    $("hSim").closest("section").classList.toggle("on", open);
+    if (!open) return;
+    const bills = simBills(N0), cur = bills.find(b => b.key === s.key);
+    const opts = `<option value="">Escolha uma conta…</option>${bills.map(b => `<option value="${esc(b.key)}"${b.key === s.key ? " selected" : ""}>${esc(b.desc)} · ${fmt0(b.amount)}</option>`).join("")}<option value="__new"${s.key === "__new" ? " selected" : ""}>+ Conta nova</option>`;
+    if ($("simBill").innerHTML !== opts) $("simBill").innerHTML = opts;
+    const fo = Array.from({ length: 12 }, (_, k) => shiftMonth(N0, k)).map(N => `<option value="${N}"${N === s.from ? " selected" : ""}>${monthOnly(N)} ${N.slice(0, 4)}</option>`).join("");
+    if ($("simFrom").innerHTML !== fo) $("simFrom").innerHTML = fo;
+    $("simNameF").hidden = s.key !== "__new";
+    if (document.activeElement !== $("simVal")) $("simVal").value = s.val || "";
+    if (document.activeElement !== $("simName")) $("simName").value = s.name || "";
+    const q = cur ? [["-10", "−10%"], ["+10", "+10%"], ["+20", "+20%"], ["0", "Cancelar a conta"]] : [];
+    $("simQuick").innerHTML = q.map(([k, t]) => `<button type="button" data-simq="${k}">${t}</button>`).join("");
+    $("simApply").hidden = !(cur && simActive()); $("simApply").textContent = "Aplicar de verdade"; delete $("simApply").dataset.ok;
+    if (!simActive()) $("simRes").innerHTML = `<p class="hint">${!s.key ? "Escolha uma conta (ou crie uma nova) e digite o valor por mês." : "Digite o novo valor por mês."}</p>`;
+  }
+  function renderSimRes(N0) {
+    const rows = overview(N0), base = rows.map(r => simBase.get(r.N) || r), sum = (a) => a.reduce((t, r) => t + r.sobra, 0);
+    const b = sum(base), a = sum(rows), d = a - b, nb = base.filter(r => r.sobra < 0).length, na = rows.filter(r => r.sobra < 0).length;
+    const k = rows.findIndex((r, j) => r.sobra !== base[j].sobra), dm = k < 0 ? 0 : rows[k].sobra - base[k].sobra;
+    const sg = (x) => x > 0 ? "up" : x < 0 ? "down" : "", pm = (x) => (x > 0 ? "+ " : x < 0 ? "− " : "") + fmt0(Math.abs(x));
+    $("simRes").innerHTML = `<div class="sim-kpi"><span>Sobra em 12 meses</span><b class="num">${fmt0(a)}</b><small class="${sg(d)}">${d ? `${pm(d)} · era ${fmt0(b)}` : "igual a hoje"}</small></div>
+      <div class="sim-kpi"><span>Por mês</span><b class="num">${pm(dm)}</b><small>${k < 0 ? "nenhuma mudança" : `a partir de ${monthOnly(rows[k].N)}`}</small></div>
+      <div class="sim-kpi"><span>No vermelho</span><b class="num">${na} ${na === 1 ? "mês" : "meses"}</b><small class="${sg(nb - na)}">${na === nb ? "igual a hoje" : `era ${nb}`}</small></div>`;
+    document.querySelector("#viewYear .hero").classList.add("simu");
+  }
   function renderYear() {
+    const N0 = shiftMonth(salaryMonthOf(today0()), 1);
+    if (state.sim && !state.sim.from) state.sim.from = N0;
+    renderSim(N0);
+    document.querySelector("#viewYear .hero").classList.remove("simu");
+    if (!simActive()) { simBase = null; renderYearCore(); return; }
+    simBase = new Map(overview(N0).map(r => [r.N, r]));
+    simOn = true; baseCache.clear();
+    try { renderYearCore(); renderSimRes(N0); } finally { simOn = false; baseCache.clear(); }
+  }
+  function renderYearCore() {
     const N0 = shiftMonth(salaryMonthOf(today0()), 1), rows = overview(N0);
     // sugestão de guardar: uma parte da sobra de cada mês (arredondada para baixo em R$ 10); o que já foi lançado em "Guardar" vale
     const pct = state.settings.savePct ?? 0;
@@ -3426,8 +3511,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const n0 = (c) => Math.round((c || 0) / 100).toLocaleString("pt-BR");
     $("yMonths").innerHTML = proj.filter(x => x.N).map(x => { const noInc = (rows.find(r => r.N === x.N) || {}).noIncome, g = x.real || x.put || 0;
       // o que fica para o dia a dia do mês: sobra menos o que vai guardar
-      const free = x.sobra - g;
-      return `<button type="button" class="ym-card" data-month="${x.N}"><span class="ym-top"><span class="m">${monthOnly(x.N)} <small>${x.N.slice(0, 4)} · ${noInc ? "sem salário lançado" : `salário ${ddmm(x.at)}`}</small></span><span class="s${free < 0 ? " neg" : ""}"><small>pro mês</small> <b class="num">${fmt0(free)}</b>${free < 0 ? `<em>falta dinheiro</em>` : ""}</span></span>
+      const free = x.sobra - g, sb = simBase && simBase.get(x.N), bx = sb ? sb.sobra + (sb.planLeft || 0) + (sb.saved || 0) - g : free;
+      return `<button type="button" class="ym-card" data-month="${x.N}"><span class="ym-top"><span class="m">${monthOnly(x.N)} <small>${x.N.slice(0, 4)} · ${noInc ? "sem salário lançado" : `salário ${ddmm(x.at)}`}</small></span><span class="s${free < 0 ? " neg" : ""}"><small>pro mês</small> <b class="num">${fmt0(free)}</b>${bx !== free ? `<em class="${free > bx ? "up" : "down"}">antes ${fmt0(bx)}</em>` : free < 0 ? `<em>falta dinheiro</em>` : ""}</span></span>
         <span class="ym-bars"><i style="width:${Math.max(1.5, x.entra / pm2 * 100).toFixed(1)}%"></i><i style="width:${Math.max(1.5, x.gasta / pm2 * 100).toFixed(1)}%"></i></span>
         <span class="ym-grid"><span><small>Entra</small><b class="num in">${n0(x.entra)}</b></span><span><small>Gasta</small><b class="num">${n0(x.gasta)}</b></span><span><small>Sobra</small><b class="num">${n0(x.sobra)}</b></span><span><small>Guarda</small><b class="num acc">${g ? n0(g) : "—"}</b></span><span><small>Rende</small><b class="num">${x.earn ? (x.earn > 0 ? "+" : "−") + n0(Math.abs(x.earn)) : "—"}</b></span><span><small>Vai ter</small><b class="num">${n0(x.saldo)}</b></span></span></button>`;
     }).join("") + `<p class="hint" style="margin:8px 0 0">${resNow == null ? "Sem o saldo de hoje da caixinha: \"Vai ter\" mostra só o que vai juntar a partir de agora. " : ""}"Pro mês" é o que fica para o dia a dia: Entra − Gasta − Guarda. "Sobra" é antes de guardar. "Guarda" é o valor de "Guardar no mês"; se estiver vazio, ${pct ? pct + "% da sobra daquele mês" : "nada (escolha uma % acima)"}. "Vai ter" é o saldo no dia do salário, já sem o IR.</p>`;
@@ -3485,6 +3570,29 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   $("ySavePct").addEventListener("click", (e) => {
     const b = e.target.closest("[data-pct]"); if (!b || !store) return;
     store.putSettings({ ...state.settings, savePct: +b.dataset.pct });
+  });
+  // simulação "E se…?"
+  const simSet = (o) => { state.sim = { open: true, key: "", name: "", val: "", from: "", ...(state.sim || {}), ...o }; renderYear(); };
+  $("simToggle").addEventListener("click", () => simSet({ open: !(state.sim && state.sim.open) }));
+  $("simBill").addEventListener("change", (e) => { const k = e.target.value, b = simBills(shiftMonth(salaryMonthOf(today0()), 1)).find(x => x.key === k); simSet({ key: k, val: b ? brl2(b.amount) : "" }); if (k) setTimeout(() => $(k === "__new" ? "simName" : "simVal").focus(), 30); });
+  $("simVal").addEventListener("input", (e) => simSet({ val: e.target.value }));
+  $("simName").addEventListener("input", (e) => simSet({ name: e.target.value }));
+  $("simFrom").addEventListener("change", (e) => simSet({ from: e.target.value }));
+  $("simQuick").addEventListener("click", (e) => {
+    const q = e.target.closest("[data-simq]"); if (!q) return;
+    const b = simBills(shiftMonth(salaryMonthOf(today0()), 1)).find(x => x.key === state.sim.key); if (!b) return;
+    const v = q.dataset.simq === "0" ? 0 : Math.round(b.amount * (1 + Number(q.dataset.simq) / 100));
+    $("simVal").value = brl2(v); simSet({ val: brl2(v) });
+  });
+  $("simClear").addEventListener("click", () => { state.sim = { open: true, key: "", name: "", val: "", from: "" }; $("simVal").value = ""; $("simName").value = ""; renderYear(); });
+  $("simApply").addEventListener("click", async (e) => {
+    const btn = e.currentTarget, amt = simAmt();
+    const changes = Object.keys(state.months).map(ym => [ym, itemsOf(ym)]).filter(([ym, l]) => l.some(i => simHit(i, ym)));
+    const n = changes.reduce((t, [ym, l]) => t + l.filter(i => simHit(i, ym)).length, 0);
+    if (!n) return toast("Nada para mudar.");
+    if (!btn.dataset.ok) { btn.dataset.ok = "1"; btn.textContent = amt ? `Confirmar: muda ${n} ${n === 1 ? "lançamento" : "lançamentos"}` : `Confirmar: apaga ${n} ${n === 1 ? "lançamento" : "lançamentos"}`; return; }
+    for (const [ym, l] of changes) { simOn = true; const next = simItems(ym, l); simOn = false; await save(ym, next); }
+    state.sim = { open: false, key: "", name: "", val: "", from: "" }; $("simVal").value = ""; render(); toast("Pronto, a conta foi atualizada nos próximos meses.");
   });
   $("viewYear").addEventListener("click", (e) => {
     const tr = e.target.closest("[data-month]"); if (tr) { state.month = tr.dataset.month; setView("month"); return; }

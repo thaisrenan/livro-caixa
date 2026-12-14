@@ -951,6 +951,8 @@ html:has(.demo-bar) .top { margin-top: 30px; }
 .pf-cards { display: grid; gap: 8px; }
 .pf-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; background: var(--sheet-2); border-radius: 12px; padding: 8px 10px; }
 .pf-card .bk { margin: 0; }
+.pf-card.pf-deb { grid-template-columns: auto minmax(0, 1fr) auto; }
+.fpill.deb::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--dc); margin-right: 5px; vertical-align: 1px; }
 .pf-card .lock-text { padding: 8px 10px; }
 .pf-card label { display: grid; font-size: var(--fs-xs); color: var(--muted); text-align: center; gap: 2px; }
 .pf-card label small { font-size: 0.6875rem; }
@@ -1520,6 +1522,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <div class="row"><button class="btn small" id="pfAddCard" type="button">+ Adicionar cartão</button></div>
       <small class="hint">Fecha: compras depois desse dia vão para a fatura seguinte. Vence: dia de pagar a fatura (se deixar em branco, ela é paga no dia do salário).</small>
     </div>
+    <div class="field"><span>Cartões de débito</span>
+      <div id="pfDebits" class="pf-cards"></div>
+      <div class="row"><button class="btn small" id="pfAddDebit" type="button">+ Adicionar cartão de débito</button></div>
+      <small class="hint">Opcional. Aparecem em "Como pagou" para você saber de qual conta saiu cada gasto. Entram no dia a dia como o débito e o PIX.</small>
+    </div>
     <p class="msg" id="pfMsg" role="alert"></p>
     <div class="actions"><button class="btn primary" id="pfSave" type="button">Salvar</button></div>
   </div>
@@ -1590,6 +1597,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const cardMethod = (id) => (cardsList().find(c => c.id === id) || {}).method;
   const partnerCard = () => cardsList().find(c => c.partner);
   const debitMethod = () => profile().debit || "Débito";
+  // cartões de débito (opcionais): só identificam a conta; no cálculo valem como débito/PIX
+  const debitsList = () => profile().debits || [];
+  const debitOf = (m) => m ? debitsList().find(d => d.method === m) : undefined;
 
   const bizBack = (d) => { while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1); return d; };
   // dia do salário que abre o ciclo ym. Último dia útil: no próprio mês. Dia fixo a partir de 16: no próprio mês;
@@ -1771,7 +1781,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       const tag = icon || d ? icon || `<span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}</span>` : `<span class="dchip none">${ip ? "parc." : "mensal"}</span>`;
       const mine = i.amount - (i.renan || 0), split = i.renan ? (i.renan >= i.amount ? `tudo de ${P()}` : Math.abs(i.renan * 2 - i.amount) <= 1 ? `metade com ${P()}` : `${Math.round(i.renan / i.amount * 100)}% de ${P()}`) : "";
       const subPill = !ip && isSub(i) ? `<span class="fpill sub">🔁 assinatura</span>` : "";
-      const pills = [instPill, subPill, split ? `<span class="fpill${mine ? "" : " all"}">${esc(split)}</span>` : "", today && d && d > today ? `<span class="fpill all">previsto</span>` : ""].join("");
+      const db = i.kind === "var" && debitOf(i.method), debPill = db ? `<span class="fpill deb" style="--dc:${esc(db.color || "#5f6a76")}">${esc(db.name)}</span>` : "";
+      const pills = [instPill, subPill, debPill, split ? `<span class="fpill${mine ? "" : " all"}">${esc(split)}</span>` : "", today && d && d > today ? `<span class="fpill all">previsto</span>` : ""].join("");
       return `<div class="line nocheck tap frow" data-edit="${ym}|${i.id}">${tag}
         <div class="fdesc"><div class="name">${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div>${pills ? `<span class="fpills">${pills}</span>` : ""}</div>
         <div class="fval"><span class="val num${mine ? "" : " zero"}">${fmt(mine)}</span>${i.renan ? `<small class="num">de ${fmt(i.amount)}</small>` : ""}</div></div>`;
@@ -2757,7 +2768,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     // aqui aparecem todas as categorias (o resumo do bloco é que agrupa as menores)
     const opts = catOptions();
     const itemsOfCat = (c) => members[c].filter(([i]) => val(i) > 0).sort((a, b) => val(b[0]) - val(a[0])).map(([i, ym]) => {
-      const where = isCard(i) ? cardName(i.method) : i.kind === "fixed" ? "conta" : "débito ou PIX", cur = i.cat || "Outros";
+      const where = isCard(i) ? cardName(i.method) : i.kind === "fixed" ? "conta" : debitOf(i.method) ? `débito ${debitOf(i.method).name}` : "débito ou PIX", cur = i.cat || "Outros";
       return `<div class="catitem"><div><div class="name">${esc(i.desc)}${i.inst ? ` <small>(${esc(i.inst)})</small>` : ""}</div><div class="meta">${esc(where)}</div></div>
         <span class="val num">${fmt(val(i))}</span>
         <select class="catsel" data-catset="${ym}|${i.id}" aria-label="Categoria de ${esc(i.desc)}">${[...new Set([cur, ...opts])].map(o => `<option${o === cur ? " selected" : ""}>${esc(o)}</option>`).join("")}<option value="__new">+ Nova categoria…</option></select></div>`;
@@ -3613,7 +3624,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const HOWS = () => {
     // nome curto: o título "Como pagou" já diz que é cartão
     const cards = cardsList().filter(c => !c.partner || hasPartner()).map(c => [c.id, c.partner ? cardLabel(c) : c.name]);
-    return { gasto: [["debito", "Débito ou PIX"], ...cards], conta: [["boleto", "Boleto ou PIX"], ...cards] };
+    const debs = debitsList().map(d => [d.id, `Débito ${d.name}`]);
+    return { gasto: [["debito", "Débito ou PIX"], ...debs, ...cards], conta: [["boleto", "Boleto ou PIX"], ...cards] };
   };
   const closingDay = (m) => (state.settings.closing && state.settings.closing[m]) || (cardOf(m) || {}).closing || 25;
   // em que ciclo de salário entra uma compra no cartão: pelo fechamento e, se informado, pelo vencimento
@@ -3636,7 +3648,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     return salaryMonthOf(new Date(y, mo - 1, Math.min(c.due, new Date(y, mo, 0).getDate())));
   }
   const nextPayday = () => { const t = today0(); const p = lastBizDay(ymOf(t)); return t <= p ? p : lastBizDay(shiftMonth(ymOf(t), 1)); };
-  const howOf = (i) => { const c = cardOf(i.method); return c ? c.id : i.kind === "fixed" ? "boleto" : "debito"; };
+  const howOf = (i) => { const c = cardOf(i.method), db = i.kind !== "fixed" && debitOf(i.method); return c ? c.id : db ? db.id : i.kind === "fixed" ? "boleto" : "debito"; };
   const kindOf = (i) => i.kind === "owe" ? "devo" : i.kind === "settle" ? "settle" : i.kind === "invest" ? "guardar" : i.kind === "in" && i.res ? "retirar" : i.kind === "in" ? "entrada" : i.kind === "fixed" ? "conta" : "gasto";
   const SIMPLE_BASE = { settle: 1, guardar: 1, retirar: 1, devo: 1 };
   const simpleTitle = (k) => ({ settle: `Pagamento de ${P()}`, guardar: "Guardar na reserva", retirar: "Retirar da reserva", devo: `O que eu devo a ${P()}` })[k];
@@ -3906,7 +3918,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (!store) return;
     const onCard = HOWS()[form.kind] && cardMethod(form.how);
     const kind = form.kind === "entrada" ? "in" : form.kind === "conta" ? "fixed" : "var";
-    let method = kind === "in" ? null : onCard ? cardMethod(form.how) : kind === "fixed" ? "Boleto" : debitMethod();
+    let method = kind === "in" ? null : onCard ? cardMethod(form.how) : kind === "fixed" ? "Boleto" : (debitsList().find(d => d.id === form.how) || {}).method || debitMethod();
     // editando sem trocar a forma de pagamento: mantém a original (ex.: "PIX ou Transf.")
     if (form.editing && kind !== "in" && howOf(form.editing.item) === form.how) method = form.editing.item.method;
     const pctv = Math.max(0, Math.min(100, parseInt($("fSplitPct").value, 10) || 0));
@@ -4199,8 +4211,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   }
   function openProfile(welcome) {
     pfWelcome = !!welcome;
-    const base = welcome && !state.settings.profile ? { name: "", payday: { type: "lastBiz" }, partner: "", debit: "Débito", cards: [] } : profile();
-    pf = JSON.parse(JSON.stringify(base));
+    const base = welcome && !state.settings.profile ? { name: "", payday: { type: "lastBiz" }, partner: "", debit: "Débito", cards: [], debits: [] } : profile();
+    pf = JSON.parse(JSON.stringify(base)); pf.debits = pf.debits || [];
     pf.cards.forEach(c => { c.closing = closingDay(c.method); });
     $("pfTitle").textContent = welcome ? "Bem-vindo ao Finance" : "Meu perfil";
     $("pfIntro").textContent = welcome ? "Conte como é a sua rotina para o app organizar as contas do seu jeito. Dá para mudar depois em ⚙ → Meu perfil." : "O app usa isso para saber quando cada conta e fatura é paga.";
@@ -4228,7 +4240,19 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         <label class="check pf-own"><input type="checkbox" data-f="relClose" ${c.closeBefore ? "checked" : ""}> fecha sempre alguns dias antes do vencimento (não num dia fixo)</label>
         ${split ? `<label class="check pf-own"><input type="checkbox" data-f="partner" ${c.partner ? "checked" : ""}> é de ${esc(who)} (você manda o dinheiro e a pessoa paga)</label>` : ""}
       </div>`).join("") : `<p class="hint">Nenhum cartão. Se você não usa cartão de crédito, pode deixar assim.</p>`;
+    $("pfDebits").innerHTML = pf.debits.length ? pf.debits.map((c, n) => `<div class="pf-card pf-deb" data-n="${n}">
+        <span class="bk" style="background:${esc(c.color)}">${esc(c.tag || (c.name || "?").slice(0, 2).toLowerCase())}</span>
+        <input class="lock-text" data-f="name" value="${esc(c.name)}" placeholder="Banco, ex.: Nubank" aria-label="Nome do cartão de débito">
+        <button type="button" class="pf-x" data-del aria-label="Remover cartão de débito">×</button>
+      </div>`).join("") : `<p class="hint">Nenhum. Os gastos no débito ficam como "Débito ou PIX".</p>`;
   }
+  $("pfAddDebit").addEventListener("click", () => { pf.debits.push({ id: "", name: "", color: PF_COLORS[(pf.cards.length + pf.debits.length) % PF_COLORS.length] }); pfSync(); const ins = $("pfDebits").querySelectorAll('[data-f="name"]'); ins[ins.length - 1].focus(); });
+  $("pfDebits").addEventListener("input", (e) => {
+    const row = e.target.closest("[data-n]"); if (!row || e.target.dataset.f !== "name") return;
+    const c = pf.debits[+row.dataset.n]; c.name = e.target.value;
+    if (!c.id) { c.tag = (c.name || "?").slice(0, 2).toLowerCase(); row.querySelector(".bk").textContent = c.tag; }
+  });
+  $("pfDebits").addEventListener("click", (e) => { const x = e.target.closest("[data-del]"); if (!x) return; pf.debits.splice(+x.closest("[data-n]").dataset.n, 1); pfSync(); });
   $("pfPay").addEventListener("click", (e) => { const b = e.target.closest("[data-pay]"); if (!b) return; pf.payday = b.dataset.pay === "day" ? { type: "day", day: parseInt($("pfDay").value, 10) || 5 } : { type: "lastBiz" }; if (b.dataset.pay === "day" && !$("pfDay").value) $("pfDay").value = 5; pfSync(); });
   $("pfDay").addEventListener("input", () => { pf.payday = { type: "day", day: parseInt($("pfDay").value, 10) || 0 }; pfSync(); });
   $("pfSplit").addEventListener("click", (e) => { const b = e.target.closest("[data-ps]"); if (!b) return; pf.partnerOn = b.dataset.ps === "yes"; pfSync(); if (pf.partnerOn) $("pfPartner").focus(); });
@@ -4267,7 +4291,16 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       }
       used.add(c.method); if (!c.partner) delete c.partner;
     }
-    const out = { name: $("pfName").value.trim(), payday: pf.payday || { type: "lastBiz" }, partner, debit: pf.debit || "Débito", cards: pf.cards };
+    for (const c of pf.debits) {
+      c.name = (c.name || "").trim();
+      if (!c.name) return msg("Dê um nome para cada cartão de débito, ou remova o que estiver vazio.");
+      if (!c.id) {
+        let m = `Débito ${c.name}`, k = 2; while (m === debitMethod() || debitsList().some(x => x.method === m) || used.has(m)) m = `Débito ${c.name} ${k++}`;
+        c.id = "d" + Date.now().toString(36) + used.size; c.method = m;
+      }
+      used.add(c.method);
+    }
+    const out = { name: $("pfName").value.trim(), payday: pf.payday || { type: "lastBiz" }, partner, debit: pf.debit || "Débito", cards: pf.cards, debits: pf.debits };
     // o fechamento agora mora no perfil
     const { closing, ...rest } = state.settings;
     await store.putSettings({ ...rest, profile: out });

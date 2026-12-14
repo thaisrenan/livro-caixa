@@ -883,6 +883,10 @@ dialog.ask .rep { text-align: center; }
 .hm-last .hm-sec { padding: 12px 16px 2px; }
 .hm-last .hm-list { margin: 0; }
 .hm-last .hm-list button:last-child { border-bottom: 0; }
+.hm-scroll { max-height: 330px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+.hm-scroll::-webkit-scrollbar { width: 6px; } .hm-scroll::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 9px; }
+.hm-last { position: relative; }
+.hm-last::after { content: ""; position: absolute; left: 0; right: 6px; bottom: 0; height: 26px; background: linear-gradient(transparent, var(--sheet)); pointer-events: none; border-radius: 0 0 18px 18px; }
 .hm-alerts { display: grid; margin: 8px 0 0; border: 1px solid var(--rule); border-radius: 16px; background: var(--sheet); overflow: hidden; }
 .hm-alerts button { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 0; background: none; text-align: left; font: inherit; font-size: var(--fs-md); font-weight: 600; color: var(--ink); cursor: pointer; }
 .hm-alerts button + button { border-top: 1px solid var(--line); }
@@ -4290,6 +4294,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const wdn = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
     const unpaid = Object.values(v.cards).flat().filter(i => !i.paid).reduce((t, i) => t + mine(i), 0) + v.bills.filter(([i]) => !i.paid).reduce((t, [i]) => t + mine(i), 0) + v.owe.filter(i => !i.owePaid).reduce((t, i) => t + i.amount, 0);
     const R = 38, C = 2 * Math.PI * R, rp = Math.min(100, pct);
+    const keepScroll = ($("viewHome").querySelector(".hm-scroll") || {}).scrollTop || 0;
     $("viewHome").innerHTML = `<section class="hm-band${v.left < 0 ? " neg" : ""}">
         <button type="button" class="hm-top" data-hgo="month"><svg class="hm-ring" viewBox="0 0 92 92" aria-hidden="true"><defs><linearGradient id="hmg"><stop offset="0" stop-color="#8b6cff"/><stop offset="1" stop-color="#38d0e0"/></linearGradient></defs><circle cx="46" cy="46" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle cx="46" cy="46" r="${R}" fill="none" stroke="${pct >= 100 ? "#ff6b7a" : "url(#hmg)"}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - rp / 100)).toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="45" text-anchor="middle">${pct}%</text><text x="46" y="60" text-anchor="middle" class="s">do limite</text></svg>
           <span class="hm-tt"><small class="lbl">Pode gastar por dia</small><b class="num">${fmt(perDay)}</b><small>${v.left >= 0 ? `até o salário de ${ddmm(v.next)} · ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"}` : `no vermelho: faltam ${fmt(-v.left)} até ${ddmm(v.next)}`}</small></span></button>
@@ -4302,8 +4307,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         <p class="hm-tip">${[cmp != null && wk ? `${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da média (${kfmt(Math.round(avg))})` : "", top ? `mais gasto em <b>${esc(top[0])}</b>` : "nenhum gasto nesta semana ainda", `dá pra gastar <b>${fmt(leftWeek)}</b> até ${days(t0, sun) + 1 > daysLeft ? `o salário (${ddmm(v.next)})` : "domingo"}`].filter(Boolean).join(" · ")}</p>
       </section>
       <section class="hm-last"><div class="hm-sec"><h3>Últimos</h3><button type="button" class="linkbtn" data-hgo="search">pesquisar</button></div>
-      <div class="hm-list">${recent.slice(0, 5).map(({ i, ym, d }) => { const [sc, st] = status(i); return `<button type="button" data-edit="${ym}|${i.id}"><span class="hm-ic">${ico(catIco(i))}</span><span class="hm-tx"><b>${esc(instOf(i) ? cleanInstDesc(i.desc) : i.desc)}</b><small>${[i.kind === "owe" ? `devo a ${P()}` : i.method ? (cardOf(i.method) ? cardOf(i.method).name : i.method) : "", +d === +t0 ? "hoje" : days(d, t0) === 1 ? "ontem" : ddmm(d)].filter(Boolean).map(esc).join(" · ")}</small></span><span class="hm-v"><span class="num ${i.kind === "in" ? "pos" : ""}">${i.kind === "in" ? "+" : "−"}${fmt(i.kind === "in" || !mine(i) ? i.amount : mine(i)).replace("R$", "").trim()}</span><em class="${sc}">${st}</em></span></button>`; }).join("") || `<p class="hint" style="padding:8px 16px 14px">Nada lançado ainda.</p>`}</div></section>
+      <div class="hm-list hm-scroll">${recent.slice(0, 60).map(({ i, ym, d }) => { const [sc, st] = status(i); return `<button type="button" data-edit="${ym}|${i.id}"><span class="hm-ic">${ico(catIco(i))}</span><span class="hm-tx"><b>${esc(instOf(i) ? cleanInstDesc(i.desc) : i.desc)}</b><small>${[i.kind === "owe" ? `devo a ${P()}` : i.method ? (cardOf(i.method) ? cardOf(i.method).name : i.method) : "", +d === +t0 ? "hoje" : days(d, t0) === 1 ? "ontem" : ddmm(d)].filter(Boolean).map(esc).join(" · ")}</small></span><span class="hm-v"><span class="num ${i.kind === "in" ? "pos" : ""}">${i.kind === "in" ? "+" : "−"}${fmt(i.kind === "in" || !mine(i) ? i.amount : mine(i)).replace("R$", "").trim()}</span><em class="${sc}">${st}</em></span></button>`; }).join("") || `<p class="hint" style="padding:8px 16px 14px">Nada lançado ainda.</p>`}</div></section>
       <div class="hm-tools">${tools.map(([k, ic, t]) => `<button type="button" data-hgo="${k}" class="${k === "arch" ? "m-only" : ""}">${ico(ic)}<span>${t}</span>${k === "review" && nRev ? `<em>${nRev}</em>` : ""}</button>`).join("")}</div>`;    // redesenhar o Início troca os elementos da faixa escura: marca de novo o que fica sobre ela (texto claro)
+    if (keepScroll) $("viewHome").querySelector(".hm-scroll").scrollTop = keepScroll;
     band();
   }
   // ---------- "Posso comprar isso?": resposta rápida pela sobra deste mês e dos próximos ----------

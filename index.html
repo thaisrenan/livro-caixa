@@ -851,6 +851,10 @@ dialog.ask .rep { text-align: center; }
 .cat-chips .cat-new { border-style: dashed; color: var(--accent); }
 #rowCat .flabel small { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
 #rowCat.need .flabel small { color: var(--warn); font-weight: 700; }
+/* categorizar gastos antigos */
+.ct-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.ct-row b { display: block; font-size: var(--fs-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ct-row small { font-size: var(--fs-xs); color: var(--muted); }
+.ct-row .catsel { grid-column: auto; max-width: 170px; }
 /* início */
 .home { display: grid; gap: 0; }
 .hm-band { display: grid; gap: 14px; padding: 6px 0 20px; }
@@ -885,6 +889,13 @@ dialog.ask .rep { text-align: center; }
 .hm-days .today { color: var(--ink); font-weight: 800; } .hm-days .today i { background: var(--grad); min-height: 6px; }
 .hm-days .fut i:not(.on) { background: repeating-linear-gradient(45deg, var(--sheet-2) 0 4px, transparent 4px 8px); }
 .hm-tip { margin: 12px 0 0; font-size: var(--fs-sm); color: var(--muted); line-height: 1.5; } .hm-tip b { color: var(--ink); }
+.hm-cats { margin-top: 14px; border: 1px solid var(--rule); border-radius: 18px; padding: 14px; background: var(--sheet); cursor: pointer; }
+.hm-cats .h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: var(--fs-sm); color: var(--muted); } .hm-cats .h > b { font-size: 0.75rem; letter-spacing: .12em; } .hm-cats .h span b { color: var(--ink); }
+.hc-bar { display: flex; height: 10px; border-radius: 9px; overflow: hidden; gap: 2px; margin: 12px 0 6px; } .hc-bar i { display: block; height: 100%; }
+.hc-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 0 0; font-size: var(--fs-md); }
+.hc-row > span:first-child { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-v b { font-weight: 800; } .hc-v small { color: var(--muted); font-size: var(--fs-xs); margin-left: 6px; }
+.hc-line { grid-column: 1 / -1; height: 5px; border-radius: 9px; background: var(--sheet-2); overflow: hidden; } .hc-line i { display: block; height: 100%; border-radius: 9px; opacity: .85; }
 .hm-last { margin-top: 14px; border: 1px solid var(--rule); border-radius: 18px; background: var(--sheet); overflow: hidden; }
 .hm-last .hm-sec { padding: 12px 16px 2px; }
 .hm-last .hm-list { margin: 0; }
@@ -923,7 +934,7 @@ dialog.ask .rep { text-align: center; }
 @media (min-width: 1000px) {
   .home { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
   .home > * { grid-column: 1 / -1; } .hm-band { padding: 28px; grid-template-columns: auto minmax(0, 1fr); column-gap: 36px; align-items: center; }
-  .home { grid-auto-flow: row dense; } .hm-week { grid-column: 1; margin-top: 14px; } .hm-last { grid-column: 2; align-self: start; }
+  .home { grid-auto-flow: row dense; } .hm-week, .hm-cats { grid-column: 1; margin-top: 14px; } .hm-last { grid-column: 2; grid-row: span 2; align-self: start; }
   .hm-alerts, .hm-tools { margin-left: 0; margin-right: 0; }
   .hm-tools .m-only { display: none; } .hm-tools { grid-template-columns: repeat(3, 1fr); }
 }
@@ -1443,6 +1454,13 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   </div>
 </dialog>
 
+<dialog id="catDlg" class="box" aria-labelledby="ctTitle">
+  <div class="rep">
+    <div class="panel-head"><h2 id="ctTitle">Categorizar gastos</h2><button class="icon-btn" id="ctClose" type="button">Fechar</button></div>
+    <p class="hint" id="ctHint"></p>
+    <div id="ctOut"></div>
+  </div>
+</dialog>
 <dialog id="logDlg" class="box" aria-labelledby="lgTitle">
   <div class="rep">
     <div class="panel-head"><h2 id="lgTitle">Histórico</h2><button class="icon-btn" id="lgClose" type="button">Fechar</button></div>
@@ -2766,6 +2784,57 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     await save(ym, itemsOf(ym).map(i => i.id === id ? { ...i, cat } : i));
     const more = ans === "next" ? await applyToSeries(ym, item, (list, ids) => list.map(i => ids.has(i.id) ? { ...i, cat } : i)) : 0;
     toast(`${item.desc}: agora em ${cat}${more ? ` (e em mais ${more} ${more === 1 ? "mês" : "meses"})` : ""}.`);
+  });
+  // ---------- gastos em "Outros": o app categoriza o que reconhece e pergunta o resto ----------
+  const catKey = (i) => fold(cleanInstDesc(i.desc)).replace(/\s+/g, " ").trim();
+  const isUncat = (i) => (i.kind === "var" || i.kind === "fixed") && (!i.cat || i.cat === "Outros") && !i.catOk;
+  function uncatGroups() {
+    const g = {};
+    for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) if (isUncat(i)) { const k = catKey(i); (g[k] = g[k] || { k, desc: cleanInstDesc(i.desc), list: [], tot: 0 }).list.push([i, ym]); g[k].tot += i.amount; }
+    return Object.values(g).sort((a, b) => b.tot - a.tot);
+  }
+  // muda a categoria de todos os lançamentos com esse nome (em todos os meses)
+  async function setCatFor(key, cat) {
+    const ok = cat === "Outros";
+    for (const ym of Object.keys(state.months)) {
+      const l = itemsOf(ym); if (!l.some(i => isUncat(i) && catKey(i) === key)) continue;
+      await save(ym, l.map(i => isUncat(i) && catKey(i) === key ? { ...i, cat, ...(ok ? { catOk: true } : {}) } : i));
+    }
+  }
+  // uma vez por conta: usa a categoria que o mesmo nome já tem em outro lançamento, ou o palpite pelo nome
+  let catAutoBusy = false;
+  async function autoCategorize() {
+    if (catAutoBusy || !store || !settingsLoaded || state.settings.catAuto || !Object.keys(state.months).length) return;
+    catAutoBusy = true;
+    try {
+      const known = {};
+      for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) if ((i.kind === "var" || i.kind === "fixed") && i.cat && i.cat !== "Outros") { const k = catKey(i); known[k] = known[k] || {}; known[k][i.cat] = (known[k][i.cat] || 0) + 1; }
+      const pick = (i) => { const m = known[catKey(i)]; if (m) return Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]; const g = window.LivroCaixaImport ? LivroCaixaImport.guessCat(i.desc) : "Outros"; return g && g !== "Outros" ? g : null; };
+      let n = 0;
+      for (const ym of Object.keys(state.months)) {
+        const l = itemsOf(ym); let ch = false;
+        const nl = l.map(i => { if (!isUncat(i)) return i; const c = pick(i); if (!c) return i; ch = true; n++; return { ...i, cat: c }; });
+        if (ch) await save(ym, nl);
+      }
+      await store.putSettings({ ...state.settings, catAuto: 1 });
+      if (n) toast(`${n} ${n === 1 ? "gasto antigo foi categorizado" : "gastos antigos foram categorizados"} pelo nome.`);
+    } finally { catAutoBusy = false; }
+  }
+  function renderCatDlg() {
+    const gs = uncatGroups(), opts = catOptions().filter(c => c !== "Outros");
+    $("ctHint").textContent = gs.length ? `${gs.length} ${gs.length === 1 ? "nome ainda está" : "nomes ainda estão"} em "Outros". Escolha a categoria e ela vale para todos os lançamentos com esse nome.` : "Tudo categorizado. ✓";
+    $("ctOut").innerHTML = gs.map(g => `<div class="ct-row"><div><b>${esc(g.desc)}</b><small>${g.list.length} ${g.list.length === 1 ? "lançamento" : "lançamentos"} · ${fmt(g.tot)}</small></div>
+      <select class="catsel" data-ctk="${esc(g.k)}" aria-label="Categoria de ${esc(g.desc)}"><option value="">Escolher…</option>${opts.map(o => `<option>${esc(o)}</option>`).join("")}<option value="Outros">Deixar em Outros</option><option value="__new">+ Nova categoria…</option></select></div>`).join("");
+  }
+  function openCatDlg() { renderCatDlg(); $("catDlg").showModal(); }
+  $("ctClose").addEventListener("click", () => $("catDlg").close());
+  $("ctOut").addEventListener("change", async (e) => {
+    const sel = e.target.closest("[data-ctk]"); if (!sel || !sel.value) return;
+    let cat = sel.value;
+    if (cat === "__new") { cat = (prompt("Nome da nova categoria") || "").trim(); if (!cat) { sel.value = ""; return; } cat = cat[0].toUpperCase() + cat.slice(1); }
+    sel.disabled = true;
+    await setCatFor(sel.dataset.ctk, cat);
+    renderCatDlg();
   });
   $("catMode").addEventListener("click", (e) => { const b = e.target.closest("[data-cm]"); if (!b) return; state.catMode = b.dataset.cm; renderCats(monthView(state.month)); });
 
@@ -4321,6 +4390,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const alerts = [], nRev = reviewIssues().length;
     if (link() && syncSum && syncSum.n) alerts.push(["sync", "warn", `${syncSum.n} ${syncSum.n === 1 ? "lançamento não bate" : "lançamentos não batem"} com o app de ${P()}`]);
     if (nRev) alerts.push(["review", "bad", `${nRev} ${nRev === 1 ? "lançamento" : "lançamentos"} para revisar`]);
+    const nUc = uncatGroups().length; if (nUc) alerts.push(["cats", "warn", `${nUc} ${nUc === 1 ? "gasto sem categoria" : "gastos sem categoria"} · toque para escolher`]);
     const worst = (dg.out || []).find(o => o.st === "bad") || (dg.out || []).find(o => o.st === "warn"); if (worst) alerts.push(["plan", worst.st, worst.t]);
     const ends = endingInstallments(N0)[0]; if (ends) alerts.push(["year", "ok", endText(ends)]);
     const ready = myPlans().filter(x => { const r = runPlan(false, x, true); return r && r.best; }); if (ready.length) alerts.push(["plan", "ok", ready.length === 1 ? `Já dá para comprar ${ready[0].desc}` : `${ready.length} planos já cabem no orçamento`]);
@@ -4340,6 +4410,12 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         <div class="hm-days">${perWd.map((x, k) => `<div class="${k === todayIx ? "today" : k > todayIx ? "fut" : ""}"><i class="${x ? "on" : ""}" style="height:${k > todayIx && !x ? 62 : x ? Math.max(6, x / wmax * 62) : 4}px"></i>${wdn[k]}</div>`).join("")}</div>
         <p class="hm-tip">${[cmp != null && wk ? `${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da média (${kfmt(Math.round(avg))})` : "", top ? `mais gasto em <b>${esc(top[0])}</b>` : "nenhum gasto nesta semana ainda", `dá pra gastar <b>${fmt(leftWeek)}</b> até ${days(t0, sun) + 1 > daysLeft ? `o salário (${ddmm(v.next)})` : "domingo"}`].filter(Boolean).join(" · ")}</p>
       </section>
+      ${(() => { const by = {}; v.daily.forEach(i => { const m = mine(i); if (m > 0) { const c = i.cat || "Outros"; by[c] = (by[c] || 0) + m; } });
+        const cs = Object.entries(by).sort((a, b) => b[1] - a[1]), tot = cs.reduce((a, [, x]) => a + x, 0); if (!tot) return "";
+        const top = cs.slice(0, 5), rest = cs.slice(5).reduce((a, [, x]) => a + x, 0); if (rest) top.push(["Outras", rest]);
+        return `<section class="hm-cats" data-hgo="dcats"><div class="h"><b>ONDE VAI O DÉBITO</b><span><b class="num">${fmt(tot)}</b> desde ${ddmm(v.payday)}</span></div>
+          <div class="hc-bar">${top.map(([, x], k) => `<i style="width:${(x / tot * 100).toFixed(1)}%;background:${CAT_COLORS[k % 6]}"></i>`).join("")}</div>
+          ${top.map(([c, x], k) => `<div class="hc-row"><span><b class="dot" style="background:${CAT_COLORS[k % 6]}"></b>${esc(c)}</span><span class="hc-v"><b class="num">${fmt(x)}</b><small>${Math.round(x / tot * 100)}%</small></span><span class="hc-line"><i style="width:${(x / top[0][1] * 100).toFixed(1)}%;background:${CAT_COLORS[k % 6]}"></i></span></div>`).join("")}</section>`; })()}
       <section class="hm-last"><div class="hm-sec"><h3>Últimos</h3><button type="button" class="linkbtn" data-hgo="search">pesquisar</button></div>
       <div class="hm-list hm-scroll">${recent.slice(0, 60).map(({ i, ym, d }) => { const [sc, st] = status(i); return `<button type="button" data-edit="${ym}|${i.id}"><span class="hm-ic">${ico(catIco(i))}</span><span class="hm-tx"><b>${esc(instOf(i) ? cleanInstDesc(i.desc) : i.desc)}</b><small>${[i.kind === "owe" ? `devo a ${P()}` : i.method ? (cardOf(i.method) ? cardOf(i.method).name : i.method) : "", +d === +t0 ? "hoje" : days(d, t0) === 1 ? "ontem" : ddmm(d)].filter(Boolean).map(esc).join(" · ")}</small></span><span class="hm-v"><span class="num ${i.kind === "in" ? "pos" : ""}">${i.kind === "in" ? "+" : "−"}${fmt(i.kind === "in" || !mine(i) ? i.amount : mine(i)).replace("R$", "").trim()}</span><em class="${sc}">${st}</em></span></button>`; }).join("") || `<p class="hint" style="padding:8px 16px 14px">Nada lançado ainda.</p>`}</div></section>
       <div class="hm-tools">${tools.map(([k, ic, t]) => `<button type="button" data-hgo="${k}" class="${k === "arch" ? "m-only" : ""}">${ico(ic)}<span>${t}</span>${k === "review" && nRev ? `<em>${nRev}</em>` : ""}</button>`).join("")}</div>`;    // redesenhar o Início troca os elementos da faixa escura: marca de novo o que fica sobre ela (texto claro)
@@ -4375,6 +4451,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const k = g.dataset.hgo;
     if (k === "search") return $("srchBtn").click();
     if (k === "add") return $("fab").click();
+    if (k === "cats") return openCatDlg();
+    if (k === "dcats") { state.month = shiftMonth(salaryMonthOf(today0()), 1); state.mTab = "gastos"; return setView("month"); }
     if (k === "settings") return $("settingsBtn").click();
     if (k === "review") { renderReviewList(); return $("revDlg").showModal(); }
     if (k === "log") return openLog();
@@ -4388,8 +4466,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     state.month = shiftMonth(salaryMonthOf(today0()), 1); setView("month");
     const tile = document.querySelector(`#viewMonth [data-open="${k === "bills" ? "hBills" : "hRes"}"]`); if (tile) setTimeout(() => tile.click(), 60);
   });
-  const onData = (months) => { state.months = months; render(); linkSoon(); };
-  const onSettings = (s) => { state.settings = s || {}; baseCache.clear(); render(); };
+  const onData = (months) => { state.months = months; render(); linkSoon(); setTimeout(autoCategorize, 800); };
+  let settingsLoaded = false;
+  const onSettings = (s) => { state.settings = s || {}; settingsLoaded = true; baseCache.clear(); render(); setTimeout(autoCategorize, 800); };
   render();
   LCVault.boot({ onData, onSettings, onStatus: setSync }).then((s) => {
     store = s;

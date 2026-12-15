@@ -800,6 +800,28 @@ dialog.ask .rep { text-align: center; }
 #syncOut .rc-sec h3 { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); color: var(--ink); font-weight: 700; margin: 10px 0 4px; line-height: 1.35; }
 #syncOut .rc-sec > details > summary { padding: 8px 0; }
 .cf-foot { margin-top: 10px; text-align: center; }
+.cf-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 9px; padding: 8px 12px; border-radius: 12px; }
+.cf-strip.ok { background: color-mix(in srgb, #10b981 12%, var(--sheet)); } .cf-strip.no { background: color-mix(in srgb, #f59e0b 13%, var(--sheet)); }
+.cf-strip .cf-si { width: 22px; height: 22px; font-size: 12px; } .cf-strip .cf-si svg { width: 13px; height: 13px; }
+.cf-strip.ok .cf-si { background: #10b981; } .cf-strip.no .cf-si { background: #f59e0b; }
+.cf-strip b { font-size: var(--fs-sm); } .cf-strip small { font-size: 11px; color: var(--muted); }
+.cf-seg { display: flex; gap: 3px; padding: 3px; margin-top: 8px; border-radius: 12px; background: var(--sheet-2); }
+.cf-seg button { all: unset; flex: 1; text-align: center; cursor: pointer; padding: 6px 4px; border-radius: 9px; font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.cf-seg button[aria-selected="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); } .cf-seg button:disabled { opacity: .45; cursor: default; }
+.cf-list { padding: 0 2px; }
+.cf-fi { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cf-dir { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none; align-self: flex-start; margin-top: 2px; }
+.cf-dir svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cf-dir.g { color: #16a34a; background: color-mix(in srgb, #10b981 14%, transparent); } .cf-dir.o { color: #ea580c; background: color-mix(in srgb, #f97316 14%, transparent); } .cf-dir.v { color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); }
+.cf-tx { flex: 1; min-width: 0; display: grid; gap: 1px; } .cf-tx b { font-size: var(--fs-sm); font-weight: 600; overflow-wrap: anywhere; } .cf-tx small { font-size: 10.5px; color: var(--muted); }
+.cf-vs { font-weight: 500; color: var(--muted); }
+.cf-v { font-weight: 800; font-size: var(--fs-sm); white-space: nowrap; align-self: flex-start; margin-top: 4px; }
+.cf-mini { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; }
+.cf-mini .btn { padding: 4px 10px; font-size: 11px; min-height: 0; border-radius: 8px; box-shadow: none; }
+.cf-mini .cf-sel { flex: 0 1 150px; width: 150px; min-width: 0; max-width: 150px; padding: 4px 8px; font-size: 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); }
+.cf-mini .cf-x { width: 26px; height: 26px; }
+.cf-bulk { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 4px; } .cf-bulk .rn-bt { min-height: 34px; padding: 6px 12px; font-size: 12px; border-radius: 10px; } .cf-bulk .rn-bt svg { width: 14px; height: 14px; }
+.cf-ok { margin-top: 8px; } .cf-ok summary { cursor: pointer; font-size: var(--fs-xs); font-weight: 700; color: var(--muted); padding: 6px 2px; }
 #syncOut .rc-row { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 4px 10px; padding: 7px 0; }
 #syncOut .rc-row .dchip { width: 32px; padding: 2px 0; font-size: 10px; line-height: 1.15; } #syncOut .rc-row .dchip b { font-size: 12px; }
 #syncOut .rc-row .name { font-size: var(--fs-sm); } #syncOut .rc-row .val { font-size: var(--fs-sm); }
@@ -3330,7 +3352,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     }
     return { ok, doubt, onlyMine: A.map(x => x.r), onlyTheirs: B.map(x => x.r) };
   }
-  let syncData = null, syncQ = null, syncSum = null;
+  let syncData = null, syncQ = null, syncSum = null, syncTab = null;
   $("syncGo").addEventListener("click", () => {
     const m = /FINANCE-ACERTO:([A-Za-z0-9+/=]+)/.exec($("syncIn").value.replace(/\s+/g, ""));
     if (!m) { $("syncOut").innerHTML = `<p class="msg">Não achei o código. Cole a mensagem inteira que chegou.</p>`; return; }
@@ -3364,15 +3386,12 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const del = (x) => `<button class="sq-del cf-x" type="button" data-sync-ign="${esc(ignKey(x))}" title="Já está certo: tirar das diferenças" aria-label="Excluir das diferenças"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
     const netMine = B.net, netTheirs = sum(inM(keep(syncData.b))) - sum(inM(keep(syncData.a)));
     const r = (row, act) => `<div class="rc-row"><span class="dchip"><b>${row[0].slice(8, 10)}</b>${MES3[+row[0].slice(5, 7) - 1]}</span><div><div class="name">${esc(row[1])}</div></div><span class="val num">${fmt(row[2])}</span>${act || ""}</div>`;
-    const same = Math.abs(netMine - netTheirs) < 1, side = (t, v) => `<div><span>${t}</span><b class="num">${fmt(Math.abs(v))}</b><small>${v > 0 ? `${esc(other)} te deve` : v < 0 ? "você deve" : "quites"}</small></div>`;
-    let h = `<div class="rc-sum">${side("Seu app", netMine)}<i class="rc-eq ${same ? "ok" : "no"}" title="${same ? "Os valores batem" : "Os valores são diferentes"}">${same ? "=" : "≠"}</i>${side(`App de ${esc(other)}`, netTheirs)}</div>`;
     const allOk = !s1.onlyMine.length && !s1.onlyTheirs.length && !s2.onlyMine.length && !s2.onlyTheirs.length;
     // perguntas: valores parecidos ("é a mesma coisa?") e itens só do outro lado ("já está no seu app?")
     const doubts = [...s1.doubt.map(d => [...d, "owe"]), ...s2.doubt.map(d => [...d, "his"])];
     const asked = new Set(doubts.map(d => rowKey(d[1]))), askedM = new Set(doubts.map(d => rowKey(d[0])));
     const om1 = s1.onlyMine.filter(x => !askedM.has(rowKey(x))), om2 = s2.onlyMine.filter(x => !askedM.has(rowKey(x))), ot2 = s2.onlyTheirs.filter(x => !asked.has(rowKey(x)));
     syncQ = { doubts, mineLeft: { owe: s1.left, his: s2.left } };
-    if (doubts.length) h += `<div class="rc-sec"><h3>É a mesma coisa? (${doubts.length})</h3>${doubts.map(([m, t], k) => `<div class="sync-q"><p>No seu app: <b>${esc(m[1])}</b> ${fmt(m[2])} (${m[0].slice(8, 10)}/${m[0].slice(5, 7)})<br>No app de ${esc(other)}: <b>${esc(t[1])}</b> ${fmt(t[2])} (${t[0].slice(8, 10)}/${t[0].slice(5, 7)})</p><div class="row"><button class="btn small primary" type="button" data-sq-yes="${k}">Sim, é a mesma</button><button class="btn small" type="button" data-sq-no="${k}">Não</button></div></div>`).join("")}</div>`;
     const onlyT = s1.onlyTheirs.filter(x => !asked.has(rowKey(x)));
     // opções: primeiro os seus itens ainda sem par; depois qualquer lançamento seu perto da data, com o valor mais parecido primeiro
     const optsFor = (x, left) => {
@@ -3383,20 +3402,40 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       const b = more.slice(0, 40).map(({ i, ym, d }) => `<option value="x${ym}|${i.id}">${esc(cleanInstDesc(i.desc))} · ${fmt(i.amount)} (${pad(d.getDate())}/${pad(d.getMonth() + 1)})</option>`).join("");
       return (a ? `<optgroup label="Sem par no acerto">${a}</optgroup>` : "") + (b ? `<optgroup label="Outros lançamentos">${b}</optgroup>` : "");
     };
-    if (onlyT.length) h += `<div class="rc-sec"><h3>${esc(other)} diz que você deve. Já está no seu app? (${onlyT.length})</h3>${onlyT.map(x => { const k = s1.onlyTheirs.indexOf(x); return r(x, `<div class="row"><select class="sq-pick" data-sq-pick="${k}"><option value="">Já está, é este…</option>${optsFor(x, s1.left)}</select><button class="btn small primary" type="button" data-sync-owe="${k}">Não está: anotar que eu devo</button>${del(x)}</div>`); }).join("")}</div>`;
-    if (om1.length) h += `<div class="rc-sec"><h3>Você anotou que deve, e não está no app de ${esc(other)} (${om1.length})</h3>${om1.map(x => r(x, del(x))).join("")}<p class="hint">Avise ${esc(other)} para lançar como dividido com você, ou confira se já foi pago.</p></div>`;
-    if (om2.length) h += `<div class="rc-sec"><h3>${esc(other)} te deve no seu app, mas não no app de ${esc(other)} (${om2.length})</h3>${om2.map(x => r(x, del(x))).join("")}<p class="hint">Mande para ${esc(other)} conferir: pode faltar lançar do lado de ${esc(other)}.</p></div>`;
-    if (ot2.length) h += `<div class="rc-sec"><h3>${esc(other)} diz que te deve. Já está no seu app? (${ot2.length})</h3>${ot2.map(x => { const k = s2.onlyTheirs.indexOf(x); return r(x, `<div class="row"><select class="sq-pick" data-sq-pick2="${k}"><option value="">Já está, é este…</option>${optsFor(x, s2.left)}</select><button class="btn small primary" type="button" data-sync-his="${k}">Não está: incluir o gasto</button>${del(x)}</div>`); }).join("")}<p class="hint">"Incluir" lança o gasto no débito, na data de ${esc(other)}, como tudo de ${esc(other)}: entra no que ${esc(other)} te deve e não muda a sua sobra.</p></div>`;
-    const okN = s1.ok.length + s2.ok.length;
-    const okR = [...new Map([...s1.ok, ...s2.ok].map(([a]) => [rowKey(a), a])).values()];
-    if (okN) h += `<div class="rc-sec"><details><summary>Bateram (${okR.length})</summary>${okR.map(x => r(x)).join("")}</details></div>`;
-    if (ign.size) h += `<p class="hint">${ign.size} diferença${ign.size > 1 ? "s excluídas" : " excluída"} · <button class="linkbtn" type="button" data-sync-unign>mostrar de novo</button></p>`;
-    h += `<p class="hint cf-foot">Dados de ${esc(other)} de ${ddmm(new Date(syncData.at + "T00:00"))}.</p>`;
-    syncData._only = s1.onlyTheirs; syncData._only2 = s2.onlyTheirs;
-    // resumo para o "Saldo com": quantas diferenças ainda faltam resolver com o app da outra pessoa
     const nDiff = allOk ? 0 : doubts.length + onlyT.length + om1.length + om2.length + ot2.length;
-    h = (allOk ? `<div class="cf-status ok"><span class="cf-si">${rnIco("ok")}</span><div><b>Os dois apps batem</b><small>${netMine ? `${netMine > 0 ? `${esc(other)} te paga` : `Você paga a ${esc(other)}`} ${fmt(Math.abs(netMine))} e fica tudo certo.` : "Vocês estão quites."}</small></div></div>`
-      : `<div class="cf-status no"><span class="cf-si">${nDiff || "!"}</span><div><b>${nDiff ? `${nDiff} ${nDiff === 1 ? "diferença" : "diferenças"} para conferir` : "Os totais não batem"}</b><small>Resolva abaixo o que está só em um dos apps.</small></div></div>`) + `<p class="cf-per">${pick}</p>` + h;
+    // faixa fina: quantas diferenças e o saldo de cada app
+    const tot = (v) => `${fmt(Math.abs(v))}${v < 0 ? " (você deve)" : ""}`;
+    let h = allOk ? `<div class="cf-strip ok"><span class="cf-si">${rnIco("ok")}</span><b>Os dois apps batem</b><small>${netMine ? `${netMine > 0 ? `${esc(other)} te paga` : `Você paga a ${esc(other)}`} ${fmt(Math.abs(netMine))}` : "Vocês estão quites"}</small></div>`
+      : `<div class="cf-strip no"><span class="cf-si">${nDiff || "!"}</span><b>${nDiff ? `${nDiff} ${nDiff === 1 ? "diferença" : "diferenças"} para conferir` : "Os totais não batem"}</b><small>Seu app ${tot(netMine)} · ${esc(other)} ${tot(netTheirs)}</small></div>`;
+    h += `<p class="cf-per">${pick}</p>`;
+    const dd = (row) => `${row[0].slice(8, 10)} ${MES3[+row[0].slice(5, 7) - 1]}`;
+    const arrow = (up, c) => `<span class="cf-dir ${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${up ? "M12 19V5M5 12l7-7 7 7" : "M12 5v14M5 12l7 7 7-7"}"/></svg></span>`;
+    const fi = (row, up, c, meta, act) => `<div class="cf-fi">${arrow(up, c)}<div class="cf-tx"><b>${esc(row[1])}</b><small>${dd(row)} · ${meta}</small>${act ? `<div class="cf-mini">${act}</div>` : ""}</div><span class="cf-v num">${fmt(row[2])}</span>${act ? "" : del(row)}</div>`;
+    const pickSel = (attr, x, left) => `<select class="sq-pick cf-sel" ${attr}><option value="">Já está, é…</option>${optsFor(x, left)}</select>`;
+    const tabs = [
+      ["his", `Falta no ${esc(other)}`, om1.length + om2.length],
+      ["mine", "Falta no meu", onlyT.length + ot2.length],
+      ["dup", "Parecidos", doubts.length]];
+    if (!tabs.some(t => t[0] === syncTab && t[2])) syncTab = (tabs.find(t => t[2]) || tabs[0])[0];
+    if (!allOk || doubts.length) {
+      h += `<div class="cf-seg" role="tablist">${tabs.map(([k, t, n]) => `<button type="button" role="tab" data-stab="${k}" aria-selected="${syncTab === k}"${n ? "" : " disabled"}>${t} · ${n}</button>`).join("")}</div><div class="cf-list">`;
+      if (syncTab === "his") {
+        h += om2.map(x => fi(x, true, "g", `${esc(other)} te deve`)).join("") + om1.map(x => fi(x, false, "o", "você deve")).join("");
+        h += `<div class="cf-bulk"><button class="rn-bt p" type="button" data-sync-send>${rnIco("chat")}Mandar p/ ${esc(other)}</button><button class="rn-bt g" type="button" data-sync-allok>Marcar como certos</button></div>`;
+      } else if (syncTab === "mine") {
+        h += ot2.map(x => { const k = s2.onlyTheirs.indexOf(x); return fi(x, true, "v", `${esc(other)} diz que te deve`, `<button class="btn small primary" type="button" data-sync-his="${k}">Incluir</button>${pickSel(`data-sq-pick2="${k}"`, x, s2.left)}${del(x)}`); }).join("");
+        h += onlyT.map(x => { const k = s1.onlyTheirs.indexOf(x); return fi(x, false, "o", `${esc(other)} diz que você deve`, `<button class="btn small primary" type="button" data-sync-owe="${k}">Anotar que devo</button>${pickSel(`data-sq-pick="${k}"`, x, s1.left)}${del(x)}`); }).join("");
+      } else {
+        h += doubts.map(([m, t], k) => `<div class="cf-fi"><span class="cf-dir v" style="font-weight:800;font-size:13px">?</span><div class="cf-tx"><b>${esc(m[1])} <span class="cf-vs">e</span> ${esc(t[1])}</b><small>Seu app ${fmt(m[2])} (${dd(m)}) · ${esc(other)} ${fmt(t[2])} (${dd(t)})</small><div class="cf-mini"><button class="btn small primary" type="button" data-sq-yes="${k}">É a mesma</button><button class="btn small" type="button" data-sq-no="${k}">Não é</button></div></div></div>`).join("");
+      }
+      h += `</div>`;
+    }
+    const okR = [...new Map([...s1.ok, ...s2.ok].map(([a]) => [rowKey(a), a])).values()];
+    if (okR.length) h += `<details class="cf-ok"><summary>Bateram (${okR.length})</summary>${okR.map(x => `<div class="cf-fi"><span class="cf-dir g">${rnIco("ok")}</span><div class="cf-tx"><b>${esc(x[1])}</b><small>${dd(x)}</small></div><span class="cf-v num">${fmt(x[2])}</span></div>`).join("")}</details>`;
+    if (ign.size) h += `<p class="hint cf-foot">${ign.size} diferença${ign.size > 1 ? "s excluídas" : " excluída"} · <button class="linkbtn" type="button" data-sync-unign>mostrar de novo</button></p>`;
+    h += `<p class="hint cf-foot">Dados de ${esc(other)} de ${ddmm(new Date(syncData.at + "T00:00"))}.</p>`;
+    syncData._only = s1.onlyTheirs; syncData._only2 = s2.onlyTheirs; syncData._send = [...om2.map(x => [x, "você me deve"]), ...om1.map(x => [x, "eu te devo"])]; syncData._sendAll = [...om1, ...om2];
+    // resumo para o "Saldo com": quantas diferenças ainda faltam resolver com o app da outra pessoa
     syncSum = { n: allOk ? 0 : doubts.length + onlyT.length + om1.length + om2.length + ot2.length, m: all ? null : syncM, ts: syncData.ts || null };
     if ($("balBox")) renderBalance();
     if (state.view === "home") renderHome();
@@ -3416,6 +3455,18 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const y = e.target.closest("[data-sq-yes]"), n = e.target.closest("[data-sq-no]");
     if (y) { const [m, t] = syncQ.doubts[+y.dataset.sqYes]; remember("syncPairs", m, t); toast("Certo, é o mesmo lançamento."); return; }
     if (n) { const [m, t] = syncQ.doubts[+n.dataset.sqNo]; remember("syncNot", m, t); return; }
+    const st = e.target.closest("[data-stab]"); if (st) { syncTab = st.dataset.stab; renderSync(); return; }
+    if (e.target.closest("[data-sync-send]") && syncData) {
+      const text = `Oi! No meu app estão estes itens do acerto que não aparecem no seu:\n${syncData._send.map(([x, t]) => `• ${x[0].slice(8, 10)}/${x[0].slice(5, 7)} ${x[1]}: ${fmt(x[2])} (${t})`).join("\n")}\nPode conferir e lançar? 🙂`;
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) navigator.share({ text }).catch(() => {}); else open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+      return;
+    }
+    if (e.target.closest("[data-sync-allok]") && syncData && store) {
+      const before = state.settings.syncIgnore || [];
+      await store.putSettings({ ...state.settings, syncIgnore: [...before, ...syncData._sendAll.map(ignKey)] }); setTimeout(renderSync, 200);
+      toast("Marcados como certos.", async () => { await store.putSettings({ ...state.settings, syncIgnore: before }); setTimeout(renderSync, 200); });
+      return;
+    }
     const ig = e.target.closest("[data-sync-ign]"), ui = e.target.closest("[data-sync-unign]");
     if ((ig || ui) && store) { await store.putSettings({ ...state.settings, syncIgnore: ui ? [] : [...(state.settings.syncIgnore || []), ig.dataset.syncIgn] }); if (ig) toast("Diferença excluída."); setTimeout(renderSync, 200); return; }
     const hb = e.target.closest("[data-sync-his]");

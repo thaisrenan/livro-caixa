@@ -759,6 +759,55 @@ dialog.ask .rep { text-align: center; }
   .rn-arrow { max-width: 200px; } .rn-when { margin-left: 6px; }
   .rn-tabs { margin-top: 24px; }
 }
+/* conferir com a outra pessoa */
+.cf-card { position: relative; overflow: hidden; isolation: isolate; padding: 16px; border-radius: 20px; background: var(--sheet); border: 1px solid var(--rule); display: grid; gap: 10px; }
+.cf-intro { padding: 20px 18px; border-color: color-mix(in srgb, var(--accent) 20%, var(--rule)); }
+.cf-intro::before { content: ""; position: absolute; z-index: -1; top: -120px; right: -90px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, #a78bfa 40%, transparent) 0, transparent 70%); }
+.cf-intro p { margin: -4px 0 0; font-size: var(--fs-sm); color: var(--muted); line-height: 1.45; }
+.cf-t { font-size: 17px; letter-spacing: -.02em; }
+.cf-pair { display: inline-flex; align-items: center; } .cf-pair .rn-av { width: 34px; height: 34px; font-size: 13px; }
+.cf-link { width: 34px; height: 2px; margin: 0 -2px; background: repeating-linear-gradient(90deg, var(--muted) 0 4px, transparent 4px 8px); opacity: .5; }
+.cf-pair.live .cf-link { opacity: 1; background: linear-gradient(90deg, #8b5cf6, #22d3ee); height: 3px; border-radius: 3px; }
+.cf-on .cf-pair .rn-av { width: 30px; height: 30px; font-size: 12px; } .cf-on .cf-link { width: 18px; }
+.cf-ben { list-style: none; margin: 2px 0; padding: 0; display: grid; gap: 8px; }
+.cf-ben li { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); }
+.cf-ben svg { width: 16px; height: 16px; padding: 7px; box-sizing: content-box; border-radius: 10px; flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.cf-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.cf-inv { justify-self: center; font-size: var(--fs-sm); }
+.cf-top { display: flex; align-items: center; gap: 12px; }
+.cf-who { flex: 1; min-width: 0; display: grid; gap: 1px; } .cf-who b { font-size: var(--fs-md); } .cf-who small { font-size: var(--fs-xs); color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.cf-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px color-mix(in srgb, #10b981 22%, transparent); flex: none; }
+.cf-on.off .cf-dot { background: var(--warn); box-shadow: none; }
+.cf-ib { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; list-style: none; flex: none; }
+.cf-ib::-webkit-details-marker { display: none; } .cf-ib:hover { background: var(--sheet-2); }
+.cf-ib svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cf-more { position: relative; } .cf-menu { position: absolute; right: 0; top: 42px; z-index: 5; min-width: 210px; padding: 6px; border-radius: 14px; background: var(--sheet); border: 1px solid var(--rule); box-shadow: 0 12px 32px rgba(0,0,0,.16); display: grid; }
+.cf-menu button { all: unset; cursor: pointer; padding: 10px 12px; border-radius: 9px; font-size: var(--fs-sm); font-weight: 600; } .cf-menu button:hover { background: var(--sheet-2); } .cf-menu .danger { color: var(--out); }
+.cf-card:has(.cf-more[open]) { overflow: visible; }
+.cf-status { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; }
+.cf-status.ok { background: color-mix(in srgb, #10b981 12%, var(--sheet)); } .cf-status.no { background: color-mix(in srgb, #f59e0b 13%, var(--sheet)); }
+.cf-si { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; font-weight: 800; font-size: 15px; }
+.cf-status.ok .cf-si { background: #10b981; } .cf-status.no .cf-si { background: #f59e0b; }
+.cf-si svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cf-status div { display: grid; gap: 2px; } .cf-status b { font-size: var(--fs-md); } .cf-status small { font-size: var(--fs-xs); color: var(--muted); line-height: 1.4; }
+.cf-per { margin: 2px 2px 0; font-size: var(--fs-xs); color: var(--muted); }
+#syncOut .rc-sum { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; margin: 8px 0 4px; }
+#syncOut .rc-sum > div { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 11px 12px; }
+#syncOut .rc-sum b { font-size: 1.05rem; font-weight: 800; letter-spacing: -.02em; } #syncOut .rc-sum small { font-size: 11px; color: var(--muted); }
+.rc-eq { font-style: normal; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+.rc-eq.ok { color: #0e9f5a; background: color-mix(in srgb, #10b981 15%, transparent); } .rc-eq.no { color: #b45309; background: color-mix(in srgb, #f59e0b 18%, transparent); }
+#syncOut .rc-sec { margin-top: 10px; padding: 4px 14px 6px; border-radius: 16px; background: var(--sheet); border: 1px solid var(--rule); }
+#syncOut .rc-sec h3 { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); color: var(--ink); font-weight: 700; margin: 10px 0 4px; line-height: 1.35; }
+#syncOut .rc-sec > details > summary { padding: 8px 0; }
+.cf-foot { margin-top: 10px; text-align: center; }
+#viewPartner details.how#syncManual { margin: 2px 0 0; }
+#viewPartner .sync-box:has(.cf-on) #syncManual { order: 3; margin-top: 6px; }
+.rc-eq { width: 30px !important; height: 30px !important; font-size: 17px !important; }
+@media (min-width: 1000px) {
+  #viewPartner .sync-box:has(#syncOut:not(:empty)) { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  #viewPartner .sync-box:has(#syncOut:not(:empty)) #syncOut { grid-column: 2; grid-row: 1 / span 3; }
+  #viewPartner .sync-box:not(:has(#syncOut:not(:empty))) > * { max-width: 560px; }
+}
 @media (max-width: 759px) { #viewPartner > section:first-child > .block-head { display: none; } #viewPartner > section:first-child { padding-top: 4px; } }
 .bal-net { display: grid; gap: 1px; padding: 4px 0 8px; }
 .bal-net b { font-family: var(--font-display); font-size: 1.65rem; letter-spacing: -.03em; line-height: 1.15; }
@@ -1444,7 +1493,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     <div class="row rn-foot"><button class="btn" id="oweAdd" type="button">+ O que eu devo</button><button class="btn" id="reportBtn" type="button">Copiar resumo</button><button class="btn" id="reportPdf" type="button">Baixar PDF</button></div>
   </section>
 
-  <section class="block" aria-labelledby="hSync">
+  <section class="block full" aria-labelledby="hSync">
     <div class="block-head"><h2 id="hSync">Conferir com a outra pessoa</h2></div>
     <div class="sync-box">
       <div class="link-box" id="linkBox"></div>
@@ -3277,6 +3326,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     try { syncData = JSON.parse(b64d(m[1])); } catch (e) { $("syncOut").innerHTML = `<p class="msg">Esse código está incompleto. Peça para mandar de novo.</p>`; return; }
     renderSync();
   });
+  const RN_IC = { ok: '<path d="M20 6 9 17l-5-5"/>', chat: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.6-5.6A8.4 8.4 0 1 1 21 11.5z"/>', part: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>', hist: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>' };
+  const rnIco = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${RN_IC[k]}</svg>`;
+  const ini = (n) => (String(n || "?").trim()[0] || "?").toUpperCase();
   function renderSync() {
     if (!syncData) return;
     // as exclusões antigas eram por mês do lançamento; com a comparação por salário, recomeçam do zero (uma vez)
@@ -3297,13 +3349,13 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const s1 = fin(matchLists(nearM(keep(me.iOwe)), inM(keep(syncData.a)))), s2 = fin(matchLists(nearM(keep(me.owesMe)), inM(keep(syncData.b))));
     const shown = (st) => [...new Set([...st.onlyMine.filter(inMine), ...st.ok.map(([a]) => a), ...st.doubt.map(([a]) => a)])];
     const mLabel = (m) => `${MES3[+m.slice(5) - 1]}${m.slice(0, 4) !== curM.slice(0, 4) ? " " + m.slice(2, 4) : ""}`;
-    const pick = `<p class="hint sync-per">Comparando ${B.open ? `tudo em aberto até ${ddmm(hi)}` : `o salário de ${ddmm(hi)}`} (o mesmo do acerto ao lado).</p>`;
+    const pick = `${B.open ? `Em aberto até ${ddmm(hi)}` : `Salário de ${ddmm(hi)}`}, o mesmo período do acerto acima`;
     const del = (x) => `<button class="btn small sq-del" type="button" data-sync-ign="${esc(ignKey(x))}" title="Já está certo: tirar das diferenças">Excluir</button>`;
     const netMine = B.net, netTheirs = sum(inM(keep(syncData.b))) - sum(inM(keep(syncData.a)));
     const r = (row, act) => `<div class="rc-row"><span class="dchip"><b>${row[0].slice(8, 10)}</b>${MES3[+row[0].slice(5, 7) - 1]}</span><div><div class="name">${esc(row[1])}</div></div><span class="val num">${fmt(row[2])}</span>${act || ""}</div>`;
-    let h = pick + `<div class="rc-sum"><div><span>Pelo seu app</span><b class="num">${netMine >= 0 ? `${esc(other)} te deve` : "você deve"} ${fmt(Math.abs(netMine))}</b></div><div><span>Pelo app de ${esc(other)}</span><b class="num">${netTheirs >= 0 ? `${esc(other)} te deve` : "você deve"} ${fmt(Math.abs(netTheirs))}</b></div></div>`;
+    const same = Math.abs(netMine - netTheirs) < 1, side = (t, v) => `<div><span>${t}</span><b class="num">${fmt(Math.abs(v))}</b><small>${v > 0 ? `${esc(other)} te deve` : v < 0 ? "você deve" : "quites"}</small></div>`;
+    let h = `<div class="rc-sum">${side("Seu app", netMine)}<i class="rc-eq ${same ? "ok" : "no"}" title="${same ? "Os valores batem" : "Os valores são diferentes"}">${same ? "=" : "≠"}</i>${side(`App de ${esc(other)}`, netTheirs)}</div>`;
     const allOk = !s1.onlyMine.length && !s1.onlyTheirs.length && !s2.onlyMine.length && !s2.onlyTheirs.length;
-    h += allOk ? `<div class="rc-ok">✓ Os dois apps batem. ${netMine ? `${netMine > 0 ? `${esc(other)} te paga` : `Você paga a ${esc(other)}`} ${fmt(Math.abs(netMine))} e fica tudo certo.` : "Vocês estão quites."}</div>` : `<div class="rc-diff">Há diferenças. Veja abaixo o que está só em um dos apps.</div>`;
     // perguntas: valores parecidos ("é a mesma coisa?") e itens só do outro lado ("já está no seu app?")
     const doubts = [...s1.doubt.map(d => [...d, "owe"]), ...s2.doubt.map(d => [...d, "his"])];
     const asked = new Set(doubts.map(d => rowKey(d[1]))), askedM = new Set(doubts.map(d => rowKey(d[0])));
@@ -3328,9 +3380,12 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const okR = [...new Map([...s1.ok, ...s2.ok].map(([a]) => [rowKey(a), a])).values()];
     if (okN) h += `<div class="rc-sec"><details><summary>Bateram (${okR.length})</summary>${okR.map(x => r(x)).join("")}</details></div>`;
     if (ign.size) h += `<p class="hint">${ign.size} diferença${ign.size > 1 ? "s excluídas" : " excluída"} · <button class="linkbtn" type="button" data-sync-unign>mostrar de novo</button></p>`;
-    h += `<p class="hint">Código de ${esc(other)} gerado em ${ddmm(new Date(syncData.at + "T00:00"))}.</p>`;
+    h += `<p class="hint cf-foot">Dados de ${esc(other)} de ${ddmm(new Date(syncData.at + "T00:00"))}.</p>`;
     syncData._only = s1.onlyTheirs; syncData._only2 = s2.onlyTheirs;
     // resumo para o "Saldo com": quantas diferenças ainda faltam resolver com o app da outra pessoa
+    const nDiff = allOk ? 0 : doubts.length + onlyT.length + om1.length + om2.length + ot2.length;
+    h = (allOk ? `<div class="cf-status ok"><span class="cf-si">${rnIco("ok")}</span><div><b>Os dois apps batem</b><small>${netMine ? `${netMine > 0 ? `${esc(other)} te paga` : `Você paga a ${esc(other)}`} ${fmt(Math.abs(netMine))} e fica tudo certo.` : "Vocês estão quites."}</small></div></div>`
+      : `<div class="cf-status no"><span class="cf-si">${nDiff || "!"}</span><div><b>${nDiff ? `${nDiff} ${nDiff === 1 ? "diferença" : "diferenças"} para conferir` : "Os totais não batem"}</b><small>Resolva abaixo o que está só em um dos apps.</small></div></div>`) + `<p class="cf-per">${pick}</p>` + h;
     syncSum = { n: allOk ? 0 : doubts.length + onlyT.length + om1.length + om2.length + ot2.length, m: all ? null : syncM, ts: syncData.ts || null };
     if ($("balBox")) renderBalance();
     if (state.view === "home") renderHome();
@@ -3390,15 +3445,21 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const restore = () => { if (keep && $("lkStep") && (keep.linked === !!link() || /lk-code/.test(keep.html))) { $("lkStep").innerHTML = keep.html; if (keep.text) $("lkStep").dataset.text = keep.text; } };
     setTimeout(restore, 0);
     const L0 = link(), n = P();
+    const meN = profile().name || (store && store.account()) || "Você";
+    const pair = (live) => `<span class="cf-pair${live ? " live" : ""}"><span class="rn-av m">${esc(ini(meN))}</span><span class="cf-link"></span><span class="rn-av p">${esc(ini(n))}</span></span>`;
     if (!L0) {
-      $("linkBox").innerHTML = `<div class="lk-card"><b>Conectar com ${esc(n)}</b><p>Os dois apps comparam o acerto sozinhos. Só o resumo é compartilhado, criptografado.</p>
-        <div class="row"><button class="btn small primary" type="button" data-lk="new">Criar conexão</button><button class="btn small" type="button" data-lk="join">Tenho um código</button><button class="btn small" type="button" id="inviteCopy2">${esc(n)} não usa o app? Convidar</button></div>
+      $("linkBox").innerHTML = `<div class="cf-card cf-intro">${pair(false)}<b class="cf-t">Conecte o seu app ao de ${esc(n)}</b><p>Os dois apps comparam o acerto sozinhos e mostram só o que não bate.</p>
+        <ul class="cf-ben"><li>${rnIco("ok")}Confere item por item, sem trocar mensagens</li><li>${rnIco("chat")}Avisa quando algo falta de um dos lados</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Só o resumo do acerto é compartilhado, criptografado</li></ul>
+        <div class="cf-acts"><button class="rn-bt p" type="button" data-lk="new">Criar conexão</button><button class="rn-bt g" type="button" data-lk="join">Tenho um código</button></div>
+        <button class="linkbtn cf-inv" type="button" id="inviteCopy2">${esc(n)} ainda não usa o app? Convidar</button>
         <div id="lkStep"></div></div>`;
       return;
     }
     const when = other && other.ts ? Math.round((Date.now() - other.ts) / 60000) : null;
-    $("linkBox").innerHTML = `<div class="lk-card on"><b>Conectado com ${esc(L0.with || n)}</b><p>${failed ? "Sem internet agora: mostrando o último acerto conferido." : other ? `Acerto de ${esc(other.n || n)} atualizado ${when < 2 ? "agora" : when < 60 ? `há ${when} min` : when < 1440 ? `há ${Math.round(when / 60)} h` : `em ${ddmm(new Date(other.at + "T00:00"))}`}.` : `Esperando ${esc(n)} abrir o app depois de conectar.`}</p>
-      <div class="row"><button class="btn small" type="button" data-lk="refresh">Atualizar</button><button class="btn small" type="button" data-lk="show">Mostrar código de novo</button><button class="btn small danger" type="button" data-lk="off">Desconectar</button></div><div id="lkStep"></div></div>`;
+    const sub = failed ? "Sem internet agora: mostrando o último acerto conferido." : other ? `Atualizado ${when < 2 ? "agora" : when < 60 ? `há ${when} min` : when < 1440 ? `há ${Math.round(when / 60)} h` : `em ${ddmm(new Date(other.at + "T00:00"))}`}` : `Esperando ${esc(n)} abrir o app depois de conectar.`;
+    $("linkBox").innerHTML = `<div class="cf-card cf-on${failed ? " off" : ""}"><div class="cf-top">${pair(!failed && !!other)}<div class="cf-who"><b>Conectado com ${esc(L0.with || n)}</b><small><i class="cf-dot"></i>${sub}</small></div>
+      <button class="cf-ib" type="button" data-lk="refresh" title="Atualizar" aria-label="Atualizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+      <details class="cf-more"><summary class="cf-ib" title="Mais opções" aria-label="Mais opções"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></summary><div class="cf-menu"><button type="button" data-lk="show">Mostrar código de novo</button><button type="button" class="danger" data-lk="off">Desconectar</button></div></details></div><div id="lkStep"></div></div>`;
   }
   function showLinkCode(key) {
     const code = "FINANCE-LINK:" + key, url = location.origin + location.pathname;
@@ -3409,7 +3470,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   }
   $("linkBox").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-lk]"); if (!b || !store) return;
-    const act = b.dataset.lk;
+    const act = b.dataset.lk; const mn = b.closest("details"); if (mn) mn.open = false;
     if (act === "new") { const key = store.newLinkKey(); await store.putSettings({ ...state.settings, link: { key, side: "a", with: P(), at: Date.now() } }); renderLink(null); showLinkCode(key); linkSync(true); return; }
     if (act === "show") { showLinkCode(link().key); return; }
     if (act === "send") { const t = $("lkStep").dataset.text; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else navigator.clipboard.writeText(t).then(() => toast("Código copiado. Cole no WhatsApp."), () => {}); return; }
@@ -3442,9 +3503,6 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     return { L, def, open, M, pay, hisAll, his, owes, pc, groups, myPart, mine, net };
   }
   let balTab = "his", balArm = 0;
-  const RN_IC = { ok: '<path d="M20 6 9 17l-5-5"/>', chat: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.6-5.6A8.4 8.4 0 1 1 21 11.5z"/>', part: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>', hist: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>' };
-  const rnIco = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${RN_IC[k]}</svg>`;
-  const ini = (n) => (String(n || "?").trim()[0] || "?").toUpperCase();
   function renderBalance() {
     const { L, def, open, M, pay, hisAll, his, owes, pc, groups, myPart, mine, net } = balData(balM);
     // salários que já passaram só aparecem enquanto tiverem algo sem pagar (de um lado ou do outro)

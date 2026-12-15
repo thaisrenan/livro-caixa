@@ -903,6 +903,23 @@ html:has(.demo-bar) .top { margin-top: 30px; }
 .hm-qa button:active i { transform: scale(.92); }
 .hm-qa button:first-child i { background: var(--grad); color: var(--on-grad); border-color: transparent; }
 .hm-qa .i { width: 21px; height: 21px; }
+.hm-wrap { margin: 14px 0 0; border-radius: 20px; padding: 16px; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 12%, var(--sheet)), var(--sheet) 60%); border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--rule)); animation: up .5s var(--ease) both; }
+.wr-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.wr-h small { display: block; font-size: 0.6875rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.wr-h b { font-size: var(--fs-lg, 1.125rem); font-weight: 800; }
+.wr-x { border: 0; background: none; font-size: 22px; line-height: 1; color: var(--muted); cursor: pointer; padding: 0 4px; }
+.wr-big { display: grid; margin: 12px 0 14px; } .wr-big span { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; }
+.wr-big b { font-size: 2rem; font-weight: 800; letter-spacing: -.02em; color: var(--in); } .wr-big.neg b { color: var(--out); }
+.wr-big small { font-size: var(--fs-sm); color: var(--muted); }
+.wr-k { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wr-k > div { display: grid; gap: 2px; padding: 10px 11px; border-radius: 13px; background: var(--sheet); border: 1px solid var(--rule); min-width: 0; }
+.wr-k span, .wr-l span { font-size: 0.6875rem; font-weight: 700; color: var(--muted); }
+.wr-k b { font-size: var(--fs-md); font-weight: 800; white-space: nowrap; }
+.hm-wrap em { font-style: normal; font-size: 0.6875rem; font-weight: 800; } .hm-wrap em.good { color: var(--in); } .hm-wrap em.bad { color: var(--out); }
+.wr-l { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 10px 2px 0; } .wr-l b { font-size: var(--fs-sm); font-weight: 700; }
+.wr-l + .wr-l { border-top: 1px solid var(--line); margin-top: 10px; }
+.wr-n { margin: 12px 2px 0; font-size: var(--fs-sm); color: var(--ink-2, var(--muted)); }
+.wr-a { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
 .hm-week { margin: 14px 0 0; border: 1px solid var(--rule); border-radius: 18px; padding: 14px; background: var(--sheet); }
 .hm-week .h { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--fs-sm); color: var(--muted); } .hm-week .h > b { font-size: 0.75rem; letter-spacing: .12em; }
 .hm-week .h span b { color: var(--ink); font-size: var(--fs-md); }
@@ -4524,6 +4541,28 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   const catIco = (i) => { const c = fold(`${i.cat || ""} ${i.desc}`); return i.kind === "in" ? "work" : /mercad|padar|feira|super/.test(c) ? "cart" : /saude|farm|medic|drog/.test(c) ? "pill" : /transp|uber|gasol|carro|estacion|pedag|onibus/.test(c) ? "car" : /morad|alug|luz|agua|gas\b|condom|casa|internet/.test(c) ? "casa" : /deliv|restaur|lanch|ifood|pizza|roupa|compra|shop/.test(c) ? "bag" : "gasto"; };
   // limite de gastos do mês: o valor que você definir; sem valor, o salário menos o que quer guardar
   const spendLimit = (v) => state.settings.spendLimit || Math.max(0, v.totIn - (v.plan || 0));
+  // fechamento do mês: nos primeiros dias depois que o mês vira, um resumo do mês que acabou (some ao tocar em Ok)
+  function wrapCard(t0, N0, v) {
+    const F = shiftMonth(N0, -1);
+    if (state.settings.wrapSeen === F || days(v.payday, t0) > 10) return "";
+    const w = monthView(F); if (!w.income.length) return "";
+    const pv = monthView(shiftMonth(F, -1)), mine = (i) => i.amount - (i.renan || 0);
+    const out = (x) => x.myBills + x.mySpent, g = out(w), gp = out(pv);
+    const pc = (a, b) => b > 0 ? Math.round((a - b) / b * 100) : null;
+    const dl = (x, good) => x == null || !x ? "" : `<em class="${(x < 0) === good ? "good" : "bad"}">${x > 0 ? "▲" : "▼"} ${Math.abs(x)}%</em>`;
+    const byCat = (x) => { const c = {}; cycleOut(x).forEach(i => { const m = mine(i); if (m > 0) c[i.cat || "Outros"] = (c[i.cat || "Outros"] || 0) + m; }); return c; };
+    const cw = byCat(w), cp = byCat(pv), top = Object.entries(cw).sort((a, b) => b[1] - a[1])[0];
+    const big = cycleOut(w).filter(i => i.kind === "var").sort((a, b) => mine(b) - mine(a))[0];
+    const mF = monthOnly(F), mP = monthOnly(shiftMonth(F, -1));
+    const sub = w.left > 0 ? (v.carry > 0 ? `passou para ${monthOnly(N0)}` : "ficou na conta") : w.left < 0 ? `faltou: saiu do salário de ${ddmm(v.payday)}` : "fechou no zero";
+    return `<section class="hm-wrap"><div class="wr-h"><span><small>Fechamento do mês</small><b>${mF.replace(/^./, c => c.toUpperCase())} fechou</b></span><button type="button" class="wr-x" data-hgo="wrapok" aria-label="Fechar resumo">×</button></div>
+      <div class="wr-big ${w.left < 0 ? "neg" : ""}"><span>${w.left < 0 ? "Faltou" : "Sobrou"}</span><b class="num">${fmt(Math.abs(w.left))}</b><small>${sub}</small></div>
+      <div class="wr-k"><div><span>Entrou</span><b class="num">${kfmt(w.totIn)}</b></div><div><span>Gastou</span><b class="num">${kfmt(g)}</b>${dl(pc(g, gp), true)}</div><div><span>Guardou</span><b class="num">${kfmt(w.savedPlan || 0)}</b></div></div>
+      ${top ? `<div class="wr-l"><span>Onde mais gastou</span><b>${esc(top[0])} · ${fmt(top[1])}</b>${dl(pc(top[1], cp[top[0]] || 0), true)}</div>` : ""}
+      ${big ? `<div class="wr-l"><span>Maior gasto</span><b>${esc(cleanInstDesc(big.desc))} · ${fmt(mine(big))}</b></div>` : ""}
+      ${gp ? `<p class="wr-n">${g <= gp ? `Você gastou ${fmt(gp - g)} a menos que em ${mP}.` : `Você gastou ${fmt(g - gp)} a mais que em ${mP}.`}</p>` : ""}
+      <div class="wr-a"><button type="button" class="btn small" data-hgo="wrapgo" data-wm="${F}">Ver ${mF}</button><button type="button" class="btn small primary" data-hgo="wrapok">Ok</button></div></section>`;
+  }
   function renderHome() {
     if (!store) { $("viewHome").innerHTML = ""; return; }
     const t0 = today0(), N0 = shiftMonth(salaryMonthOf(t0), 1), v = monthView(N0), daysLeft = Math.max(1, days(t0, v.next)), dg = diagnose();
@@ -4564,6 +4603,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         <div class="hm-kp"><button type="button" data-hgo="limit"><span>${lim - used >= 0 ? "Resta do limite" : "Passou o limite"}</span><b class="num">${kfmt(Math.abs(lim - used))}</b></button><button type="button" data-hgo="bills" class="${open ? "warn" : ""}"><span>Contas de ${ddmm(v.payday)}</span><b class="num">${open ? `${open} · ${kfmt(unpaid)}` : "pagas ✓"}</b></button><button type="button" data-hgo="month"><span>Sobra até lá</span><b class="num">${kfmt(v.left)}</b></button></div>
       </section>
       <div class="hm-qa"><button type="button" data-hgo="add"><i>${ico("mais")}</i>Lançar</button><button type="button" data-hgo="buy"><i>${ico("busca")}</i>Posso comprar?</button><button type="button" data-hgo="plan"><i>${ico("conta")}</i>Planejamento</button><button type="button" data-hgo="recon"><i>${ico("fatura")}</i>Conferir fatura</button></div>
+      ${wrapCard(t0, N0, v)}
       ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 3).map(([k, st, t]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span>${esc(t)}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
       <section class="hm-week"><div class="h"><b>ESTA SEMANA</b><span><b class="num">${fmt(wk)}</b> de ${kfmt(perDay * 7)}</span></div>
         <div class="hm-days">${perWd.map((x, k) => `<div class="${k === todayIx ? "today" : k > todayIx ? "fut" : ""}"><i class="${x ? "on" : ""}" style="height:${k > todayIx && !x ? 62 : x ? Math.max(6, x / wmax * 62) : 4}px"></i>${wdn[k]}</div>`).join("")}</div>
@@ -4609,6 +4649,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const g = e.target.closest("[data-hgo]"); if (!g) return;
     const k = g.dataset.hgo;
     if (k === "search") return $("srchBtn").click();
+    if (k === "wrapok") { if (store) store.putSettings({ ...state.settings, wrapSeen: shiftMonth(shiftMonth(salaryMonthOf(today0()), 1), -1) }); return; }
+    if (k === "wrapgo") { state.month = g.dataset.wm; return setView("month"); }
     if (k === "add") return $("fab").click();
     if (k === "cats") return openCatDlg();
     if (k === "dcats") { state.month = shiftMonth(salaryMonthOf(today0()), 1); state.mTab = "gastos"; return setView("month"); }

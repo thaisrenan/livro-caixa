@@ -660,6 +660,27 @@ dialog.ask .rep { text-align: center; }
 .sr-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 .sr-box .i { width: 18px; height: 18px; color: var(--muted); flex: none; }
 .sr-box input { flex: 1; min-width: 0; border: 0; background: none; padding: 12px 0; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
+.infl-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 6px; }
+.infl-k { display: grid; gap: 2px; padding: 14px; border-radius: 16px; background: var(--sheet-2); }
+.infl-k span { font-size: 0.6875rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.infl-k > b { font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em; } .infl-k.up > b { color: var(--out); } .infl-k.down > b { color: var(--in); }
+.infl-k small { font-size: var(--fs-xs); color: var(--muted); } .infl-k small b { color: var(--ink); }
+.infl-say { margin: 12px 2px 4px; font-size: var(--fs-md); }
+.infl-rows { display: grid; gap: 12px; margin: 14px 0 6px; }
+.infl-rows > div { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: var(--fs-sm); }
+.infl-rows .c { font-weight: 700; } .infl-rows .v { font-weight: 800; } .infl-rows .up .v { color: var(--out); } .infl-rows .down .v { color: var(--in); }
+.infl-rows i { grid-column: 1 / -1; height: 6px; border-radius: 9px; background: var(--in); } .infl-rows .up i { background: var(--out); }
+.infl-rows small { grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--muted); }
+.ask-ex { margin-top: 8px; } .ask-ex button { text-align: left; }
+.ask-ans { display: grid; gap: 3px; margin: 4px 0 12px; padding: 16px; border-radius: 18px; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 13%, var(--sheet)), var(--sheet) 70%); border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--rule)); }
+.ask-ans small { font-size: 0.6875rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.ask-ans > b { font-size: 1.875rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.ask-ans > span { font-size: var(--fs-sm); color: var(--muted); }
+.ask-bars { display: flex; align-items: flex-end; gap: 6px; height: 78px; margin-top: 12px; }
+.ask-bars div { flex: 1; display: grid; justify-items: center; gap: 4px; align-content: end; } .ask-bars i { width: 100%; max-width: 26px; border-radius: 6px 6px 3px 3px; background: var(--grad); }
+.ask-bars span { font-size: 0.625rem; color: var(--muted); font-weight: 700; text-transform: capitalize; }
+.ask-cats { display: grid; gap: 9px; margin-top: 12px; } .ask-cats div { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: var(--fs-sm); }
+.ask-cats i { grid-column: 1 / -1; height: 6px; border-radius: 9px; } .ask-cats b { font-weight: 700; }
 .sr-sum { display: flex; justify-content: space-between; font-size: var(--fs-sm); color: var(--muted); padding: 2px 0 6px; }
 .sr-sum b { color: var(--ink); }
 #srOut .rc-row { cursor: pointer; }
@@ -1251,6 +1272,10 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <span class="sub" id="aSub"></span>
       <div class="hero-stats" id="aStats"></div>
     </section>
+    <section class="block full" aria-labelledby="hInfl">
+      <div class="block-head"><h2 id="hInfl">Sua inflação</h2><span class="hint" id="inflWhen"></span></div>
+      <div id="inflBody"></div>
+    </section>
     <section class="block" aria-labelledby="hAChart">
       <div class="block-head"><h2 id="hAChart">Gastos mês a mês</h2><span class="hint" id="aLegend"></span></div>
       <div class="ychart" id="aChart"></div>
@@ -1496,8 +1521,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
 
 <dialog id="srchDlg" class="box" aria-labelledby="srTitle">
   <div class="rep">
-    <div class="panel-head"><h2 id="srTitle">Pesquisar</h2><button class="icon-btn" id="srClose" type="button">Fechar</button></div>
-    <div class="sr-box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="srIn" type="search" inputmode="search" autocomplete="off" placeholder="Nome, categoria, cartão ou valor" aria-label="Pesquisar"></div>
+    <div class="panel-head"><h2 id="srTitle">Pesquisar ou perguntar</h2><button class="icon-btn" id="srClose" type="button">Fechar</button></div>
+    <div class="sr-box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="srIn" type="search" inputmode="search" autocomplete="off" placeholder="Pesquise ou pergunte: quanto gastei com iFood?" aria-label="Pesquisar"></div>
     <div id="srOut"></div>
   </div>
 </dialog>
@@ -2228,6 +2253,31 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         else seen.set(k, i);
       }
     }
+    // ---------- faxina: assinatura que mudou de preço, conta que sempre vem e não veio, parcela a mais ----------
+    const cur = shiftMonth(salaryMonthOf(today0()), 1), kf = (i) => fold(cleanInstDesc(i.desc)).trim();
+    // 4) assinatura com preço diferente do mês anterior
+    for (const ym of [shiftMonth(cur, -1), cur, shiftMonth(cur, 1)]) {
+      const prev = itemsOf(shiftMonth(ym, -1));
+      for (const i of itemsOf(ym)) if ((i.kind === "fixed" || i.kind === "var") && isSub(i)) {
+        const p = prev.find(j => j.kind === i.kind && isSub(j) && kf(j) === kf(i));
+        if (p && p.amount !== i.amount && Math.abs(i.amount - p.amount) < p.amount) out.push({ key: `sub:${i.id}:${i.amount}`, ym, i, kind: "subUp",
+          text: `<b>${esc(i.desc)}</b> ${i.amount > p.amount ? "subiu" : "baixou"} de ${fmt(p.amount)} para <b>${fmt(i.amount)}</b> em ${monthOnly(ym)}${i.amount > p.amount ? ` (${fmt((i.amount - p.amount) * 12)} a mais por ano)` : ""}.` });
+      }
+    }
+    // 5) conta que veio nos 3 meses anteriores e não está lançada para o próximo salário
+    {
+      const prev3 = [1, 2, 3].map(k => itemsOf(shiftMonth(cur, -k))), has = new Set(itemsOf(cur).map(kf));
+      const fx = (l, k) => l.some(j => j.kind === "fixed" && kf(j) === k);
+      prev3[0].filter(i => i.kind === "fixed" && !instOf(i) && !has.has(kf(i)) && fx(prev3[1], kf(i)) && fx(prev3[2], kf(i))).forEach(i => out.push({ key: `miss:${cur}:${kf(i)}`, ym: shiftMonth(cur, -1), i, kind: "missing", to: cur,
+        text: `<b>${esc(i.desc)}</b> (${fmt(i.amount)}) veio nos últimos 3 meses e não está lançada para o salário de ${ddmm(lastBizDay(cur))}. Acabou ou faltou lançar?` }));
+    }
+    // 6) parcela depois da última, ou a mesma parcela em dois meses
+    const seenInst = new Map();
+    for (const ym of ymsAll) for (const i of itemsOf(ym)) {
+      const m = /^(\d+)\/(\d+)$/.exec(i.inst || ""); if (!m) continue;
+      if (+m[1] > +m[2]) out.push({ key: "inst:" + i.id, ym, i, kind: "instOver", text: `<b>${esc(cleanInstDesc(i.desc))}</b> (${fmt(i.amount)}) está como parcela ${m[1]} de ${m[2]} em ${monthOnly(ym)}: passou do total de parcelas.` });
+      else if (i.group) { const k = i.group + "|" + m[1], first = seenInst.get(k); if (first && first !== ym) out.push({ key: "instd:" + i.id, ym, i, kind: "instDup", text: `A parcela ${m[1]} de ${m[2]} de <b>${esc(cleanInstDesc(i.desc))}</b> aparece em ${monthOnly(first)} e de novo em ${monthOnly(ym)}.` }); else seenInst.set(k, ym); }
+    }
     return out.filter(x => !okSet.has(x.key));
   }
   function renderReview() {
@@ -2239,10 +2289,10 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   }
   function renderReviewList() {
     const L = reviewIssues(); state._rev = L;
-    const act = { cycle: "Mover para a fatura certa", oweTwin: "Apagar a anotação", dup: "Apagar a repetida" };
-    const tag = { cycle: "Fatura errada", oweTwin: "Pode contar 2 vezes", dup: "Repetido" };
+    const act = { cycle: "Mover para a fatura certa", oweTwin: "Apagar a anotação", dup: "Apagar a repetida", missing: "Lançar igual ao mês passado", instOver: "Apagar", instDup: "Apagar a repetida" };
+    const tag = { cycle: "Fatura errada", oweTwin: "Pode contar 2 vezes", dup: "Repetido", subUp: "Preço mudou", missing: "Conta sumiu", instOver: "Parcela a mais", instDup: "Parcela repetida" };
     $("rvBody").innerHTML = !L.length ? `<div class="rc-ok">✓ Tudo certo com os lançamentos.</div>` : `<p class="hint">Confira um a um. Se estiver certo do jeito que está, toque em "Está certo" e o app não pergunta de novo.</p>` +
-      L.map((x, k) => `<div class="rv-item"><span class="rv-tag">${tag[x.kind]}</span><p>${x.text}</p><div class="row"><button class="btn small primary" type="button" data-rv-fix="${k}">${act[x.kind]}</button><button class="btn small" type="button" data-rv-ok="${k}">Está certo</button><button class="btn small" type="button" data-rv-open="${k}">Abrir</button></div></div>`).join("");
+      L.map((x, k) => `<div class="rv-item"><span class="rv-tag">${tag[x.kind]}</span><p>${x.text}</p><div class="row">${act[x.kind] ? `<button class="btn small primary" type="button" data-rv-fix="${k}">${act[x.kind]}</button>` : ""}<button class="btn small${act[x.kind] ? "" : " primary"}" type="button" data-rv-ok="${k}">${act[x.kind] ? "Está certo" : "Ok, entendi"}</button><button class="btn small" type="button" data-rv-open="${k}">Abrir</button></div></div>`).join("");
   }
   $("revNote").addEventListener("click", () => { renderReviewList(); $("revDlg").showModal(); });
   $("rvClose").addEventListener("click", () => $("revDlg").close());
@@ -2262,6 +2312,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       for (const [ym, j] of moves) { const to = shiftMonth(ym, steps), pm = j.id === x.i.id ? ymOf(itemDate(j, ym)) : null; get(to).push({ ...j, pm: pm && pm !== to ? pm : null }); }
       for (const ym of Object.keys(next)) await save(ym, next[ym]);
       toast(`Movido para a fatura paga em ${ddmm(lastBizDay(x.want))}.`);
+    } else if (x.kind === "missing") {
+      const { pm, ...copy } = x.i; await save(x.to, itemsOf(x.to).concat({ ...copy, id: newId(), paid: false, renanPaid: false }));
+      toast(`Lançada para o salário de ${ddmm(lastBizDay(x.to))}.`);
     } else { await save(x.ym, itemsOf(x.ym).filter(j => j.id !== x.i.id)); toast("Apagado."); }
     setTimeout(renderReviewList, 300);
   });
@@ -2445,9 +2498,88 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   // ---------- pesquisa em todos os meses: nome, categoria, forma de pagamento ou valor ----------
   const fold = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const KLBL = { in: "Entrada", fixed: "Conta", var: "Gasto", invest: "Reserva", settle: "Pagamento", owe: "Devo" };
+  // ---------- pergunte ao app: entende perguntas comuns ("quanto gastei com ifood este ano?") e responde com número, gráfico e lista ----------
+  const MESES = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  function askExamples() {
+    const c = (cardsList().find(x => !x.partner) || {}).name, ex = ["quanto gastei com ifood este ano?", "onde mais gastei no mês passado?", "maior gasto em " + monthOnly(ymOf(today0())), c ? `quanto gastei no ${fold(c)} este mês?` : "quanto gastei em mercado este mês?", "quanto entrou este ano?"];
+    if (hasPartner()) ex.push(`quanto foi a parte de ${P()} este ano?`);
+    return `<p class="hint">Pesquise um nome ou valor, ou pergunte:</p><div class="chips ask-ex">${ex.map(t => `<button type="button" data-ask="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
+  }
+  function askParse(q) {
+    if (!/^(quanto|quanta|quantos|quantas|qual|quais|quando|onde|em que|com o que|maior|menor|mais caro|top|media|total)\b|\b(gastei|gasto|gastos|paguei|recebi|entrou|ganhei)\b/.test(q)) return null;
+    const t0 = today0(), Y = t0.getFullYear(), M = t0.getMonth();
+    const per = (a, b, lbl) => ({ a, b, lbl });
+    let p = null, w = " " + q.replace(/[?!.,]/g, " ") + " ";
+    const cut = (re) => { const m = re.exec(w); if (m) w = w.replace(m[0], " "); return m; };
+    let m;
+    if ((m = cut(/ (nos )?ultimos (\d+) (meses|mes) /))) p = per(new Date(Y, M - +m[2] + 1, 1), t0, `nos últimos ${m[2]} meses`);
+    else if ((m = cut(/ (nos )?ultimos (\d+) dias /))) p = per(new Date(Y, M, t0.getDate() - +m[2] + 1), t0, `nos últimos ${m[2]} dias`);
+    else if (cut(/ (n?esta|n?essa|nessa|da) semana /)) { const a = new Date(t0); a.setDate(t0.getDate() - ((t0.getDay() + 6) % 7)); p = per(a, t0, "nesta semana"); }
+    else if (cut(/ hoje /)) p = per(t0, t0, "hoje");
+    else if (cut(/ ontem /)) { const a = new Date(Y, M, t0.getDate() - 1); p = per(a, a, "ontem"); }
+    else if (cut(/ (n?este|n?esse|neste|nesse|do) mes /)) p = per(new Date(Y, M, 1), t0, `em ${monthOnly(ymOf(t0))}`);
+    else if (cut(/ (no )?mes passado /)) p = per(new Date(Y, M - 1, 1), new Date(Y, M, 0), `em ${monthOnly(ymOf(new Date(Y, M - 1, 1)))}`);
+    else if (cut(/ (n?este|n?esse|neste|nesse|do) ano /)) p = per(new Date(Y, 0, 1), t0, `em ${Y}`);
+    else if (cut(/ (no )?ano passado /)) p = per(new Date(Y - 1, 0, 1), new Date(Y - 1, 11, 31), `em ${Y - 1}`);
+    else if ((m = cut(new RegExp(` (em |de |no mes de )?(${MESES.join("|")})( de (\\d{4}))? `)))) { const k = MESES.indexOf(m[2]); let y = m[4] ? +m[4] : Y; if (!m[4] && k > M) y--; p = per(new Date(y, k, 1), new Date(y, k + 1, 0), `em ${monthOnly(`${y}-${pad(k + 1)}`)}${y !== Y ? " de " + y : ""}`); }
+    else if ((m = cut(/ (em |no ano de )?(20\d\d) /))) p = per(new Date(+m[2], 0, 1), new Date(+m[2], 11, 31), `em ${m[2]}`);
+    const pn = fold(P()), who = hasPartner() && new RegExp(` (o |a )?${pn} `).test(w) || / parte d[oae] /.test(w) && hasPartner();
+    const mode = / (onde|em que|com o que|categoria|categorias) /.test(w) && !/ maior /.test(w) ? "cats" : / (maior|mais caro|maiores|top) /.test(w) ? "max" : / (quantas vezes|quantos|quantas) /.test(w) ? "count" : / (recebi|entrou|ganhei|salario) /.test(w) ? "in" : who ? "partner" : / media /.test(w) ? "avg" : "spend";
+    // o que sobra depois de tirar as palavras da pergunta é o assunto (loja, categoria ou cartão)
+    const STOP = /^(quanto|quanta|quantos|quantas|qual|quais|quando|onde|que|o|a|os|as|eu|me|meu|minha|meus|minhas|gastei|gasto|gastos|gasta|paguei|pago|foi|foram|com|em|no|na|nos|nas|de|do|da|dos|das|pelo|pela|para|pra|por|um|uma|mais|maior|maiores|menor|caro|top|vezes|recebi|entrou|ganhei|salario|total|media|categoria|categorias|compras?|lancamentos?|parte|e|ja|ate|agora|ai|sao|tive|tem|teve|fiz|cartao|mes|ano|vez|valor|dinheiro|gastando|gastar|usei|dei)$/;
+    const words = w.trim().split(/\s+/).filter(x => x && !STOP.test(x) && !(who && x === pn));
+    return { p, mode, subj: words.join(" "), who };
+  }
+  function askAnswer(q) {
+    const a = askParse(q); if (!a) return null;
+    const mine = (i) => i.amount - (i.renan || 0), subj = a.subj, sf = fold(subj);
+    const cats = new Set(); for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) if (i.cat) cats.add(i.cat);
+    const cat = sf && [...cats].find(c => fold(c) === sf || fold(c).startsWith(sf) || sf.startsWith(fold(c).split(" ")[0]) && sf.length > 3);
+    const card = sf && cardsList().find(c => fold(c.name) === sf || fold(cardLabel(c)).includes(sf) || fold(c.name).startsWith(sf));
+    const isDeb = /^(debito|pix|debito e pix|debito ou pix)$/.test(sf), isCred = /^(credito|cartoes|cartao de credito)$/.test(sf);
+    const match = (i) => !sf ? true : cat && (i.cat || "") === cat ? true : card ? i.method === card.method : isDeb ? i.kind === "var" && !isCard(i) : isCred ? isCard(i) : fold(`${i.desc} ${i.cat || ""}`).includes(sf);
+    const spendK = (i) => (i.kind === "var" || i.kind === "fixed" || i.kind === "owe");
+    const hits = [];
+    for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) {
+      const d = itemDate(i, ym); if (a.p && (d < a.p.a || d > a.p.b)) continue;
+      const ok = a.mode === "in" ? i.kind === "in" && !i.res : spendK(i);
+      if (ok && match(i)) hits.push({ i, ym, d });
+    }
+    hits.sort((x, y) => y.d - x.d);
+    const what = cat ? `em ${cat}` : card ? `no ${card.partner ? cardLabel(card) : card.name}` : isDeb ? "no débito e PIX" : isCred ? "no crédito" : sf ? `com “${esc(subj)}”` : "";
+    const when = a.p ? a.p.lbl : "desde o começo";
+    const val = (i) => a.mode === "in" ? i.amount : a.mode === "partner" ? (i.renan || 0) : mine(i);
+    const list = a.mode === "partner" ? hits.filter(x => x.i.renan) : a.mode === "count" ? hits : hits.filter(x => val(x.i) > 0);
+    const tot = list.reduce((t, x) => t + val(x.i), 0), full = list.reduce((t, x) => t + x.i.amount, 0);
+    let big = "", sub = "", extra = "";
+    if (a.mode === "cats") {
+      const by = {}; list.forEach(x => { const c = x.i.cat || "Outros"; by[c] = (by[c] || 0) + mine(x.i); });
+      const top = Object.entries(by).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]).slice(0, 6), mx = Math.max(1, ...top.map(t => t[1]));
+      big = top.length ? esc(top[0][0]) : "—"; sub = top.length ? `${fmt(top[0][1])} ${when} · ${Math.round(top[0][1] / Math.max(1, tot) * 100)}% do que você gastou` : "Nenhum gasto nesse período.";
+      extra = `<div class="ask-cats">${top.map(([c, v], k) => `<div><span>${esc(c)}</span><b class="num">${fmt(v)}</b><i style="width:${(v / mx * 100).toFixed(1)}%;background:${CAT_COLORS[k % CAT_COLORS.length]}"></i></div>`).join("")}</div>`;
+    } else if (a.mode === "max") {
+      const top = list.slice().sort((x, y) => mine(y.i) - mine(x.i));
+      big = top.length ? fmt(mine(top[0].i)) : "—"; sub = top.length ? `${esc(cleanInstDesc(top[0].i.desc))} · ${ddmm(top[0].d)} · maior gasto ${what ? what + " " : ""}${when}` : "Nenhum gasto nesse período.";
+      list.splice(0, list.length, ...top.slice(0, 20));
+    } else if (a.mode === "count") {
+      big = `${list.length} ${list.length === 1 ? "vez" : "vezes"}`; sub = `${what || "lançamentos"} ${when} · ${fmt(tot)} ao todo`;
+    } else {
+      const months = new Set(list.map(x => ymOf(x.d))).size || 1;
+      big = fmt(a.mode === "avg" ? Math.round(tot / months) : tot);
+      sub = a.mode === "in" ? `entrou ${what} ${when} · ${list.length} ${list.length === 1 ? "lançamento" : "lançamentos"}` : a.mode === "partner" ? `parte de ${esc(P())} ${what} ${when} · ${list.filter(x => x.i.renanPaid).length} de ${list.length} já pagos` : a.mode === "avg" ? `por mês ${what} ${when} (${months} ${months === 1 ? "mês" : "meses"})` : `sua parte ${what} ${when} · ${list.length} ${list.length === 1 ? "compra" : "compras"}${full !== tot ? ` · total com ${esc(P())} ${fmt(full)}` : ""}`;
+      // barras por mês (até 12)
+      const by = {}; list.forEach(x => { const k = ymOf(x.d); by[k] = (by[k] || 0) + val(x.i); });
+      const ks = Object.keys(by).sort().slice(-12), mx = Math.max(1, ...ks.map(k => by[k]));
+      if (ks.length > 1) extra = `<div class="ask-bars">${ks.map(k => `<div title="${monthOnly(k)}: ${fmt(by[k])}"><i style="height:${Math.max(4, by[k] / mx * 56).toFixed(0)}px"></i><span>${MES3[+k.slice(5) - 1]}</span></div>`).join("")}</div>`;
+    }
+    const y0 = today0().getFullYear();
+    const rows = list.slice(0, 60).map(({ i, ym, d }) => `<div class="rc-row" data-sr="${ym}|${i.id}"><span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}${d.getFullYear() !== y0 ? `<i>${d.getFullYear()}</i>` : ""}</span><div><div class="name">${esc(cleanInstDesc(i.desc))}</div><div class="meta">${esc([i.cat, isCard(i) ? cardName(i.method).replace("Fatura ", "") : i.kind === "in" ? "" : (debitOf(i.method) || {}).name || "débito ou PIX"].filter(Boolean).join(" · "))}</div></div><span class="val num">${fmt(val(i))}</span></div>`).join("");
+    return `<div class="ask-ans"><small>Resposta</small><b class="num">${big}</b><span>${sub}</span>${extra}</div>${rows}${list.length > 60 ? `<p class="hint">Mostrando 60 de ${list.length}.</p>` : ""}`;
+  }
   function renderSearch() {
     const q = fold($("srIn").value.trim());
-    if (q.length < 2) { $("srOut").innerHTML = `<p class="hint">Digite ao menos 2 letras. Para achar um valor, digite como "59,90" ou "59".</p>`; return; }
+    if (q.length < 2) { $("srOut").innerHTML = askExamples(); return; }
+    const ans = askAnswer(q); if (ans) { $("srOut").innerHTML = ans; return; }
     const num = /^[\d.,]+$/.test(q) ? q.replace(/\./g, "").replace(",", ".") : null, cents = num && num.includes(".") ? Math.round(parseFloat(num) * 100) : null;
     const hits = [];
     for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) {
@@ -2486,7 +2618,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   $("lgIn").addEventListener("input", renderLog);
   $("lgOut").addEventListener("click", (e) => { const r = e.target.closest("[data-lg]"); if (!r) return; const [ym, id] = r.dataset.lg.split("|"); if (!itemsOf(ym).some(i => i.id === id)) return toast("Esse lançamento não existe mais neste mês."); $("logDlg").close(); openForm(ym, id); });
   $("srIn").addEventListener("input", renderSearch);
-  $("srOut").addEventListener("click", (e) => { const r = e.target.closest("[data-sr]"); if (!r) return; const [ym, id] = r.dataset.sr.split("|"); $("srchDlg").close(); openForm(ym, id); });
+  $("srOut").addEventListener("click", (e) => { const ex = e.target.closest("[data-ask]"); if (ex) { $("srIn").value = ex.dataset.ask; renderSearch(); return; } const r = e.target.closest("[data-sr]"); if (!r) return; const [ym, id] = r.dataset.sr.split("|"); $("srchDlg").close(); openForm(ym, id); });
   $("rcBody").addEventListener("change", (e) => {
     if (e.target.id !== "rcCard" || !recon) return;
     recon.card = cardsList().find(c => c.id === e.target.value);
@@ -3331,7 +3463,51 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     Object.keys(state.months).forEach(ym => { if (itemsOf(ym).length) { ys.add(+ym.slice(0, 4)); ys.add(+shiftMonth(ym, 1).slice(0, 4)); } });
     return [...ys].sort((a, b) => b - a).filter(Y => { const d = yearData(Y); return d.entra || d.gasta; });
   }
+  // ---------- sua inflação: quanto o seu custo de vida mudou nos mesmos meses de um ano para o outro, x IPCA ----------
+  const IPCA_KEY = "lc:ipca";
+  let ipcaAuto = (() => { try { return JSON.parse(localStorage.getItem(IPCA_KEY)); } catch (e) { return null; } })();
+  async function refreshIpca() {
+    if (ipcaAuto && Date.now() - ipcaAuto.at < 24 * 3600e3) return;
+    try {
+      const r = await fetch("https://api.bcb.gov.br/dados/serie/bcdata.sgs.13522/dados/ultimos/1?formato=json", { cache: "no-store" });
+      const j = await r.json(), v = parseFloat(String(j[0].valor).replace(",", "."));
+      if (!(v > -5 && v < 50)) return;
+      ipcaAuto = { v, date: j[0].data, at: Date.now() };
+      try { localStorage.setItem(IPCA_KEY, JSON.stringify(ipcaAuto)); } catch (e) {}
+      if (state.view === "arch") renderInfl();
+    } catch (e) { /* sem acesso ao Banco Central: mostra só o seu número */ }
+  }
+  function renderInfl() {
+    refreshIpca();
+    const by = {}, cur = ymOf(today0());
+    for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) {
+      if (!(i.kind === "var" || i.kind === "fixed" || i.kind === "owe")) continue;
+      const v = i.amount - (i.renan || 0); if (v <= 0) continue;
+      const k = ymOf(itemDate(i, ym)); if (k >= cur) continue;
+      const c = i.kind === "owe" ? "Outros" : i.cat || "Outros";
+      (by[k] = by[k] || { t: 0, c: {} }).t += v; by[k].c[c] = (by[k].c[c] || 0) + v;
+    }
+    // pares: cada um dos últimos 12 meses fechados com o mesmo mês do ano anterior (os dois precisam ter lançamentos)
+    let pairs = []; for (let k = 1; k <= 12; k++) { const r = shiftMonth(cur, -k), p = shiftMonth(r, -12); if (by[r] && by[p]) pairs.push([r, p]); }
+    let mode = "year";
+    if (pairs.length < 3) { mode = "q"; pairs = []; for (let k = 1; k <= 3; k++) { const r = shiftMonth(cur, -k), p = shiftMonth(r, -3); if (by[r] && by[p]) pairs.push([r, p]); } }
+    if (pairs.length < 2) { $("inflWhen").textContent = ""; $("inflBody").innerHTML = `<p class="empty">Ainda não dá para comparar. Com alguns meses de lançamentos, o app mostra quanto o seu custo de vida mudou.</p>`; return; }
+    const sum = (ks) => ks.reduce((a, k) => a + by[k].t, 0), R = sum(pairs.map(x => x[0])), Pv = sum(pairs.map(x => x[1])), n = pairs.length;
+    const pct = Pv ? (R - Pv) / Pv * 100 : 0, pt = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + String(Math.abs(x).toFixed(1)).replace(".", ",") + "%";
+    const cats = {}; pairs.forEach(([r, p]) => { for (const [c, v] of Object.entries(by[r].c)) (cats[c] = cats[c] || [0, 0])[0] += v; for (const [c, v] of Object.entries(by[p].c)) (cats[c] = cats[c] || [0, 0])[1] += v; });
+    const rows = Object.entries(cats).map(([c, [a, b]]) => ({ c, a: a / n, b: b / n, d: (a - b) / n })).filter(x => Math.abs(x.d) >= 100).sort((x, y) => Math.abs(y.d) - Math.abs(x.d)).slice(0, 7);
+    const mx = Math.max(1, ...rows.map(x => Math.abs(x.d)));
+    const ip = ipcaAuto && mode === "year" ? ipcaAuto.v : null;
+    const vs = ip == null ? "" : Math.abs(pct - ip) < 0.5 ? "quase igual à inflação oficial" : pct > ip ? (ip > 0 && pct / ip >= 1.8 ? `${Math.round(pct / ip) === 2 ? "o dobro" : Math.round(pct / ip) + " vezes"} da inflação oficial` : "acima da inflação oficial") : "abaixo da inflação oficial";
+    $("inflWhen").textContent = mode === "year" ? `${n} meses vs 1 ano antes` : "3 meses vs 3 anteriores";
+    $("inflBody").innerHTML = `<div class="infl-top"><div class="infl-k ${pct > 0 ? "up" : "down"}"><span>Seu custo de vida</span><b class="num">${pt(pct)}</b><small>${fmt(Math.round(Pv / n))} → <b>${fmt(Math.round(R / n))}</b> por mês</small></div>
+        ${ip != null ? `<div class="infl-k"><span>Inflação oficial (IPCA)</span><b class="num">${pt(ip)}</b><small>12 meses até ${ipcaAuto.date.slice(3)} · Banco Central</small></div>` : ""}</div>
+      ${vs ? `<p class="infl-say">Seu custo ${pct >= 0 ? "subiu" : "caiu"} <b>${pt(pct).replace("+", "")}</b>, ${vs}.</p>` : ""}
+      <div class="infl-rows">${rows.map(x => `<div class="${x.d > 0 ? "up" : "down"}"><span class="c">${esc(x.c)}</span><span class="v num">${x.d > 0 ? "+" : "−"}${fmt(Math.abs(Math.round(x.d)))}/mês</span><i style="width:${(Math.abs(x.d) / mx * 100).toFixed(1)}%"></i><small>${fmt(Math.round(x.b))} → ${fmt(Math.round(x.a))}${x.b > 0 ? ` · ${pt((x.a - x.b) / x.b * 100)}` : " · novo"}</small></div>`).join("")}</div>
+      <details class="how"><summary>Como é calculado</summary><p class="hint">Compara quanto saiu do seu bolso por mês (sua parte, sem a de ${esc(P())}) ${mode === "year" ? "em cada um dos últimos meses fechados com o mesmo mês do ano anterior" : "nos últimos 3 meses fechados com os 3 anteriores (ainda não há um ano de lançamentos)"}, pela data de cada compra. Não é só preço: se você comprou mais, também aparece aqui. A inflação oficial é o IPCA acumulado em 12 meses.</p></details>`;
+  }
   function renderArch() {
+    renderInfl();
     const years = archYears();
     if (!years.length) { $("aYears").innerHTML = ""; $("aLeft").textContent = "—"; $("aSub").textContent = "Nenhum lançamento ainda."; return; }
     const Y = years.includes(state.archYear) ? state.archYear : years.find(y => y <= today0().getFullYear()) || years[0];

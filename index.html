@@ -4070,6 +4070,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       if (form.editing) {
         const { ym, item } = form.editing;
         const merged = { ...item, ...base };
+        // trocou entre cartão e débito/boleto: gasto no débito já sai pago; no cartão fica a pagar até a fatura ser paga
+        if (kind !== "in" && isCard(item) !== isCard(merged)) merged.paid = kind === "var" && !isCard(merged);
         if (p.ym === ym) await save(ym, itemsOf(ym).map(i => i.id === item.id ? merged : i));
         else { await save(ym, itemsOf(ym).filter(i => i.id !== item.id)); await save(p.ym, itemsOf(p.ym).concat(merged)); }
         let more = 0;

@@ -920,6 +920,14 @@ html:has(.demo-bar) .top { margin-top: 30px; }
 .wr-l + .wr-l { border-top: 1px solid var(--line); margin-top: 10px; }
 .wr-n { margin: 12px 2px 0; font-size: var(--fs-sm); color: var(--ink-2, var(--muted)); }
 .wr-a { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.hm-pace { margin: 14px 0 0; border: 1px solid var(--rule); border-radius: 18px; padding: 14px; background: var(--sheet); cursor: pointer; --pc: var(--in); }
+.hm-pace.warn { --pc: #f59e0b; } .hm-pace.bad { --pc: var(--out); }
+.hm-pace .h { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.6875rem; letter-spacing: .06em; color: var(--muted); } .hm-pace .h b { font-weight: 800; }
+.pc-head { margin: 8px 0 12px; font-size: var(--fs-md); font-weight: 800; color: var(--pc); }
+.pc-bar { position: relative; height: 10px; border-radius: 99px; background: var(--sheet-2); }
+.pc-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--pc); transition: width .6s var(--ease); }
+.pc-bar s { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--ink); }
+.pc-leg { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: var(--fs-xs); color: var(--muted); } .pc-leg b { color: var(--ink); font-weight: 700; }
 .hm-week { margin: 14px 0 0; border: 1px solid var(--rule); border-radius: 18px; padding: 14px; background: var(--sheet); }
 .hm-week .h { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--fs-sm); color: var(--muted); } .hm-week .h > b { font-size: 0.75rem; letter-spacing: .12em; }
 .hm-week .h span b { color: var(--ink); font-size: var(--fs-md); }
@@ -974,7 +982,7 @@ html:has(.demo-bar) .top { margin-top: 30px; }
 @media (min-width: 1000px) {
   .home { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
   .home > * { grid-column: 1 / -1; } .hm-band { padding: 28px; grid-template-columns: auto minmax(0, 1fr); column-gap: 36px; align-items: center; }
-  .home { grid-auto-flow: row dense; } .hm-week, .hm-cats { grid-column: 1; margin-top: 14px; } .hm-last { grid-column: 2; grid-row: span 2; align-self: start; }
+  .home { grid-auto-flow: row dense; } .hm-week, .hm-cats, .hm-pace { grid-column: 1; margin-top: 14px; } .hm-last { grid-column: 2; grid-row: span 2; align-self: start; }
   .hm-alerts, .hm-tools { margin-left: 0; margin-right: 0; }
   .hm-tools .m-only { display: none; } .hm-tools { grid-template-columns: repeat(3, 1fr); }
 }
@@ -4563,6 +4571,24 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       ${gp ? `<p class="wr-n">${g <= gp ? `Você gastou ${fmt(gp - g)} a menos que em ${mP}.` : `Você gastou ${fmt(g - gp)} a mais que em ${mP}.`}</p>` : ""}
       <div class="wr-a"><button type="button" class="btn small" data-hgo="wrapgo" data-wm="${F}">Ver ${mF}</button><button type="button" class="btn small primary" data-hgo="wrapok">Ok</button></div></section>`;
   }
+  // ritmo do mês: o que você gastou no débito/PIX até hoje x o ritmo que leva a sobra até o salário (só leitura, não muda contas)
+  function paceCard(t0, v) {
+    if (!(t0 >= v.payday && t0 < v.next) || !v.income.length) return "";
+    const mine = (i) => i.amount - (i.renan || 0), total = Math.max(1, days(v.payday, v.next)), el = Math.min(total, days(v.payday, t0) + 1), left = Math.max(1, days(t0, v.next));
+    const spent = v.daily.filter(i => itemDate(i, v.N) <= t0).reduce((a, i) => a + mine(i), 0);
+    const pool = v.left + spent; if (pool <= 0) return "";
+    const ideal = Math.round(pool * el / total), diff = ideal - spent, rate = pool / total;
+    const st = v.left < 0 ? "bad" : diff >= 0 ? "good" : -diff > rate * 3 ? "bad" : "warn";
+    const per = v.left > 0 ? Math.floor(v.left / left) : 0, hold = Math.ceil(-diff / rate);
+    const head = v.left < 0 ? `Passou ${fmt(-v.left)} do que tinha para o mês` : diff >= 0 ? `${fmt(diff)} abaixo do ritmo` : `${fmt(-diff)} acima do ritmo`;
+    const tip = v.left < 0 ? "Daqui até o salário, o que sair do débito aumenta o vermelho." : diff >= 0 ? `Dá pra gastar até <b>${fmt(per)}</b> por dia até o salário (${ddmm(v.next)}).` : `Segura <b>${hold} ${hold === 1 ? "dia" : "dias"}</b> sem gastar no débito para voltar ao ritmo, ou gaste até <b>${fmt(per)}</b> por dia até o salário.`;
+    const w = (x) => Math.max(0, Math.min(100, x / pool * 100)).toFixed(1);
+    return `<section class="hm-pace ${st}" data-hgo="dcats"><div class="h"><b>RITMO DO MÊS</b><span>dia ${el} de ${total}</span></div>
+      <div class="pc-head">${head}</div>
+      <div class="pc-bar" role="img" aria-label="Gastou ${fmt(spent)} de ${fmt(pool)}; o ritmo hoje é ${fmt(ideal)}"><i style="width:${w(spent)}%"></i><s style="left:${w(ideal)}%"></s></div>
+      <div class="pc-leg"><span>gastou <b class="num">${fmt(spent)}</b></span><span>ritmo hoje <b class="num">${fmt(ideal)}</b></span><span>do mês <b class="num">${kfmt(pool)}</b></span></div>
+      <p class="hm-tip">${tip}</p></section>`;
+  }
   function renderHome() {
     if (!store) { $("viewHome").innerHTML = ""; return; }
     const t0 = today0(), N0 = shiftMonth(salaryMonthOf(t0), 1), v = monthView(N0), daysLeft = Math.max(1, days(t0, v.next)), dg = diagnose();
@@ -4605,6 +4631,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <div class="hm-qa"><button type="button" data-hgo="add"><i>${ico("mais")}</i>Lançar</button><button type="button" data-hgo="buy"><i>${ico("busca")}</i>Posso comprar?</button><button type="button" data-hgo="plan"><i>${ico("conta")}</i>Planejamento</button><button type="button" data-hgo="recon"><i>${ico("fatura")}</i>Conferir fatura</button></div>
       ${wrapCard(t0, N0, v)}
       ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 3).map(([k, st, t]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span>${esc(t)}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
+      ${paceCard(t0, v)}
       <section class="hm-week"><div class="h"><b>ESTA SEMANA</b><span><b class="num">${fmt(wk)}</b> de ${kfmt(perDay * 7)}</span></div>
         <div class="hm-days">${perWd.map((x, k) => `<div class="${k === todayIx ? "today" : k > todayIx ? "fut" : ""}"><i class="${x ? "on" : ""}" style="height:${k > todayIx && !x ? 62 : x ? Math.max(6, x / wmax * 62) : 4}px"></i>${wdn[k]}</div>`).join("")}</div>
         <p class="hm-tip">${[cmp != null && wk ? `${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da média (${kfmt(Math.round(avg))})` : "", top ? `mais gasto em <b>${esc(top[0])}</b>` : "nenhum gasto nesta semana ainda", `dá pra gastar <b>${fmt(leftWeek)}</b> até ${days(t0, sun) + 1 > daysLeft ? `o salário (${ddmm(v.next)})` : "domingo"}`].filter(Boolean).join(" · ")}</p>

@@ -800,6 +800,17 @@ dialog.ask .rep { text-align: center; }
 #syncOut .rc-sec h3 { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); color: var(--ink); font-weight: 700; margin: 10px 0 4px; line-height: 1.35; }
 #syncOut .rc-sec > details > summary { padding: 8px 0; }
 .cf-foot { margin-top: 10px; text-align: center; }
+#syncOut .rc-row { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 4px 10px; padding: 7px 0; }
+#syncOut .rc-row .dchip { width: 32px; padding: 2px 0; font-size: 10px; line-height: 1.15; } #syncOut .rc-row .dchip b { font-size: 12px; }
+#syncOut .rc-row .name { font-size: var(--fs-sm); } #syncOut .rc-row .val { font-size: var(--fs-sm); }
+#syncOut .rc-row > .row { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 4px; }
+#syncOut .rc-row > .row .sq-pick { flex: 1 1 160px; min-width: 0; padding: 5px 8px; font-size: var(--fs-xs); border-radius: 9px; }
+#syncOut .rc-row > .row .btn { padding: 5px 10px; font-size: var(--fs-xs); min-height: 0; border-radius: 9px; }
+.cf-x { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.cf-x:hover { background: color-mix(in srgb, var(--out) 12%, transparent); color: var(--out); }
+.cf-x svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+#syncOut .rc-sec > .hint { font-size: 11px; margin: 4px 0 6px; }
+#syncOut .rc-sec h3 { margin: 10px 0 2px; }
 #viewPartner details.how#syncManual { margin: 2px 0 0; }
 #viewPartner .sync-box:has(.cf-on) #syncManual { order: 3; margin-top: 6px; }
 .rc-eq { width: 30px !important; height: 30px !important; font-size: 17px !important; }
@@ -3350,7 +3361,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const shown = (st) => [...new Set([...st.onlyMine.filter(inMine), ...st.ok.map(([a]) => a), ...st.doubt.map(([a]) => a)])];
     const mLabel = (m) => `${MES3[+m.slice(5) - 1]}${m.slice(0, 4) !== curM.slice(0, 4) ? " " + m.slice(2, 4) : ""}`;
     const pick = `${B.open ? `Em aberto até ${ddmm(hi)}` : `Salário de ${ddmm(hi)}`}, o mesmo período do acerto acima`;
-    const del = (x) => `<button class="btn small sq-del" type="button" data-sync-ign="${esc(ignKey(x))}" title="Já está certo: tirar das diferenças">Excluir</button>`;
+    const del = (x) => `<button class="sq-del cf-x" type="button" data-sync-ign="${esc(ignKey(x))}" title="Já está certo: tirar das diferenças" aria-label="Excluir das diferenças"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
     const netMine = B.net, netTheirs = sum(inM(keep(syncData.b))) - sum(inM(keep(syncData.a)));
     const r = (row, act) => `<div class="rc-row"><span class="dchip"><b>${row[0].slice(8, 10)}</b>${MES3[+row[0].slice(5, 7) - 1]}</span><div><div class="name">${esc(row[1])}</div></div><span class="val num">${fmt(row[2])}</span>${act || ""}</div>`;
     const same = Math.abs(netMine - netTheirs) < 1, side = (t, v) => `<div><span>${t}</span><b class="num">${fmt(Math.abs(v))}</b><small>${v > 0 ? `${esc(other)} te deve` : v < 0 ? "você deve" : "quites"}</small></div>`;

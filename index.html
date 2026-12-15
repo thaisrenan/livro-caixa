@@ -704,6 +704,20 @@ dialog.ask .rep { text-align: center; }
 .bs-duo button { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font: inherit; color: inherit; cursor: pointer; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 7px 10px; transition: background .2s; min-width: 0; }
 .bs-duo button:hover { background: rgba(255,255,255,.12); }
 .bs-duo span { font-size: 11.5px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bs-duo b { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+/* revisão de espaços */
+.ym-empty { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+.ym-empty { flex-wrap: wrap; } .ym-empty b { font-weight: 700; } .ym-empty span { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; }
+.ym-none { margin: 4px 0 8px; font-size: var(--fs-sm); color: var(--muted); line-height: 1.5; }
+@media (min-width: 1000px) {
+  .ringhero.tile { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "ring txt stats"; }
+  .ringhero.tile .hero-stats { display: grid; grid-area: stats; margin: 0; align-self: center; gap: 7px; }
+  .ringhero.tile .hero-stats > div { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.11); box-shadow: none; border-radius: 13px; padding: 9px 12px; }
+  .ringhero.tile .hero-stats span { color: rgba(236,234,248,.62); font-size: 0.6875rem; } .ringhero.tile .hero-stats b { color: #f4f3fa; font-weight: 800; }
+  .home .hm-qa { gap: 10px; margin: 14px 0 2px; }
+  .home .hm-qa button { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 9px 12px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; font-size: 13px; text-align: left; transition: background .2s; }
+  .home .hm-qa button:hover { background: var(--sheet-2); } .home .hm-qa i { width: 36px; height: 36px; border-radius: 11px; flex: none; }
+  .home .hm-last { grid-row: span 3; align-self: stretch; display: flex; flex-direction: column; } .home .hm-last .hm-scroll { flex: 1 1 0; max-height: none; min-height: 240px; }
+}
 /* acerto com a outra pessoa: painel claro com luzes, abas e lista */
 .rn-panel { position: relative; overflow: hidden; isolation: isolate; margin: 8px 0 4px; padding: 18px; border-radius: 24px; background: var(--sheet); border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--rule)); box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 12%, transparent); }
 .rn-panel::before, .rn-panel::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
@@ -1409,7 +1423,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <span class="sub" id="aSub"></span>
       <div class="hero-stats" id="aStats"></div>
     </section>
-    <section class="block full" aria-labelledby="hInfl">
+    <section class="block" aria-labelledby="hInfl">
       <div class="block-head"><h2 id="hInfl">Sua inflação</h2><span class="hint" id="inflWhen"></span></div>
       <div id="inflBody"></div>
     </section>
@@ -2073,7 +2087,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (state.gDay && !gwk.some(w => +w.d === state.gDay)) state.gDay = null;
     const cats = [...new Set(dd.map(i => i.cat || "Outros"))];
     if (state.gCat && !cats.includes(state.gCat)) state.gCat = null;
-    $("gTop").innerHTML = !dd.length ? "" : `<div class="gweek"><div class="gw-h"><span>${+mon <= +t0 && +t0 < +mon + 7 * 864e5 ? "Esta semana" : `Semana de ${ddmm(mon)}`}</span><span><b class="num">${fmt(wTot)}</b>${elapsed >= 7 ? ` · média ${kfmt(wAvg)}` : ""}</span></div>
+    $("gTop").innerHTML = !dd.length ? "" : `<div class="gweek"><div class="gw-h"><span>${+mon <= +t0 && +t0 < +mon + 7 * 864e5 ? "Esta semana" : `Semana de ${ddmm(mon)}`}</span><span><b class="num">${fmt(wTot)}</b>${elapsed >= 7 ? ` · ${kfmt(wAvg)}/semana no mês` : ""}</span></div>
       <div class="gw-bars">${gwk.map((w, k) => `<button type="button" data-gday="${+w.d}" class="${state.gDay === +w.d ? "on" : ""}${w.d < v.payday || w.d >= v.next ? " out" : ""}" aria-label="${ddmm(w.d)}: ${fmt(w.x)}"><i style="height:${Math.max(4, w.x / wMax * 56).toFixed(0)}px"></i>${WD3[w.d.getDay()]}</button>`).join("")}</div></div>
       ${cats.length > 1 ? `<div class="chips gcats"><button type="button" data-gcat="" aria-pressed="${!state.gCat}">Todos</button>${cats.map(c => { const it = dd.find(i => (i.cat || "Outros") === c); return `<button type="button" data-gcat="${esc(c)}" aria-pressed="${state.gCat === c}"><b class="dot" style="background:${ICC[catIco(it)] || ICC.gasto}"></b>${esc(c)}</button>`; }).join("")}</div>` : ""}`;
     const ddf = dd.filter(i => (!state.gCat || (i.cat || "Outros") === state.gCat) && (!state.gDay || (dOf(i) && +dOf(i) === state.gDay)));
@@ -2915,11 +2929,12 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const item = { ...plan.last, prio: plan.prio || "later", id: plan.editing || newId(), at: plan.editing ? (myPlans().find(x => x.id === plan.editing) || {}).at || Date.now() : Date.now() };
     const list = plan.editing ? myPlans().map(x => x.id === plan.editing ? item : x) : [...myPlans(), item];
     await savePlans(list); plan.editing = item.id;
-    toast(`${item.desc} salvo nos seus planos.`); $("hMyPlans").scrollIntoView({ behavior: "smooth", block: "start" });
+    renderMyPlans(); toast(`${item.desc} salvo nos seus planos.`); $("hMyPlans").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   function renderMyPlans() {
     const list = myPlans();
     $("mpTot").textContent = list.length ? `${list.length} ${list.length === 1 ? "plano" : "planos"}` : "";
+    $("myPlans").closest("section").hidden = !list.length;
     if (!list.length) { $("myPlans").innerHTML = `<div class="empty-cta mp-none"><p><b>Nenhum plano salvo ainda.</b><br>Analise uma compra e salve aqui para acompanhar quando ela cabe no seu mês.</p><button class="btn primary" type="button" data-mp-new>Analisar uma compra</button></div>`; return; }
     const card = (x) => {
       const r = runPlan(false, x, true) || {}, b = r.best, m = r.m || 1;
@@ -3916,7 +3931,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     proj.length = 0; proj.push(...projF);
     // rende = quanto o saldo cresceu além do que entrou (já com o IR)
     proj.forEach((x, k) => { if (k) x.earn = x.saldo - proj[k - 1].saldo - x.put; });
-    $("yYield").innerHTML = `<div class="fv"><div class="fv-bar three" role="img" aria-label="Composição da reserva em ${endTxt}"><i style="width:${rw2((resNow || 0) + vTodayTot)}%"></i><i style="width:${rw2(futIn + vfutSum)}%"></i><i style="width:${rw2(netAll)}%"></i></div></div>
+    if (resNow == null && !vNow.length && !(futIn + vfutSum) && !vaults().length) { $("yYield").innerHTML = `<p class="ym-none">Defina quanto guardar por mês (acima) ou informe o saldo da reserva na aba Mês › Reserva para ver quanto ela vai render.</p>`; }
+    else $("yYield").innerHTML = `<div class="fv"><div class="fv-bar three" role="img" aria-label="Composição da reserva em ${endTxt}"><i style="width:${rw2((resNow || 0) + vTodayTot)}%"></i><i style="width:${rw2(futIn + vfutSum)}%"></i><i style="width:${rw2(netAll)}%"></i></div></div>
       ${resNow == null ? "" : `<div class="line nocheck"><span class="name"><b class="dot" style="background:var(--neutral)"></b> Hoje em ${esc(state.settings.reserveName || "reserva")}</span><span class="val num">${fmt0(resNow)}</span></div>`}
       ${vNow.map(({ vt, b }) => `<div class="line nocheck"><span class="name"><b class="dot" style="background:var(--neutral)"></b> Hoje em ${esc(vt.name)}</span><span class="val num">${fmt0(b)}</span></div>`).join("")}
       <div class="line nocheck"><span class="name"><b class="dot" style="background:var(--accent)"></b> Vai guardar</span><span class="val num">${futIn + vfutSum >= 0 ? "+ " : "− "}${fmt0(Math.abs(futIn + vfutSum))}</span></div>
@@ -3928,13 +3944,17 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <details class="how"><summary>Como é calculado</summary><p class="hint">${String(yc.pct).replace(".", ",")}% do CDI, com CDI de ${String(yc.cdi).replace(".", ",")}% ao ano (${yc.src}). O IR segue a tabela regressiva, contado para cada valor desde que entrou (o saldo conta desde a última correção), e inclui o do que já rendeu. "Vai guardar" usa, em cada mês, o valor de "Guardar no mês"; sem ele, ${pct}% da sobra daquele mês; e soma o que já foi lançado como guardar.</p></details>`;
     const pm2 = Math.max(1, ...proj.filter(x => x.N).map(x => Math.max(x.entra, x.gasta)));
     const n0 = (c) => Math.round((c || 0) / 100).toLocaleString("pt-BR");
-    $("yMonths").innerHTML = proj.filter(x => x.N).map(x => { const noInc = (rows.find(r => r.N === x.N) || {}).noIncome, g = x.real || x.put || 0;
+    // meses seguidos sem nada lançado viram uma linha só
+    const isEmpty = (x) => (rows.find(r => r.N === x.N) || {}).noIncome && !x.entra && !x.gasta && !(x.real || x.put);
+    const pl = proj.filter(x => x.N), runs = []; for (const x of pl) { const e = isEmpty(x), last = runs[runs.length - 1]; if (e && last && last.e) last.l.push(x); else runs.push({ e, l: [x] }); }
+    const yrOf = (x) => x.N.slice(0, 4), span = (l) => l.length === 1 ? `${monthOnly(l[0].N)} ${yrOf(l[0])}` : `${monthOnly(l[0].N)}${yrOf(l[0]) !== yrOf(l[l.length - 1]) ? " " + yrOf(l[0]) : ""} a ${monthOnly(l[l.length - 1].N).toLowerCase()} ${yrOf(l[l.length - 1])}`;
+    $("yMonths").innerHTML = runs.map(({ e, l }) => e && l.length > 1 ? `<div class="ym-empty"><b>${span(l).replace(/^./, c => c.toUpperCase())}</b><span>${l.length} meses sem nada lançado ainda</span></div>` : l.map(x => { const noInc = (rows.find(r => r.N === x.N) || {}).noIncome, g = x.real || x.put || 0;
       // o que fica para o dia a dia do mês: sobra menos o que vai guardar
       const free = x.sobra - g, sb = simBase && simBase.get(x.N), bx = sb ? sb.sobra + (sb.planLeft || 0) + (sb.saved || 0) - g : free;
       return `<button type="button" class="ym-card" data-month="${x.N}"><span class="ym-top"><span class="m">${monthOnly(x.N)} <small>${x.N.slice(0, 4)} · ${noInc ? "sem salário lançado" : `salário ${ddmm(x.at)}`}</small></span><span class="s${free < 0 ? " neg" : ""}"><small>pro mês</small> <b class="num">${fmt0(free)}</b>${bx !== free ? `<em class="${free > bx ? "up" : "down"}">antes ${fmt0(bx)}</em>` : free < 0 ? `<em>falta dinheiro</em>` : ""}</span></span>
         <span class="ym-bars"><i style="width:${Math.max(1.5, x.entra / pm2 * 100).toFixed(1)}%"></i><i style="width:${Math.max(1.5, x.gasta / pm2 * 100).toFixed(1)}%"></i></span>
         <span class="ym-grid"><span><small>Entra</small><b class="num in">${n0(x.entra)}</b></span><span><small>Gasta</small><b class="num">${n0(x.gasta)}</b></span><span><small>Sobra</small><b class="num">${n0(x.sobra)}</b></span><span><small>Guarda</small><b class="num acc">${g ? n0(g) : "—"}</b></span><span><small>Rende</small><b class="num">${x.earn ? (x.earn > 0 ? "+" : "−") + n0(Math.abs(x.earn)) : "—"}</b></span><span><small>Vai ter</small><b class="num">${n0(x.saldo)}</b></span></span></button>`;
-    }).join("") + `<p class="hint" style="margin:8px 0 0">${resNow == null ? "Sem o saldo de hoje da caixinha: \"Vai ter\" mostra só o que vai juntar a partir de agora. " : ""}"Pro mês" é o que fica para o dia a dia: Entra − Gasta − Guarda. "Sobra" é antes de guardar. "Guarda" é o valor de "Guardar no mês"; se estiver vazio, ${pct ? pct + "% da sobra daquele mês" : "nada (escolha uma % acima)"}. "Vai ter" é o saldo no dia do salário, já sem o IR.</p>`;
+    }).join("")).join("") + `<p class="hint" style="margin:8px 0 0">${resNow == null ? "Sem o saldo de hoje da caixinha: \"Vai ter\" mostra só o que vai juntar a partir de agora. " : ""}"Pro mês" é o que fica para o dia a dia: Entra − Gasta − Guarda. "Sobra" é antes de guardar. "Guarda" é o valor de "Guardar no mês"; se estiver vazio, ${pct ? pct + "% da sobra daquele mês" : "nada (escolha uma % acima)"}. "Vai ter" é o saldo no dia do salário, já sem o IR.</p>`;
     const ymax = Math.max(1, ...rows.map(r => Math.abs(r.sobra))), hasNeg = rows.some(r => r.sobra < 0);
     $("yChart").innerHTML = rows.map(r => { const h = Math.max(3, Math.abs(r.sobra) / ymax * (hasNeg ? 62 : 84)); return `<button type="button" data-month="${r.N}" title="${monthOnly(r.N)}: ${fmt0(r.sobra)}" class="${r.sobra < 0 ? "neg" : ""}"><span class="up">${r.sobra >= 0 ? `<i style="height:${h.toFixed(0)}px"></i>` : ""}</span>${hasNeg ? `<span class="dn">${r.sobra < 0 ? `<i style="height:${h.toFixed(0)}px"></i>` : ""}</span>` : ""}<small>${MES3[+r.N.slice(5) - 1][0]}</small></button>`; }).join("");
     $("yLbl").textContent = "Sobra nos próximos 12 meses";
@@ -5029,7 +5049,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       ${paceCard(t0, v)}
       <section class="hm-week"><div class="h"><b>ESTA SEMANA</b><span><b class="num">${fmt(wk)}</b> de ${kfmt(perDay * 7)}</span></div>
         <div class="hm-days">${perWd.map((x, k) => `<div class="${k === todayIx ? "today" : k > todayIx ? "fut" : ""}"><i class="${x ? "on" : ""}" style="height:${k > todayIx && !x ? 62 : x ? Math.max(6, x / wmax * 62) : 4}px"></i>${wdn[k]}</div>`).join("")}</div>
-        <p class="hm-tip">${[cmp != null && wk ? `${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da média (${kfmt(Math.round(avg))})` : "", top ? `mais gasto em <b>${esc(top[0])}</b>` : "nenhum gasto nesta semana ainda", `dá pra gastar <b>${fmt(leftWeek)}</b> até ${days(t0, sun) + 1 > daysLeft ? `o salário (${ddmm(v.next)})` : "domingo"}`].filter(Boolean).join(" · ")}</p>
+        <p class="hm-tip">${[cmp != null && wk ? `${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da sua média (${kfmt(Math.round(avg))} por semana)` : "", top ? `mais gasto em <b>${esc(top[0])}</b>` : "nenhum gasto nesta semana ainda", `dá pra gastar <b>${fmt(leftWeek)}</b> até ${days(t0, sun) + 1 > daysLeft ? `o salário (${ddmm(v.next)})` : "domingo"}`].filter(Boolean).join(" · ")}</p>
       </section>
       ${(() => { const by = {}; v.daily.forEach(i => { const m = mine(i); if (m > 0) { const c = i.cat || "Outros"; by[c] = (by[c] || 0) + m; } });
         const cs = Object.entries(by).sort((a, b) => b[1] - a[1]), tot = cs.reduce((a, [, x]) => a + x, 0); if (!tot) return "";

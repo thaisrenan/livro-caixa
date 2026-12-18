@@ -5067,11 +5067,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (!store) { $("viewHome").innerHTML = ""; return; }
     const t0 = today0(), N0 = shiftMonth(salaryMonthOf(t0), 1), v = monthView(N0), daysLeft = Math.max(1, days(t0, v.next)), dg = diagnose();
     const mine = (i) => i.amount - (i.renan || 0), dayMs = 864e5;
-    // limite do mês: tudo o que sai deste salário (contas + gastos, só a sua parte)
-    // o que dá para usar no mês = tudo que entra (salário, parte do Renan, retiradas, sobra do mês passado) − o que falta guardar;
-    // sem limite próprio, o que resta é exatamente a sobra do mês
-    const avail = v.totIn + (v.renan || 0) + full(v.taken) + (v.carry || 0) - (v.planLeft || 0), used = Math.max(0, avail - v.left);
-    const lim = Math.max(0, avail), pct = lim ? Math.round(used / lim * 100) : 0;
+    // mesma conta do anel da aba Mês: quanto do dinheiro do dia a dia (o que sobra depois das contas) já foi gasto
+    const pct = v.left < 0 ? 100 : Math.round(Math.min(100, Math.max(0, v.mySpent / Math.max(1, v.left + v.mySpent) * 100)));
     // contas do dia do salário que paga este mês
     const bl = [...Object.values(v.cards).map(l => l.every(i => i.paid)), ...v.bills.map(([i]) => !!i.paid), ...(v.owe.length ? [v.owe.every(i => i.owePaid)] : [])], open = bl.filter(x => !x).length;
     const perDay = v.left > 0 ? Math.floor(v.left / daysLeft) : 0;
@@ -5101,7 +5098,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const R = 38, C = 2 * Math.PI * R, rp = Math.min(100, pct);
     const keepScroll = ($("viewHome").querySelector(".hm-scroll") || {}).scrollTop || 0;
     $("viewHome").innerHTML = `<section class="hm-band${v.left < 0 ? " neg" : ""}">
-        <button type="button" class="hm-top" data-hgo="month"><svg class="hm-ring" viewBox="0 0 92 92" aria-hidden="true"><defs><linearGradient id="hmg"><stop offset="0" stop-color="#8b6cff"/><stop offset="1" stop-color="#38d0e0"/></linearGradient></defs><circle cx="46" cy="46" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle cx="46" cy="46" r="${R}" fill="none" stroke="${pct >= 100 ? "#ff6b7a" : "url(#hmg)"}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - rp / 100)).toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="45" text-anchor="middle">${pct}%</text><text x="46" y="60" text-anchor="middle" class="s">já usado</text></svg>
+        <button type="button" class="hm-top" data-hgo="month"><svg class="hm-ring" viewBox="0 0 92 92" aria-hidden="true"><defs><linearGradient id="hmg"><stop offset="0" stop-color="#8b6cff"/><stop offset="1" stop-color="#38d0e0"/></linearGradient></defs><circle cx="46" cy="46" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle cx="46" cy="46" r="${R}" fill="none" stroke="${pct >= 100 ? "#ff6b7a" : "url(#hmg)"}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - rp / 100)).toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="45" text-anchor="middle">${pct}%</text><text x="46" y="60" text-anchor="middle" class="s">gasto</text></svg>
           <span class="hm-tt"><small class="lbl">${v.left >= 0 ? "Sobra até o salário" : "No vermelho até o salário"}</small><b class="num">${v.left >= 0 ? fmt(v.left) : "−" + fmt(-v.left)}</b><small>salário de ${ddmm(v.next)} · ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"}</small></span></button>
         <div class="hm-kp"><button type="button" data-hgo="bills" class="${open ? "warn" : ""}"><span>Contas de ${ddmm(v.payday)}</span><b class="num">${open ? `${open} · ${kfmt(unpaid)}` : "pagas ✓"}</b></button><button type="button" data-hgo="month"><span>Pode gastar por dia</span><b class="num">${fmt(perDay)}</b></button></div>
       </section>

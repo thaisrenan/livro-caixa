@@ -3884,7 +3884,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     document.querySelector("#viewYear .hero").classList.add("simu");
   }
   function renderYear() {
-    const N0 = shiftMonth(salaryMonthOf(today0()), 1);
+    // os 12 meses depois do mês atual (o atual fica na aba Mês)
+    const N0 = shiftMonth(salaryMonthOf(today0()), 2);
     if (state.sim && !state.sim.from) state.sim.from = N0;
     renderSim(N0);
     document.querySelector("#viewYear .hero").classList.remove("simu");
@@ -3894,7 +3895,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     try { renderYearCore(); renderSimRes(N0); } finally { simOn = false; baseCache.clear(); }
   }
   function renderYearCore() {
-    const N0 = shiftMonth(salaryMonthOf(today0()), 1), rows = overview(N0);
+    const N0 = shiftMonth(salaryMonthOf(today0()), 2), rows = overview(N0);
     // sugestão de guardar: uma parte da sobra de cada mês (arredondada para baixo em R$ 10); o que já foi lançado em "Guardar" vale
     const pct = state.settings.savePct ?? 0;
     // previsto: a sugestão calculada sobre a sobra antes de guardar; real: o que foi guardado no mês
@@ -4014,7 +4015,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     toast(`${mf[0] ? mf[0].i.desc : "Conta"} incluída em mais ${mf.length} ${mf.length === 1 ? "mês" : "meses"}.`);
   });
   $("yFixBtn").addEventListener("click", async () => {
-    const N0 = shiftMonth(salaryMonthOf(today0()), 1), sal = lastSalary(N0);
+    const N0 = shiftMonth(salaryMonthOf(today0()), 2), sal = lastSalary(N0);
     if (!sal || !store) return;
     const group = newId(); let n = 0;
     for (const r of overview(N0).filter(r => r.noIncome)) {

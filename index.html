@@ -1088,7 +1088,7 @@ html:has(.demo-bar) .top { margin-top: 30px; }
 .hm-tt b { font-size: 2.1rem; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; }
 .hm-tt small:last-child { font-size: var(--fs-sm); opacity: .65; }
 .hm-band.neg .hm-tt b { color: #ff8a96; }
-.hm-kp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.hm-kp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .hm-kp button { display: grid; gap: 2px; padding: 9px 10px; border-radius: 13px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.11); transition: background .2s; min-width: 0; }
 .hm-kp button:hover { background: rgba(255,255,255,.12); }
 .hm-kp span { font-size: 0.6875rem; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -5071,7 +5071,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     // o que dá para usar no mês = tudo que entra (salário, parte do Renan, retiradas, sobra do mês passado) − o que falta guardar;
     // sem limite próprio, o que resta é exatamente a sobra do mês
     const avail = v.totIn + (v.renan || 0) + full(v.taken) + (v.carry || 0) - (v.planLeft || 0), used = Math.max(0, avail - v.left);
-    const lim = state.settings.spendLimit || Math.max(0, avail), pct = lim ? Math.round(used / lim * 100) : 0;
+    const lim = Math.max(0, avail), pct = lim ? Math.round(used / lim * 100) : 0;
     // contas do dia do salário que paga este mês
     const bl = [...Object.values(v.cards).map(l => l.every(i => i.paid)), ...v.bills.map(([i]) => !!i.paid), ...(v.owe.length ? [v.owe.every(i => i.owePaid)] : [])], open = bl.filter(x => !x).length;
     const perDay = v.left > 0 ? Math.floor(v.left / daysLeft) : 0;
@@ -5101,9 +5101,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const R = 38, C = 2 * Math.PI * R, rp = Math.min(100, pct);
     const keepScroll = ($("viewHome").querySelector(".hm-scroll") || {}).scrollTop || 0;
     $("viewHome").innerHTML = `<section class="hm-band${v.left < 0 ? " neg" : ""}">
-        <button type="button" class="hm-top" data-hgo="month"><svg class="hm-ring" viewBox="0 0 92 92" aria-hidden="true"><defs><linearGradient id="hmg"><stop offset="0" stop-color="#8b6cff"/><stop offset="1" stop-color="#38d0e0"/></linearGradient></defs><circle cx="46" cy="46" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle cx="46" cy="46" r="${R}" fill="none" stroke="${pct >= 100 ? "#ff6b7a" : "url(#hmg)"}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - rp / 100)).toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="45" text-anchor="middle">${pct}%</text><text x="46" y="60" text-anchor="middle" class="s">do limite</text></svg>
-          <span class="hm-tt"><small class="lbl">Pode gastar por dia</small><b class="num">${fmt(perDay)}</b><small>${v.left >= 0 ? `até o salário de ${ddmm(v.next)} · ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"}` : `no vermelho: faltam ${fmt(-v.left)} até ${ddmm(v.next)}`}</small></span></button>
-        <div class="hm-kp"><button type="button" data-hgo="limit"><span>${lim - used >= 0 ? "Resta do limite" : "Passou o limite"}</span><b class="num">${kfmt(Math.abs(lim - used))}</b></button><button type="button" data-hgo="bills" class="${open ? "warn" : ""}"><span>Contas de ${ddmm(v.payday)}</span><b class="num">${open ? `${open} · ${kfmt(unpaid)}` : "pagas ✓"}</b></button><button type="button" data-hgo="month"><span>Sobra até lá</span><b class="num">${kfmt(v.left)}</b></button></div>
+        <button type="button" class="hm-top" data-hgo="month"><svg class="hm-ring" viewBox="0 0 92 92" aria-hidden="true"><defs><linearGradient id="hmg"><stop offset="0" stop-color="#8b6cff"/><stop offset="1" stop-color="#38d0e0"/></linearGradient></defs><circle cx="46" cy="46" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle cx="46" cy="46" r="${R}" fill="none" stroke="${pct >= 100 ? "#ff6b7a" : "url(#hmg)"}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - rp / 100)).toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="45" text-anchor="middle">${pct}%</text><text x="46" y="60" text-anchor="middle" class="s">já usado</text></svg>
+          <span class="hm-tt"><small class="lbl">${v.left >= 0 ? "Sobra até o salário" : "No vermelho até o salário"}</small><b class="num">${v.left >= 0 ? fmt(v.left) : "−" + fmt(-v.left)}</b><small>salário de ${ddmm(v.next)} · ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"}</small></span></button>
+        <div class="hm-kp"><button type="button" data-hgo="bills" class="${open ? "warn" : ""}"><span>Contas de ${ddmm(v.payday)}</span><b class="num">${open ? `${open} · ${kfmt(unpaid)}` : "pagas ✓"}</b></button><button type="button" data-hgo="month"><span>Pode gastar por dia</span><b class="num">${fmt(perDay)}</b></button></div>
       </section>
       <div class="hm-qa"><button type="button" data-hgo="add"><i>${ico("mais")}</i>Lançar</button><button type="button" data-hgo="buy"><i>${ico("busca")}</i>Posso comprar?</button><button type="button" data-hgo="plan"><i>${ico("conta")}</i>Planejamento</button><button type="button" data-hgo="recon"><i>${ico("fatura")}</i>Conferir fatura</button></div>
       ${wrapCard(t0, N0, v)}
@@ -5162,7 +5162,6 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (k === "review") { renderReviewList(); return $("revDlg").showModal(); }
     if (k === "log") return openLog();
     if (k === "buy") return openBuy();
-    if (k === "limit") { const cur = state.settings.spendLimit; const r = prompt("Limite de gastos do mês (deixe vazio para usar a sobra do mês):", cur ? toInput(cur) : ""); if (r == null || !store) return; const val = r.trim() ? parseAmount(r) : 0; if (r.trim() && !(val > 0)) return toast("Digite um valor, por exemplo 2.300,00."); return store.putSettings({ ...state.settings, spendLimit: val || undefined }); }
     if (k === "recon") return $("reconBtn").click();
     if (k === "partner") return $("tabPartner").click();
     if (k === "sync") { $("tabPartner").click(); return setTimeout(() => $("hSync").scrollIntoView({ behavior: "smooth", block: "start" }), 150); }

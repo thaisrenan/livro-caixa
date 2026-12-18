@@ -612,6 +612,16 @@ dialog.ask .rep { text-align: center; }
 .plan-best { margin: 12px 0; padding: 14px; border-radius: 16px; background: linear-gradient(135deg, var(--accent-soft), var(--sheet) 85%); border: 1px solid var(--tint-violet-line); display: grid; gap: 6px; }
 .plan-best > b { font-family: var(--font-display); font-size: 1.25rem; letter-spacing: -.01em; }
 .plan-best ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--ink); }
+.pl-when { margin: 0 0 12px; padding: 14px; border-radius: 16px; border: 1px solid var(--rule); background: var(--sheet); display: grid; gap: 6px; }
+.pl-when > b { font-family: var(--font-display); font-size: 1.2rem; letter-spacing: -.01em; }
+.pl-when > p { margin: 0; font-size: var(--fs-sm); color: var(--ink); } .pl-when .pw-alt { color: var(--muted); }
+.pw-tl { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; margin-top: 6px; }
+.pw-tl i { display: grid; gap: 4px; font-style: normal; font-size: 10px; text-align: center; color: var(--muted); text-transform: lowercase; }
+.pw-tl i::before { content: ""; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 28%, transparent); }
+.pw-tl i.c::before { background: var(--in); } .pw-tl i.p::before { background: var(--accent); }
+.pw-tl i.on { color: var(--ink); font-weight: 800; } .pw-tl i.on::before { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--ink); }
+.pl-when + .hint, .pl-when .hint { margin: 2px 0 0; font-size: 11px; }
+#planOut .rc-row { grid-template-columns: minmax(0, 1fr) auto; }
 .plan-chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 100px; padding-top: 6px; }
 .pc-col { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 2px; justify-items: center; }
 .pc-col small { grid-column: 1 / -1; font-size: 0.6875rem; color: var(--muted); margin-top: 3px; }
@@ -1424,7 +1434,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     </section>
     <section class="block pl-res" aria-labelledby="hPlanRes" id="planRes" hidden>
       <div class="block-head"><h2 id="hPlanRes">Recomendação</h2></div>
-      <div id="planOut"><div class="mp-empty"><span>💡</span><p>Preencha o que você quer comprar e toque em <b>Analisar</b>. A recomendação aparece aqui, com entrada, parcelas e o que evitar.</p></div></div>
+      <div id="planOut"><div class="mp-empty"><p>Preencha o que você quer comprar e toque em <b>Analisar</b>. A recomendação aparece aqui, com entrada, parcelas e o que evitar.</p></div></div>
     </section>
     <section class="block myplans pl-plans" aria-labelledby="hMyPlans">
       <div class="block-head"><h2 id="hMyPlans">Meus planos</h2><span class="tot num" id="mpTot"></span></div>
@@ -2986,7 +2996,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       </div>`;
     };
     const now = list.filter(x => x.prio === "now"), later = list.filter(x => x.prio !== "now");
-    $("myPlans").innerHTML = (now.length ? `<h3 class="mp-h">🔥 Urgentes</h3>${now.map(card).join("")}` : "") + (later.length ? `<h3 class="mp-h">🌱 Quando der</h3>${later.map(card).join("")}` : "");
+    $("myPlans").innerHTML = (now.length ? `<h3 class="mp-h">Urgentes</h3>${now.map(card).join("")}` : "") + (later.length ? `<h3 class="mp-h">Quando der</h3>${later.map(card).join("")}` : "");
   }
   $("myPlans").addEventListener("click", async (e) => {
     if (e.target.closest("[data-mp-new]")) { setPlStep(1); $("hPlanForm").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("plDesc").focus(), 300); return; }
@@ -3001,7 +3011,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (e.target.closest("[data-mp-done], [data-mp-del]")) {
       const before = myPlans(), done = !!e.target.closest("[data-mp-done]");
       await savePlans(before.filter(y => y.id !== x.id)); if (plan.editing === x.id) plan.editing = null;
-      toast(done ? `Parabéns pela compra planejada: ${x.desc}! 🎉` : `${x.desc} apagado.`, () => savePlans(before));
+      toast(done ? `Parabéns pela compra planejada: ${x.desc}!` : `${x.desc} apagado.`, () => savePlans(before));
       if (done) confetti();
     }
   });
@@ -3083,10 +3093,38 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       h += `<div class="rc-diff">Hoje não dá para comprar ${esc(P0.desc)} sem passar das regras (parcela até ${P0.pct}% da sobra, reserva acima do mínimo${cards.some(x => x.u.limit) ? " e dentro do limite" : ""}).</div>`;
       if (!cards.some(x => x.u.limit)) h += `<p class="hint">Dica: preencha o limite dos cartões aqui embaixo para o app considerar parcelar.</p>`;
     }
+    // quando comprar: mês a mês (próximos 12), com a sobra prevista de cada mês e as mesmas regras do conselho
+    const est = Array.from({ length: 24 }, (_, j) => rows[j] && !rows[j].noIncome ? Math.max(0, rows[j].sobra) : sobra);
+    const NM2 = Math.min(12, P0.maxN || 12), ent0 = Math.min(entradaMax, r10(PR * 0.3)), lim = (j) => Math.floor(est[j] * P0.pct / 100);
+    const when = Array.from({ length: 12 }, (_, k) => {
+      const saved = entradaMax + Array.from({ length: k }, (_, j) => lim(j)).reduce((a, x) => a + x, 0);
+      if (k === 0 ? (PR <= parcMax || aVistaReserva) : PR <= saved) return { k, t: "c", saved };
+      if (k === 0 && best) return { k, t: "p", n: best.n, pc: best.parc, ent: best.ent }; // agora: o mesmo do "Recomendado"
+      for (let n = 2; n <= NM2; n++) {
+        const tot = Math.round((PR - ent0) * fin), pc = Math.ceil(tot / n);
+        if (Array.from({ length: n }, (_, j) => lim(k + j)).every(x => pc <= x) && cards.some(x => x.u.limit && tot / Math.max(0.01, m) <= x.u.free)) return { k, t: "p", n, pc, ent: ent0 };
+      }
+      return { k, t: "x" };
+    });
+    const kc = when.find(w => w.t === "c"), kp = when.find(w => w.t !== "x");
+    const tol = (P0.need ? 1 : 4) + (TOT && rLoja > ynet ? 2 : 0);
+    const pick = kc && (!kp || kc.k <= kp.k + tol) ? kc : kp, alt = pick && pick !== kp && kp ? kp : pick && pick.t === "p" && kc ? kc : null;
+    const wm = (w) => mName(rows[w.k] ? rows[w.k].N : shiftMonth(N0, w.k)), cap = (x) => x.replace(/^./, c => c.toUpperCase());
+    const why = (w) => w.t === "c" ? (w.k === 0 ? (PR <= parcMax ? "cabe à vista na sobra deste mês" : "dá à vista com a reserva, sem passar do mínimo de segurança")
+        : `guardando cerca de ${kfmt(Math.round((w.saved - entradaMax) / w.k))} por mês até lá, dá para pagar à vista, sem juros e sem parcela`)
+      : `${w.ent ? `${fmt(Math.round(w.ent / m))} de entrada + ` : ""}${w.n}x de ${fmt(Math.ceil(w.pc / m))}: a parcela cabe na sobra de todos os meses em que ela vai cair`;
+    const endBefore = pick && ends.find(e => e.last < (rows[pick.k] ? rows[pick.k].N : "9999") && pick.k > 0);
+    h += `<div class="pl-when"><span class="tk">Quando comprar</span>`;
+    if (pick) {
+      h += `<b>${pick.k === 0 ? "Agora" : cap(wm(pick))}</b><p>${cap(why(pick))}${endBefore ? `. Antes disso acabam parcelas de ${kfmt(endBefore.total)}/mês (${mName(endBefore.last)}), o que abre folga` : ""}.</p>`;
+      if (alt) h += `<p class="pw-alt">${alt.t === "p" ? `Se não quiser esperar: ${alt.k === 0 ? "já" : `em ${wm(alt)}`}, ${alt.ent ? `${fmt(Math.round(alt.ent / m))} de entrada + ` : ""}${alt.n}x de ${fmt(Math.ceil(alt.pc / m))}.` : `À vista, sem parcela: ${alt.k === 0 ? "já dá" : `em ${wm(alt)}`}.`}</p>`;
+    } else h += `<b>Nos próximos 12 meses não cabe</b><p>Nem à vista nem parcelado dentro das regras. Vale rever o preço, o número de parcelas ou as regras do conselho.</p>`;
+    h += `<div class="pw-tl">${when.map(w => `<i class="${w.t}${pick && w.k === pick.k ? " on" : ""}" title="${cap(wm(w))}: ${w.t === "c" ? "à vista" : w.t === "p" ? `${w.n}x` : "não cabe"}">${MES3[+(rows[w.k] ? rows[w.k].N : shiftMonth(N0, w.k)).slice(5) - 1]}</i>`).join("")}</div>
+      <p class="hint"><b class="dot" style="background:var(--in)"></b> à vista &nbsp;<b class="dot" style="background:var(--accent)"></b> parcelado &nbsp;<b class="dot" style="background:color-mix(in srgb, var(--muted) 28%, transparent)"></b> não cabe · usa a sobra prevista de cada mês</p></div>`;
     h += `<div class="rc-sec"><h3>Outras opções</h3>`;
-    h += `<div class="rc-row"><span class="dchip">🐷</span><div><div class="name">Usar só a reserva</div><div class="meta">${aVistaReserva ? `dá: a reserva fica em ${kfmt(res - PR)}` : `faltariam ${kfmt(PR - entradaMax)} acima do mínimo de segurança`}</div></div><span class="val">${aVistaReserva ? "✓" : "✗"}</span></div>`;
-    h += `<div class="rc-row"><span class="dchip">📅</span><div><div class="name">Juntar e comprar à vista</div><div class="meta">${mesesJuntar == null ? "sem sobra para juntar" : mesesJuntar === 0 ? "já dá hoje" : `guardando ${kfmt(parcMax)} por mês, em ${mesesJuntar} ${mesesJuntar === 1 ? "mês" : "meses"} (${mName(shiftMonth(N0, mesesJuntar))})`}</div></div><span class="val">${mesesJuntar != null && mesesJuntar <= 6 ? "✓" : "…"}</span></div>`;
-    const worst = cards.find(x => x.u.limit) && (() => { const { c, u } = cards[cards.length - 1]; const p12 = Math.ceil(PR * fin / 12); return `<div class="rc-row"><span class="dchip">⚠️</span><div><div class="name">Evite: 12x de ${fmt(p12)} no ${esc(c.name)}</div><div class="meta">${PR * fin > u.free ? "não cabe no limite e " : ""}prende o cartão por um ano</div></div><span class="val">✗</span></div>`; })();
+    h += `<div class="rc-row"><div><div class="name">Usar só a reserva</div><div class="meta">${aVistaReserva ? `dá: a reserva fica em ${kfmt(res - PR)}` : `faltariam ${kfmt(PR - entradaMax)} acima do mínimo de segurança`}</div></div><span class="val">${aVistaReserva ? "✓" : "✗"}</span></div>`;
+    h += `<div class="rc-row"><div><div class="name">Juntar e comprar à vista</div><div class="meta">${mesesJuntar == null ? "sem sobra para juntar" : mesesJuntar === 0 ? "já dá hoje" : `guardando ${kfmt(parcMax)} por mês, em ${mesesJuntar} ${mesesJuntar === 1 ? "mês" : "meses"} (${mName(shiftMonth(N0, mesesJuntar))})`}</div></div><span class="val">${mesesJuntar != null && mesesJuntar <= 6 ? "✓" : "…"}</span></div>`;
+    const worst = cards.find(x => x.u.limit) && (() => { const { c, u } = cards[cards.length - 1]; const p12 = Math.ceil(PR * fin / 12); return `<div class="rc-row"><div><div class="name">Evite: 12x de ${fmt(p12)} no ${esc(c.name)}</div><div class="meta">${PR * fin > u.free ? "não cabe no limite e " : ""}prende o cartão por um ano</div></div><span class="val">✗</span></div>`; })();
     if (worst) h += worst;
     h += `</div>`;
     // sobra mês a mês com a compra
@@ -3095,7 +3133,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     h += `<div class="rc-sec"><h3>Sua sobra com a compra</h3><div class="plan-chart">${impact.map(({ r, after }) => `<div class="pc-col" title="${monthOnly(r.N)}: ${fmt(after)}"><span class="pc-bar" style="height:${Math.max(3, Math.abs(r.sobra) / mx * 70)}px"></span><span class="pc-bar now${after < 0 ? " neg" : ""}" style="height:${Math.max(3, Math.abs(after) / mx * 70)}px"></span><small>${monthOnly(r.N).slice(0, 3)}</small></div>`).join("")}</div>
       <p class="hint"><b class="dot" style="background:var(--neutral)"></b> sem a compra &nbsp;<b class="dot" style="background:var(--accent)"></b> com a compra</p></div>`;
     const prio = plan.prio || "later";
-    h += `<div class="plan-save"><div class="seg" id="plPrio" role="group" aria-label="Prioridade"><button type="button" data-prio="now" aria-pressed="${prio === "now"}">🔥 Urgente</button><button type="button" data-prio="later" aria-pressed="${prio === "later"}">🌱 Quando der</button></div>
+    h += `<div class="plan-save"><div class="seg" id="plPrio" role="group" aria-label="Prioridade"><button type="button" data-prio="now" aria-pressed="${prio === "now"}">Urgente</button><button type="button" data-prio="later" aria-pressed="${prio === "later"}">Quando der</button></div>
       <button class="btn primary" type="button" id="plSave">${plan.editing ? "Atualizar o plano" : "Salvar nos meus planos"}</button></div>`;
     $("planOut").innerHTML = h; $("planRes").hidden = false;
     if (fromForm) $("planRes").scrollIntoView({ behavior: "smooth", block: "start" });

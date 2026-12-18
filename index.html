@@ -384,6 +384,13 @@ button.tile:not(.w2)::after { content: "›"; position: absolute; top: 10px; rig
 .ringhero.tile .hero-stats { display: none; }
 #tDailyTile { grid-column: span 2; }
 .fabtxt { display: none; }
+.nextnote { width: 100%; margin-top: 12px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--rule)); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--sheet)), var(--sheet) 70%); color: var(--ink); font: inherit; cursor: pointer; transition: background .2s; }
+.nextnote:hover { background: color-mix(in srgb, var(--accent) 10%, var(--sheet)); }
+.nn-ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; background: var(--grad); color: var(--on-grad); }
+.nn-ic svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.nn-tx { display: grid; gap: 1px; min-width: 0; } .nn-tx small { font-size: var(--fs-xs); color: var(--muted); } .nn-tx b { font-size: var(--fs-md); font-weight: 700; } .nn-tx b .num { font-weight: 800; } .nn-tx b .neg { color: var(--out); }
+.nn-tx em { font-style: normal; font-size: 11px; color: var(--muted); }
+.nextnote .en-go { margin-left: auto; color: var(--muted); font-size: 1.2rem; }
 .endnote { width: 100%; margin-top: 12px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 13px 14px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--in) 35%, var(--rule)); background: linear-gradient(135deg, var(--in-soft), var(--sheet) 80%); color: var(--ink); font: inherit; font-size: var(--fs-md); line-height: 1.4; animation: up .5s var(--ease) .3s both; }
 .endnote .en-ic, .banknote .en-ic { font-size: 1.3rem; }
 .banknote { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 16px; border: 1px solid var(--tint-violet-line); background: linear-gradient(135deg, var(--accent-soft), var(--sheet) 80%); font-size: var(--fs-sm); line-height: 1.45; }
@@ -1465,6 +1472,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   <button type="button" class="tile" data-open="hRes"><span class="tk">Reserva</span><b class="tv num" id="tRes" style="color:var(--accent)">—</b><small id="tResSub"></small><span class="tprog"><i id="tResBar"></i></span></button>
   <button type="button" class="tile" id="tDailyTile" data-open="hDaily"><span class="tk">Débito e PIX</span><b class="tv num" id="tDaily">—</b><small id="tDailySub"></small><span class="tbars" id="tDailyBars"></span></button>
   </div>
+  <button type="button" class="nextnote" id="nextNote" hidden></button>
   <button type="button" class="endnote" id="endNote" hidden></button>
   <div class="banknote" id="bankNote" hidden></div>
   <button type="button" class="banknote revnote" id="revNote" hidden></button>
@@ -1993,6 +2001,15 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("hsIn").textContent = fmt(v.totIn);
     $("hsBills").textContent = fmt(v.myBills);
     $("hsDaily").textContent = fmt(v.mySpent);
+    // só no mês atual: se ele fechar com a sobra de agora, com quanto o próximo começa (não mexe na conta do próximo)
+    const curN = shiftMonth(salaryMonthOf(t0), 1), nxN = shiftMonth(v.N, 1), showNx = v.N === curN;
+    $("nextNote").hidden = !showNx;
+    if (showNx) {
+      const w = monthView(nxN), own = w.left - (w.carry || 0), start = own + v.left, nm = (m) => monthOnly(m).replace(/^./, c => c.toUpperCase());
+      $("nextNote").dataset.m = nxN;
+      $("nextNote").innerHTML = `<span class="nn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="nn-tx"><small>Se ${esc(monthOnly(v.N))} fechar com a sobra de agora</small><b>${esc(nm(nxN))} começa com <span class="num${start < 0 ? " neg" : ""}">${fmt(start)}</span></b>
+        <em>${w.income.length ? `${fmt(v.left)} de ${esc(monthOnly(v.N))} ${own >= 0 ? "+" : "−"} ${fmt(Math.abs(own))} do próprio ${esc(monthOnly(nxN))}` : `${esc(nm(nxN))} ainda sem salário lançado: conta só a sobra de agora`}</em></span><span class="en-go">›</span>`;
+    }
     const pool = Math.max(1, v.left + v.mySpent);
     const used = Math.min(100, Math.max(0, v.left < 0 ? 100 : v.mySpent / pool * 100));
     $("heroRing").style.strokeDashoffset = future ? 100 : (100 - used).toFixed(1);
@@ -2498,6 +2515,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("endNote").hidden = !e;
     if (e) $("endNote").innerHTML = `<span>${esc(endText(e))}</span><span class="en-go">›</span>`;
   }
+  $("nextNote").addEventListener("click", () => { state.month = $("nextNote").dataset.m; render(); scrollTo({ top: 0, behavior: "smooth" }); });
   $("endNote").addEventListener("click", () => { setView("year"); setTimeout(() => $("endsBlock").scrollIntoView({ behavior: "smooth", block: "center" }), 150); });
   function renderEnds() {
     const list = endingInstallments(shiftMonth(salaryMonthOf(today0()), 1));

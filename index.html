@@ -384,6 +384,24 @@ button.tile:not(.w2)::after { content: "›"; position: absolute; top: 10px; rig
 .ringhero.tile .hero-stats { display: none; }
 #tDailyTile { grid-column: span 2; }
 .fabtxt { display: none; }
+.month { position: relative; }
+.mp-open { all: unset; cursor: pointer; display: inline-grid; grid-template-columns: auto auto; align-items: center; column-gap: 4px; border-radius: 10px; padding: 0 4px; }
+.mp-open .yr { grid-column: 1 / -1; } .mp-open:focus-visible { outline: 2px solid var(--accent); }
+.mp-car { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .55; transition: transform .2s; }
+.mp-open:hover .mp-car { opacity: 1; transform: translateY(1px); }
+.mpick { --sheet: #ffffff; --sheet-2: #f1f0f7; --ink: #13111f; --muted: #6b6880; --rule: #e4e2ee; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mpick { --sheet: #1b1a2b; --sheet-2: #262438; --ink: #f4f3fa; --muted: #9a97ad; --rule: #2e2c45; } }
+:root[data-theme="dark"] .mpick { --sheet: #1b1a2b; --sheet-2: #262438; --ink: #f4f3fa; --muted: #9a97ad; --rule: #2e2c45; }
+.mpick { position: absolute; top: calc(100% + 8px); left: 0; z-index: 60; width: 272px; padding: 12px; border-radius: 18px; background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); box-shadow: 0 18px 44px rgba(10,8,30,.22); animation: up .18s var(--ease); }
+.mp-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; } .mp-h b { font-size: 15px; font-weight: 800; color: var(--ink); opacity: 1; }
+.mp-nav { width: 32px; height: 32px; border-radius: 10px; border: 0; background: var(--sheet-2); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.mp-nav svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.mp-grid button { position: relative; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; text-transform: capitalize; padding: 10px 0; border-radius: 11px; cursor: pointer; }
+.mp-grid button:hover { background: var(--sheet-2); } .mp-grid button.empty { color: var(--muted); font-weight: 600; }
+.mp-grid button.now::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
+.mp-grid button.on { background: var(--grad); color: var(--on-grad); } .mp-grid button.on::after { background: currentColor; }
+.mp-today { width: 100%; margin-top: 8px; padding: 9px; border-radius: 11px; border: 1px solid var(--rule); background: none; color: var(--accent); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; } .mp-today:hover { background: var(--sheet-2); }
 .nextnote { width: 100%; margin-top: 12px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--rule)); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--sheet)), var(--sheet) 70%); color: var(--ink); font: inherit; cursor: pointer; transition: background .2s; }
 .nextnote:hover { background: color-mix(in srgb, var(--accent) 10%, var(--sheet)); }
 .nn-ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; background: var(--grad); color: var(--on-grad); }
@@ -1297,6 +1315,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     <div class="month">
       <button class="navbtn" id="prev" type="button" aria-label="Mês anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <h1 id="title">—</h1>
+      <div class="mpick" id="mPick" hidden role="dialog" aria-label="Escolher o mês"></div>
       <button class="navbtn" id="next" type="button" aria-label="Próximo mês"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
     <div class="top-actions">
@@ -1985,7 +2004,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const v = monthView(state.month), t0 = today0();
     $("tabPartnerTxt").textContent = hasPartner() ? P() : "Ajustes";
     $("prev").hidden = $("next").hidden = state.view !== "month";
-    $("title").innerHTML = state.view === "home" ? homeHello() : state.view === "year" ? "12 meses" : state.view === "arch" ? "Anos" : state.view === "partner" ? esc(P()) : state.view === "plan" ? "Planejar" : `${monthOnly(v.N).replace(/^./, c => c.toUpperCase())} <span class="yr">${v.N.slice(0, 4)}</span>`;
+    $("title").innerHTML = state.view === "home" ? homeHello() : state.view === "year" ? "12 meses" : state.view === "arch" ? "Anos" : state.view === "partner" ? esc(P()) : state.view === "plan" ? "Planejar" : `<button type="button" class="mp-open" id="mpOpen" aria-haspopup="dialog" aria-label="Escolher o mês">${monthOnly(v.N).replace(/^./, c => c.toUpperCase())}<svg class="mp-car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="yr">${v.N.slice(0, 4)}</span></button>`;
     if (state.view === "year") { renderYear(); renderEnds(); }
     if (state.view === "arch") renderArch();
     if (state.view === "home") renderHome();
@@ -4176,6 +4195,27 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (ed) { const [ym, id] = ed.dataset.edit.split("|"); openForm(ym, id); return; }
     if (tog) { const k = tog.dataset.toggle, def = tog.dataset.def || (/^bal(His|Mine)$/.test(k) ? "1" : ""); state.open[k] = def ? state.open[k] === false : !state.open[k]; render(); }
   });
+  // escolher o mês direto: ano + grade com os 12 meses
+  let mpY = null;
+  function renderMPick() {
+    const cur = shiftMonth(salaryMonthOf(today0()), 1), sel = state.month, has = (ym) => (state.months[ym] || []).length > 0;
+    $("mPick").innerHTML = `<div class="mp-h"><button type="button" class="mp-nav" data-mpy="-1" aria-label="Ano anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><b>${mpY}</b><button type="button" class="mp-nav" data-mpy="1" aria-label="Próximo ano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      <div class="mp-grid">${MES3.map((m, k) => { const ym = `${mpY}-${pad(k + 1)}`; return `<button type="button" data-mpm="${ym}" class="${ym === sel ? "on" : ""}${ym === cur ? " now" : ""}${has(ym) ? "" : " empty"}" aria-pressed="${ym === sel}">${m}</button>`; }).join("")}</div>
+      ${sel !== cur ? `<button type="button" class="mp-today" data-mpm="${cur}">Voltar para ${monthOnly(cur)}</button>` : ""}`;
+  }
+  const mpClose = () => { $("mPick").hidden = true; };
+  $("title").addEventListener("click", (e) => {
+    if (!e.target.closest("#mpOpen")) return;
+    if (!$("mPick").hidden) { mpClose(); return; }
+    mpY = +state.month.slice(0, 4); renderMPick(); $("mPick").hidden = false;
+  });
+  $("mPick").addEventListener("click", (e) => {
+    const y = e.target.closest("[data-mpy]"); if (y) { mpY += +y.dataset.mpy; renderMPick(); return; }
+    const m = e.target.closest("[data-mpm]"); if (!m) return;
+    state.month = m.dataset.mpm; state.open = {}; mpClose(); render();
+  });
+  document.addEventListener("click", (e) => { if (!$("mPick").hidden && !e.composedPath().some(n => n.id === "mPick" || n.id === "mpOpen")) mpClose(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("mPick").hidden) mpClose(); });
   $("prev").addEventListener("click", () => { state.month = shiftMonth(state.month, -1); state.open = {}; render(); });
   $("next").addEventListener("click", () => { state.month = shiftMonth(state.month, 1); state.open = {}; render(); });
 

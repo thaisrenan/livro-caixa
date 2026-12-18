@@ -5068,7 +5068,10 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const t0 = today0(), N0 = shiftMonth(salaryMonthOf(t0), 1), v = monthView(N0), daysLeft = Math.max(1, days(t0, v.next)), dg = diagnose();
     const mine = (i) => i.amount - (i.renan || 0), dayMs = 864e5;
     // limite do mês: tudo o que sai deste salário (contas + gastos, só a sua parte)
-    const lim = spendLimit(v), used = v.myBills + v.mySpent, pct = lim ? Math.round(used / lim * 100) : 0;
+    // o que dá para usar no mês = tudo que entra (salário, parte do Renan, retiradas, sobra do mês passado) − o que falta guardar;
+    // sem limite próprio, o que resta é exatamente a sobra do mês
+    const avail = v.totIn + (v.renan || 0) + full(v.taken) + (v.carry || 0) - (v.planLeft || 0), used = Math.max(0, avail - v.left);
+    const lim = state.settings.spendLimit || Math.max(0, avail), pct = lim ? Math.round(used / lim * 100) : 0;
     // contas do dia do salário que paga este mês
     const bl = [...Object.values(v.cards).map(l => l.every(i => i.paid)), ...v.bills.map(([i]) => !!i.paid), ...(v.owe.length ? [v.owe.every(i => i.owePaid)] : [])], open = bl.filter(x => !x).length;
     const perDay = v.left > 0 ? Math.floor(v.left / daysLeft) : 0;
@@ -5159,7 +5162,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (k === "review") { renderReviewList(); return $("revDlg").showModal(); }
     if (k === "log") return openLog();
     if (k === "buy") return openBuy();
-    if (k === "limit") { const cur = state.settings.spendLimit; const r = prompt("Limite de gastos do mês (deixe vazio para usar o salário menos o que quer guardar):", cur ? toInput(cur) : ""); if (r == null || !store) return; const val = r.trim() ? parseAmount(r) : 0; if (r.trim() && !(val > 0)) return toast("Digite um valor, por exemplo 2.300,00."); return store.putSettings({ ...state.settings, spendLimit: val || undefined }); }
+    if (k === "limit") { const cur = state.settings.spendLimit; const r = prompt("Limite de gastos do mês (deixe vazio para usar a sobra do mês):", cur ? toInput(cur) : ""); if (r == null || !store) return; const val = r.trim() ? parseAmount(r) : 0; if (r.trim() && !(val > 0)) return toast("Digite um valor, por exemplo 2.300,00."); return store.putSettings({ ...state.settings, spendLimit: val || undefined }); }
     if (k === "recon") return $("reconBtn").click();
     if (k === "partner") return $("tabPartner").click();
     if (k === "sync") { $("tabPartner").click(); return setTimeout(() => $("hSync").scrollIntoView({ behavior: "smooth", block: "start" }), 150); }

@@ -1841,6 +1841,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   // assinatura: categoria Assinaturas, nome de serviço conhecido ou conta fixa no cartão que se repete
   const SUB_RE = /spotify|netflix|icloud|apple\.com|apple ?one|xbox|game ?pass|microsoft|office 365|amazon ?prime|prime ?video|disney|hbo|\bmax\b|globoplay|deezer|youtube|google ?one|google storage|totalpass|wellhub|gympass|smart ?fit|anthropic|claude|chatgpt|openai|paramount|crunchyroll|star\+|clube livelo|livelo|e-?mail corporativo|escavador|canva|adobe|dropbox|notion|ifood ?club|uber ?one|mubi|apple tv|audible|kindle/i;
   const isSub = (i) => !instOf(i) && (/assinatura/i.test(i.cat || "") || SUB_RE.test(i.desc || "") || (i.kind === "fixed" && isCard(i) && !!i.group));
+  // texto da parcela para as listas (só exibição; não muda o lançamento)
+  // também reconhece "Fone 2/5" no fim do nome (sem parênteses), mas só para mostrar: os cálculos continuam usando instOf
+  const instShow = (i) => { const ip = instOf(i); if (ip) return ip; const m = /\s(\d{1,2})\s*\/\s*(\d{1,2})\s*$/.exec(i.desc || ""); return m && +m[1] >= 1 && +m[2] >= 2 && +m[1] <= +m[2] && +m[2] <= 48 ? [+m[1], +m[2]] : null; };
+  const instLbl = (i) => { const ip = instShow(i); return ip ? `parcela ${ip[0]} de ${ip[1]}` : ""; };
+  const instName = (i) => instOf(i) ? cleanInstDesc(i.desc) : instShow(i) ? String(i.desc).replace(/\s\d{1,2}\s*\/\s*\d{1,2}\s*$/, "").trim() : i.desc;
   const cleanInstDesc = (t) => String(t).replace(INST_RE, (m) => /^[^\d(]/.test(m) && !/^\s/.test(m) ? m[0] : "").replace(/\s+/g, " ").trim();
   const MES3 = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   const toInput = (c) => (c / 100).toFixed(2).replace(".", ",");
@@ -2068,7 +2073,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         <span class="bc-bar"><i style="width:${pct.toFixed(1)}%"></i></span><span class="bc-foot"><span>${foot}</span><span>${o.n} ${o.n === 1 ? o.unit[0] : o.unit[1]} · ${o.open ? "fechar" : "ver"} ›</span></span></button></div>`;
     };
     const dateRow = (i, ym, d, today, icon) => {
-      const ip = instOf(i), last = ip && ip[0] === ip[1];
+      const ip = instShow(i), last = ip && ip[0] === ip[1];
       const instPill = ip ? `<span class="fpill inst${last ? " last" : ""}">${last ? "última parcela" : `parcela ${ip[0]} de ${ip[1]}`}</span>` : "";
       const tag = icon || d ? icon || `<span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}</span>` : `<span class="dchip none">${ip ? "parc." : "mensal"}</span>`;
       const mine = i.amount - (i.renan || 0), split = i.renan ? (i.renan >= i.amount ? `tudo de ${P()}` : Math.abs(i.renan * 2 - i.amount) <= 1 ? `metade com ${P()}` : `${Math.round(i.renan / i.amount * 100)}% de ${P()}`) : "";
@@ -2076,7 +2081,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       const db = i.kind === "var" && debitOf(i.method), debPill = db ? `<span class="fpill deb" style="--dc:${esc(db.color || "#5f6a76")}">${esc(db.name)}</span>` : "";
       const pills = [instPill, subPill, debPill, split ? `<span class="fpill${mine ? "" : " all"}">${esc(split)}</span>` : "", today && d && d > today ? `<span class="fpill all">previsto</span>` : ""].join("");
       return `<div class="line nocheck tap frow" data-edit="${ym}|${i.id}">${tag}
-        <div class="fdesc"><div class="name">${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div>${pills ? `<span class="fpills">${pills}</span>` : ""}</div>
+        <div class="fdesc"><div class="name">${esc(instName(i))}</div>${pills ? `<span class="fpills">${pills}</span>` : ""}</div>
         <div class="fval"><span class="val num${mine ? "" : " zero"}">${fmt(mine)}</span>${i.renan ? `<small class="num">de ${fmt(i.amount)}</small>` : ""}</div></div>`;
     };
     // valor mostrado = sua parte; quando dividido, a meta lembra o valor inteiro
@@ -2125,7 +2130,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const ICC = { cart: "#10b981", pill: "#ec4899", car: "#3b82f6", casa: "#8b5cf6", bag: "#f59e0b", gasto: "#64748b", work: "#10b981" };
     const gIc = (i) => { const k = catIco(i); return `<span class="g-ic" style="--c:${ICC[k] || ICC.gasto}">${ico(k)}</span>`; };
     h = v.bills.map(([i, ym]) => `<div class="line l4${i.paid ? " done" : ""}">${tick(String(!!i.paid), `data-paid="${ym}|${i.id}"`, i.desc + " paga")}${gIc(i)}
-        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${esc(i.desc)}</div>${i.renan ? `<div class="meta">conta toda ${fmt(i.amount)} · ${esc(P())} ${fmt(i.renan)}</div>` : ""}<span class="stp ${i.paid ? "ok" : "wait"}">${i.paid ? "pago" : "a pagar"}</span></div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`).join("");
+        <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${esc(instName(i))}</div>${i.renan || instShow(i) ? `<div class="meta">${[instLbl(i), i.renan ? `conta toda ${fmt(i.amount)} · ${esc(P())} ${fmt(i.renan)}` : ""].filter(Boolean).join(" · ")}</div>` : ""}<span class="stp ${i.paid ? "ok" : "wait"}">${i.paid ? "pago" : "a pagar"}</span></div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`).join("");
     const nPaid = v.bills.filter(([i]) => i.paid).length, billsMine = v.bills.reduce((t, [i]) => t + i.amount - (i.renan || 0), 0), paidMine = v.bills.reduce((t, [i]) => t + (i.paid ? i.amount - (i.renan || 0) : 0), 0);
     if (h) h = `<div class="bsum"><div><span>Pagas em ${ddmm(v.payday)}</span><span><b>${nPaid}</b> de ${v.bills.length} · <b class="num">${fmt(paidMine)}</b></span></div><span class="bc-bar"><i style="width:${billsMine ? (paidMine / billsMine * 100).toFixed(1) : 0}%"></i></span></div>` + h;
     $("listBills").innerHTML = h || `<p class="empty">Nenhuma conta fora do cartão para ${ddmm(v.payday)}.</p>`;
@@ -2847,7 +2852,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       if (ks.length > 1) extra = `<div class="ask-bars">${ks.map(k => `<div title="${monthOnly(k)}: ${fmt(by[k])}"><i style="height:${Math.max(4, by[k] / mx * 56).toFixed(0)}px"></i><span>${MES3[+k.slice(5) - 1]}</span></div>`).join("")}</div>`;
     }
     const y0 = today0().getFullYear();
-    const rows = list.slice(0, 60).map(({ i, ym, d }) => `<div class="rc-row" data-sr="${ym}|${i.id}"><span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}${d.getFullYear() !== y0 ? `<i>${d.getFullYear()}</i>` : ""}</span><div><div class="name">${esc(cleanInstDesc(i.desc))}</div><div class="meta">${esc([i.cat, isCard(i) ? cardName(i.method).replace("Fatura ", "") : i.kind === "in" ? "" : (debitOf(i.method) || {}).name || "débito ou PIX"].filter(Boolean).join(" · "))}</div></div><span class="val num">${fmt(val(i))}</span></div>`).join("");
+    const rows = list.slice(0, 60).map(({ i, ym, d }) => `<div class="rc-row" data-sr="${ym}|${i.id}"><span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}${d.getFullYear() !== y0 ? `<i>${d.getFullYear()}</i>` : ""}</span><div><div class="name">${esc(instName(i))}</div><div class="meta">${esc([instLbl(i), i.cat, isCard(i) ? cardName(i.method).replace("Fatura ", "") : i.kind === "in" ? "" : (debitOf(i.method) || {}).name || "débito ou PIX"].filter(Boolean).join(" · "))}</div></div><span class="val num">${fmt(val(i))}</span></div>`).join("");
     return `<div class="ask-ans"><small>Resposta</small><b class="num">${big}</b><span>${sub}</span>${extra}</div>${rows}${list.length > 60 ? `<p class="hint">Mostrando 60 de ${list.length}.</p>` : ""}`;
   }
   function renderSearch() {
@@ -2865,8 +2870,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (!hits.length) { $("srOut").innerHTML = `<p class="hint">Nada encontrado.</p>`; return; }
     const tot = hits.reduce((a, x) => a + (x.i.kind === "in" ? 0 : x.i.amount), 0), y0 = today0().getFullYear();
     $("srOut").innerHTML = `<div class="sr-sum"><span>${hits.length} lançamento${hits.length > 1 ? "s" : ""}</span>${tot ? `<span>Total gasto <b class="num">${fmt(tot)}</b></span>` : ""}</div>` +
-      hits.slice(0, 150).map(({ i, ym, d }) => { const ip = instOf(i);
-        return `<div class="rc-row" data-sr="${ym}|${i.id}"><span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}${d.getFullYear() !== y0 ? `<i>${d.getFullYear()}</i>` : ""}</span><div><div class="name">${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${[KLBL[i.kind], i.cat, i.method, ip ? `parcela ${ip[0]} de ${ip[1]}` : "", i.renan ? `${P()}: ${fmt(i.renan)}` : ""].filter(Boolean).map(esc).join(" · ")}</div></div><span class="val num">${i.kind === "in" ? "+" : ""}${fmt(i.amount)}</span></div>`; }).join("") +
+      hits.slice(0, 150).map(({ i, ym, d }) => { const ip = instShow(i);
+        return `<div class="rc-row" data-sr="${ym}|${i.id}"><span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}${d.getFullYear() !== y0 ? `<i>${d.getFullYear()}</i>` : ""}</span><div><div class="name">${esc(instName(i))}</div><div class="meta">${[KLBL[i.kind], i.cat, i.method, ip ? `parcela ${ip[0]} de ${ip[1]}` : "", i.renan ? `${P()}: ${fmt(i.renan)}` : ""].filter(Boolean).map(esc).join(" · ")}</div></div><span class="val num">${i.kind === "in" ? "+" : ""}${fmt(i.amount)}</span></div>`; }).join("") +
       (hits.length > 150 ? `<p class="hint">Mostrando os 150 mais recentes. Refine a busca.</p>` : "");
   }
   $("srchBtn").addEventListener("click", () => { $("srchDlg").showModal(); renderSearch(); setTimeout(() => $("srIn").focus(), 60); });
@@ -3266,7 +3271,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const opts = catOptions();
     const itemsOfCat = (c) => members[c].filter(([i]) => val(i) > 0).sort((a, b) => val(b[0]) - val(a[0])).map(([i, ym]) => {
       const where = isCard(i) ? cardName(i.method) : i.kind === "fixed" ? "conta" : debitOf(i.method) ? `débito ${debitOf(i.method).name}` : "débito ou PIX", cur = i.cat || "Outros";
-      return `<div class="catitem"><div><div class="name">${esc(i.desc)}${i.inst ? ` <small>(${esc(i.inst)})</small>` : ""}</div><div class="meta">${esc(where)}</div></div>
+      return `<div class="catitem"><div><div class="name">${esc(instName(i))}${instShow(i) ? ` <small>(${instLbl(i)})</small>` : ""}</div><div class="meta">${esc(where)}</div></div>
         <span class="val num">${fmt(val(i))}</span>
         <select class="catsel" data-catset="${ym}|${i.id}" aria-label="Categoria de ${esc(i.desc)}">${[...new Set([cur, ...opts])].map(o => `<option${o === cur ? " selected" : ""}>${esc(o)}</option>`).join("")}<option value="__new">+ Nova categoria…</option></select></div>`;
     }).join("");
@@ -3760,14 +3765,14 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const dd = (d) => `${pad(d.getDate())} ${MES3[d.getMonth()]}`;
     const icn = (i) => { const k = catIco(i); return `<span class="g-ic" style="--c:${({ cart: "#10b981", pill: "#ec4899", car: "#3b82f6", casa: "#8b5cf6", bag: "#f59e0b", work: "#10b981" })[k] || "#64748b"}">${ico(k)}</span>`; };
     const row = (on, attr, aria, i, ym, title, meta, val, sub) => `<div class="line rn-it${on ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${on}" aria-label="${aria}" ${attr}>${on ? "✓" : ""}</button>${icn(i)}<div class="tap" data-edit="${ym}|${i.id}"><div class="name">${title}</div><div class="meta">${meta}</div></div><span class="val num">${val}${sub ? `<small>${sub}</small>` : ""}</span></div>`;
-    const hisLine = ({ i, d, ym, left }) => { const ip = instOf(i), part = left != null && left < i.renan && !i.renanPaid;
-      return row(!!i.renanPaid, `data-rpaid="${ym}|${i.id}"`, `${pn} pagou ${esc(i.desc)}`, i, ym, esc(ip ? cleanInstDesc(i.desc) : i.desc), [dd(d), share(i), ip ? `parcela ${ip[0]}/${ip[1]}` : "", part ? `falta ${fmt(left)}` : ""].filter(Boolean).join(" · "), fmt(part ? left : i.renan), i.renan !== i.amount ? `de ${nR(i.amount)}` : ""); };
-    const tickOwe = ({ i, d, ym }) => row(!!i.owePaid, `data-opaid="${ym}|${i.id}"`, `Paguei ${esc(i.desc)} a ${pn}`, i, ym, esc(i.desc), i.owePaid ? `${dd(d)} · você já pagou` : `${dd(d)} · salário de ${ddmm(lastBizDay(owePayM(i, ym)))} · <button type="button" class="linkbtn" style="padding:0" data-opay="${ym}|${i.id}">trocar</button>`, fmt(i.amount));
+    const hisLine = ({ i, d, ym, left }) => { const ip = instShow(i), part = left != null && left < i.renan && !i.renanPaid;
+      return row(!!i.renanPaid, `data-rpaid="${ym}|${i.id}"`, `${pn} pagou ${esc(i.desc)}`, i, ym, esc(instName(i)), [dd(d), share(i), instLbl(i), part ? `falta ${fmt(left)}` : ""].filter(Boolean).join(" · "), fmt(part ? left : i.renan), i.renan !== i.amount ? `de ${nR(i.amount)}` : ""); };
+    const tickOwe = ({ i, d, ym }) => row(!!i.owePaid, `data-opaid="${ym}|${i.id}"`, `Paguei ${esc(i.desc)} a ${pn}`, i, ym, esc(instName(i)), (instShow(i) ? instLbl(i) + " · " : "") + (i.owePaid ? `${dd(d)} · você já pagou` : `${dd(d)} · salário de ${ddmm(lastBizDay(owePayM(i, ym)))} · <button type="button" class="linkbtn" style="padding:0" data-opay="${ym}|${i.id}">trocar</button>`), fmt(i.amount));
     const cardLine = ({ ym, items }) => { const op = items.filter(i => !i.paid), key = "balCard" + ym; return `<div class="line rn-it${op.length ? "" : " done"}"><button type="button" class="tick" role="checkbox" aria-checked="${!op.length}" aria-label="Mandei o dinheiro do ${esc(cardLabel(pc))}" data-cardpay="${ym}">${op.length ? "" : "✓"}</button><span class="g-ic" style="--c:${pc.color || "#8b5cf6"}">${ico("fatura")}</span>
         <div class="tap" data-toggle="${key}"><div class="name">${esc(cardLabel(pc))} · ${ddmm(lastBizDay(ym))}</div><div class="meta">${items.length} ${items.length === 1 ? "compra" : "compras"}${items.length > op.length ? ` · ${items.length - op.length} já ${items.length - op.length === 1 ? "paga" : "pagas"}` : ""} · ${state.open[key] ? "fechar" : "ver compras"}</div></div><span class="val num">${fmt(myPart(op))}</span></div>` +
-      (state.open[key] ? `<div class="sublist">${items.slice().sort((a, b) => (a.day ? itemDate(a, ym) : 9e15) - (b.day ? itemDate(b, ym) : 9e15)).map(i => { const ip = instOf(i), d = i.day ? itemDate(i, ym) : null;
+      (state.open[key] ? `<div class="sublist">${items.slice().sort((a, b) => (a.day ? itemDate(a, ym) : 9e15) - (b.day ? itemDate(b, ym) : 9e15)).map(i => { const ip = instShow(i), d = i.day ? itemDate(i, ym) : null;
         // cada compra com o próprio quadradinho: as já pagas aparecem riscadas e não entram no total
-        return `<div class="line${i.paid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.paid}" aria-label="Paguei ${esc(i.desc)}" data-paid="${ym}|${i.id}">${i.paid ? "✓" : ""}</button><div class="tap" data-edit="${ym}|${i.id}"><div class="name">${d ? ddmm(d) + " · " : ""}${esc(ip ? cleanInstDesc(i.desc) : i.desc)}</div><div class="meta">${[i.paid ? "já paga" : "", ip ? `parcela ${ip[0]} de ${ip[1]}` : "", i.renan ? `sua parte de ${fmt(i.amount)}` : ""].filter(Boolean).join(" · ")}</div></div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`; }).join("")}</div>` : ""); };
+        return `<div class="line${i.paid ? " done" : ""}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.paid}" aria-label="Paguei ${esc(i.desc)}" data-paid="${ym}|${i.id}">${i.paid ? "✓" : ""}</button><div class="tap" data-edit="${ym}|${i.id}"><div class="name">${d ? ddmm(d) + " · " : ""}${esc(instName(i))}</div><div class="meta">${[i.paid ? "já paga" : "", ip ? `parcela ${ip[0]} de ${ip[1]}` : "", i.renan ? `sua parte de ${fmt(i.amount)}` : ""].filter(Boolean).join(" · ")}</div></div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`; }).join("")}</div>` : ""); };
     const empty = (t) => `<div class="rn-empty">${rnIco("ok")}<b>${t}</b></div>`;
     const group = (key, title, list, body) => !list.length ? "" : `<div class="line nocheck tap more" data-toggle="${key}"><div class="name">${title}</div><span class="meta">${state.open[key] ? "fechar" : "ver"}</span></div>${state.open[key] ? `<div class="sublist">${body}</div>` : ""}`;
     let list = "";
@@ -5230,7 +5235,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
           <div class="hc-bar">${top.map(([, x], k) => `<i style="width:${(x / tot * 100).toFixed(1)}%;background:${CAT_COLORS[k % 6]}"></i>`).join("")}</div>
           ${top.map(([c, x], k) => `<div class="hc-row"><span><b class="dot" style="background:${CAT_COLORS[k % 6]}"></b>${esc(c)}</span><span class="hc-v"><b class="num">${fmt(x)}</b><small>${Math.round(x / tot * 100)}%</small></span><span class="hc-line"><i style="width:${(x / top[0][1] * 100).toFixed(1)}%;background:${CAT_COLORS[k % 6]}"></i></span></div>`).join("")}</section>`; })()}
       <section class="hm-last"><div class="hm-sec"><h3>Últimos</h3><button type="button" class="linkbtn" data-hgo="search">pesquisar</button></div>
-      <div class="hm-list hm-scroll">${recent.slice(0, 60).map(({ i, ym, d }) => { const [sc, st] = status(i); return `<button type="button" data-edit="${ym}|${i.id}"><span class="hm-ic">${ico(catIco(i))}</span><span class="hm-tx"><b>${esc(instOf(i) ? cleanInstDesc(i.desc) : i.desc)}</b><small>${[i.kind === "owe" ? `devo a ${P()}` : i.method ? (cardOf(i.method) ? cardOf(i.method).name : i.method) : "", +d === +t0 ? "hoje" : days(d, t0) === 1 ? "ontem" : ddmm(d)].filter(Boolean).map(esc).join(" · ")}</small></span><span class="hm-v"><span class="num ${i.kind === "in" ? "pos" : ""}">${i.kind === "in" ? "+" : "−"}${fmt(i.kind === "in" || !mine(i) ? i.amount : mine(i)).replace("R$", "").trim()}</span><em class="${sc}">${st}</em></span></button>`; }).join("") || `<p class="hint" style="padding:8px 16px 14px">Nada lançado ainda.</p>`}</div></section>
+      <div class="hm-list hm-scroll">${recent.slice(0, 60).map(({ i, ym, d }) => { const [sc, st] = status(i); return `<button type="button" data-edit="${ym}|${i.id}"><span class="hm-ic">${ico(catIco(i))}</span><span class="hm-tx"><b>${esc(instName(i))}</b><small>${[i.kind === "owe" ? `devo a ${P()}` : i.method ? (cardOf(i.method) ? cardOf(i.method).name : i.method) : "", instLbl(i), +d === +t0 ? "hoje" : days(d, t0) === 1 ? "ontem" : ddmm(d)].filter(Boolean).map(esc).join(" · ")}</small></span><span class="hm-v"><span class="num ${i.kind === "in" ? "pos" : ""}">${i.kind === "in" ? "+" : "−"}${fmt(i.kind === "in" || !mine(i) ? i.amount : mine(i)).replace("R$", "").trim()}</span><em class="${sc}">${st}</em></span></button>`; }).join("") || `<p class="hint" style="padding:8px 16px 14px">Nada lançado ainda.</p>`}</div></section>
       <div class="hm-tools">${tools.map(([k, ic, t]) => `<button type="button" data-hgo="${k}" class="${k === "arch" ? "m-only" : ""}">${ico(ic)}<span>${t}</span>${k === "review" && nRev ? `<em>${nRev}</em>` : ""}</button>`).join("")}</div>`;    // redesenhar o Início troca os elementos da faixa escura: marca de novo o que fica sobre ela (texto claro)
     if (keepScroll) $("viewHome").querySelector(".hm-scroll").scrollTop = keepScroll;
     band();

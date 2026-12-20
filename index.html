@@ -2630,8 +2630,10 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   // ---------- PDF dos gastos de cada cartão (crédito: a fatura do mês aberto; débito: as compras do mês) ----------
   function cardPdfList() {
     const v = monthView(state.month), out = [];
-    for (const c of cardsList()) out.push({ key: c.method, name: c.partner ? cardLabel(c) : c.name, color: c.color, debit: false, c, items: (v.cards[c.method] || []).map(i => [i, v.M]) });
-    for (const m of Object.keys(v.cards)) if (!cardOf(m)) out.push({ key: m, name: m.replace(/^cr[eé]dito\s*/i, "") || m, debit: false, c: {}, items: v.cards[m].map(i => [i, v.M]) });
+    // junta as variações do nome do mesmo cartão (ex.: "Crédito Itau" nas compras antigas), igual à aba Mês
+    const keys = Object.keys(v.cards);
+    for (const c of cardsList()) out.push({ key: c.method, name: c.partner ? cardLabel(c) : c.name, color: c.color, debit: false, c, items: keys.filter(m => m === c.method || cardOf(m) === c).flatMap(m => v.cards[m].map(i => [i, v.M])) });
+    for (const m of keys) if (!cardOf(m)) out.push({ key: m, name: m.replace(/^cr[eé]dito\s*/i, "") || m, debit: false, c: {}, items: v.cards[m].map(i => [i, v.M]) });
     for (const d of debitsList()) out.push({ key: d.method, name: d.name, color: d.color, debit: true, c: d, items: v.daily.filter(i => i.method === d.method).map(i => [i, v.N]) });
     return { v, list: out };
   }

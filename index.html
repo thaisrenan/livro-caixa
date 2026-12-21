@@ -1011,7 +1011,7 @@ dialog.ask .rep { text-align: center; }
 .bankc .bc-bar i { display: block; height: 100%; border-radius: 9px; background: #fff; transition: width .5s var(--ease); }
 .bankc .bc-foot { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; opacity: .92; }
 .bankc.done { filter: saturate(.55); }
-@media (min-width: 760px) { #listCards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 14px; align-items: start; } #listCards > .sublist, #listCards > .empty { grid-column: 1 / -1; } }
+@media (min-width: 760px) { #listCards .fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 14px; align-items: start; } #listCards .fgrid > .sublist { grid-column: 1 / -1; } }
 .gday { display: flex; justify-content: space-between; padding: 14px 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .gday:first-child { padding-top: 10px; }
 .bal-h { width: 100%; background: none; border: 0; font: inherit; font-size: 12px; cursor: pointer; padding-top: 16px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
@@ -1244,6 +1244,14 @@ html:has(.demo-bar) .top { margin-top: 30px; }
   .mlist.cols > .line:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
   .msum.in { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 28px; } .msum.in .ms-top { flex-direction: row-reverse; justify-content: flex-end; gap: 14px; } .msum.in .ms-chips { justify-content: flex-end; }
 }
+/* abas Cartões e Reserva */
+.rs-pane .renan-box, .rs-pane .tile.mplan { padding: 16px 18px !important; margin-top: 6px; border-radius: 20px; background: var(--sheet); border: 1px solid var(--rule); }
+.rs-pane .tile.mplan { gap: 4px; transition: border-color .2s; } .rs-pane .tile.mplan:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--rule)); }
+.rs-pane .renan-box > .hint:first-child { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.rs-pane .renan-box .owed.res { font-size: 1.85rem; font-weight: 800; letter-spacing: -.035em; }
+#details .rs-pane .res-main { margin-top: 2px; padding: 12px 14px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
+#details .rs-pane .vt-row:not(.res-main) { padding-inline: 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 7%, transparent); border: 0; margin-top: 8px; }
+.rs-pane .flabel { margin-top: 12px !important; }
 /* Início responsivo: celulares pequenos e tablets */
 .hm-tools button { min-width: 0; } .hm-tools button > span, .hm-tools button > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 370px) {
@@ -1597,7 +1605,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     <div id="listBills"></div>
   </section>
 
-  <section class="block full" data-mt="cartoes" aria-labelledby="hCards">
+  <section class="block full mt-pane" data-mt="cartoes" aria-labelledby="hCards">
     <div class="block-head"><h2 id="hCards">Faturas</h2><span class="tot num" id="totCards"></span></div>
     <div id="listCards"></div>
     <div class="row" style="padding:10px 0 12px"><button class="btn" id="reconBtn" type="button">Conferir fatura (PDF ou print)</button><button class="btn" id="cardPdfBtn" type="button" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Baixar PDF</button><input type="file" id="reconFile" accept="application/pdf,.pdf,image/*"></div>
@@ -1611,12 +1619,12 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     <div class="row" style="padding:10px 0 12px"><button class="btn" id="debPdfBtn" type="button" data-cpdf="deb*"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Baixar PDF do débito e PIX</button></div>
   </section>
 
-  <section class="block" data-mt="reserva" aria-labelledby="hPlanM">
+  <section class="block rs-pane" data-mt="reserva" aria-labelledby="hPlanM">
     <div class="block-head"><h2 id="hPlanM">Guardar no mês</h2></div>
     <button type="button" class="tile mplan" id="tPlanTile" data-plan="1"><span class="tk">Guardar no mês</span><b class="tv num" id="tPlan" style="color:var(--accent)">—</b><small id="tPlanSub"></small><span class="tprog"><i id="tPlanBar"></i></span></button>
   </section>
 
-  <section class="block" data-mt="reserva" aria-labelledby="hRes">
+  <section class="block rs-pane" data-mt="reserva" aria-labelledby="hRes">
     <div class="block-head"><h2 id="hRes">Reserva</h2></div>
     <div class="renan-box">
       <span class="hint" id="resLbl">Você tem guardado</span>
@@ -2203,7 +2211,15 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       return bankCard({ color: c.color, title: cardName(m), st, tickAttr: `data-card="${esc(m)}"`, tog: "card:" + m, total: mine, paidAmt: list.filter(i => i.paid).reduce((t, i) => t + i.amount - (i.renan || 0), 0), n: list.length, unit: ["compra", "compras"], sub: [dates, renanOf(list) ? `fatura toda ${fmt(full(list))}` : ""].filter(Boolean).join(" · "), open }) +
         (open ? `<div class="sublist fatura">${list.slice().sort((a, b) => (a.day ? itemDate(a, v.M) : 9e15) - (b.day ? itemDate(b, v.M) : 9e15)).map(i => dateRow(i, v.M, i.day ? itemDate(i, v.M) : null)).join("")}</div>` : "");
     }).join("") + pcGroup;
-    $("listCards").innerHTML = hc || `<p class="empty">Nenhuma fatura para pagar em ${ddmm(v.payday)}.</p>`;
+    // resumo só de exibição: quanto das faturas já foi pago
+    const fGroups = names.map(m => v.cards[m]), fPaidOf = (l) => l.filter(i => i.paid).reduce((t, i) => t + i.amount - (i.renan || 0), 0);
+    let fPaid = fGroups.reduce((t, l) => t + fPaidOf(l), 0), fN = fGroups.length, fDone = fGroups.filter(l => l.every(i => i.paid)).length;
+    if (pcGroup) {
+      const cl = pcm ? (v.cards[pcm] || []) : [], all = [...cl.map(i => [i, !!i.paid]), ...v.owe.map(i => [i, !!i.owePaid])];
+      fPaid += all.filter(x => x[1]).reduce((t, [i]) => t + (i.kind === "owe" ? i.amount : i.amount - (i.renan || 0)), 0); fN++; if (all.every(x => x[1])) fDone++;
+    }
+    const fSum = hc ? `<div class="msum bills"><div class="ms-top"><div><span>${fDone === fN ? "Faturas pagas" : "Falta pagar"} em ${ddmm(v.payday)}</span><b class="num">${fmt(Math.max(0, cardsTot - fPaid))}</b></div><div class="ms-of"><b>${fDone}</b> de ${fN} ${fN === 1 ? "fatura paga" : "faturas pagas"}<small class="num">total ${fmt(cardsTot)}</small></div></div><span class="bc-bar"><i style="width:${cardsTot > 0 ? Math.min(100, fPaid / cardsTot * 100).toFixed(1) : 0}%"></i></span></div>` : "";
+    $("listCards").innerHTML = hc ? fSum + `<div class="fgrid">${hc}</div>` : `<p class="empty">Nenhuma fatura para pagar em ${ddmm(v.payday)}.</p>`;
     $("totCards").textContent = hc ? fmt(cardsTot) : "";
     if (!$("cardPdfPick").hidden) renderCardPdfPick();
     $("hCards").textContent = `Faturas · pagas em ${ddmm(v.payday)}`;

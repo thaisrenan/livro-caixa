@@ -71,8 +71,8 @@
   // a chave privada fica guardada com a chave do cofre, então só abre depois do PIN.
   const RSA = { name: "RSA-OAEP", hash: "SHA-256" };
   let qGen = null;
-  async function quickSetup(s, methods) {
-    LS.set("qmethods", methods);
+  async function quickSetup(s, methods, extra = {}) {
+    LS.set("qmethods", methods); LS.set("qcats", extra.cats || []); LS.set("qpartner", extra.partner || "");
     if (LS.get("qpub") && LS.get("qpriv")) return;
     qGen = qGen || quickKeys(s); await qGen;
   }
@@ -81,15 +81,24 @@
     LS.set("qpriv", await seal(s, await crypto.subtle.exportKey("jwk", kp.privateKey)));
     LS.set("qpub", await crypto.subtle.exportKey("jwk", kp.publicKey));
   }
+  // cada gasto com uma chave AES nova; só essa chave é trancada com a chave pública (o gasto inteiro não cabe no RSA)
   async function quickAdd(entry) {
     const pub = await crypto.subtle.importKey("jwk", LS.get("qpub"), RSA, false, ["encrypt"]);
-    const ct = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, pub, enc.encode(JSON.stringify(entry)));
-    LS.set("qinbox", [...(LS.get("qinbox") || []), b64(ct)]);
+    const k = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]), iv = rand(12);
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, enc.encode(JSON.stringify(entry)));
+    const ek = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, pub, await crypto.subtle.exportKey("raw", k));
+    LS.set("qinbox", [...(LS.get("qinbox") || []), "2." + b64(ek) + "." + b64(iv) + "." + b64(ct)]);
+  }
+  async function quickOpen(pk, c) {
+    if (!c.startsWith("2.")) return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: "RSA-OAEP" }, pk, unb64(c))));
+    const [, ek, iv, ct] = c.split(".");
+    const k = await crypto.subtle.importKey("raw", await crypto.subtle.decrypt({ name: "RSA-OAEP" }, pk, unb64(ek)), "AES-GCM", false, ["decrypt"]);
+    return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(iv) }, k, unb64(ct))));
   }
   async function quickTake(s) {
     const box = LS.get("qinbox") || [], priv = LS.get("qpriv"); if (!box.length || !priv) return [];
     const pk = await crypto.subtle.importKey("jwk", await unseal(s, priv), RSA, false, ["decrypt"]), out = [];
-    for (const c of box) { try { out.push({ c, ...JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: "RSA-OAEP" }, pk, unb64(c)))) }); } catch (e) {} }
+    for (const c of box) { try { out.push({ c, ...(await quickOpen(pk, c)) }); } catch (e) {} }
     return out;
   }
   const quickDrop = (c) => LS.set("qinbox", (LS.get("qinbox") || []).filter((x) => x !== c));
@@ -99,35 +108,50 @@
   const qEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const qIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function quickForm() {
-    const ms = LS.get("qmethods") || [["debito", "Débito ou PIX"]], n = (LS.get("qinbox") || []).length;
+    const ms = LS.get("qmethods") || [["debito", "Débito ou PIX"]], n = (LS.get("qinbox") || []).length, cats = LS.get("qcats") || [], who = LS.get("qpartner") || "";
+    const chips = (id, list, lbl) => `<div class="lk-qm" id="${id}" role="group" aria-label="${lbl}">${list.map(([k, t], i) => `<button type="button" data-qv="${qEsc(k)}" aria-pressed="${!i}">${qEsc(t)}</button>`).join("")}</div>`;
     return `<button type="button" class="lk-quick" id="lkQuick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Anotar gasto${n ? `<em>${n}</em>` : ""}</button>
       <form class="lk-qf" id="lkQF" hidden autocomplete="off">
         <span class="lk-qh">Anotar gasto</span>
         <label class="lk-qv"><span>R$</span><input id="lkQVal" inputmode="decimal" placeholder="0,00" aria-label="Valor"></label>
         <input id="lkQDesc" class="lk-qin" maxlength="40" placeholder="O que foi? Ex.: Padaria" aria-label="O que foi">
-        <div class="lk-qm" id="lkQM" role="group" aria-label="Como pagou">${ms.map(([k, t], i) => `<button type="button" data-qm="${qEsc(k)}" aria-pressed="${!i}">${qEsc(t)}</button>`).join("")}</div>
+        <span class="lk-ql">Como pagou</span>
+        <div class="lk-qm" id="lkQM" role="group" aria-label="Como pagou">${ms.map(([k, t, c], i) => `<button type="button" data-qm="${qEsc(k)}" data-cr="${c ? 1 : ""}" aria-pressed="${!i}">${qEsc(t)}</button>`).join("")}</div>
+        <div class="lk-qinst" id="lkQInst" hidden><label class="lk-qn"><span>Em quantas vezes</span><input id="lkQN" class="lk-qin" inputmode="numeric" maxlength="2" placeholder="1" aria-label="Em quantas vezes"></label>
+          ${chips("lkQMode", [["total", "Valor total"], ["parc", "Valor da parcela"]], "O valor é")}</div>
+        ${cats.length ? `<span class="lk-ql">Categoria</span>${chips("lkQCat", [["", "Automática"], ...cats.map((c) => [c, c])], "Categoria")}` : ""}
+        ${who ? `<span class="lk-ql">Dividir com ${qEsc(who)}</span>${chips("lkQSplit", [["0", "Não"], ["half", "Metade"], ["all", `Tudo de ${who}`], ["pct", "Outra %"]], "Dividir")}<label class="lk-qn" id="lkQPctRow" hidden><span>Parte de ${qEsc(who)} (%)</span><input id="lkQPct" class="lk-qin" inputmode="numeric" maxlength="3" placeholder="50" aria-label="Porcentagem"></label>` : ""}
+        <span class="lk-ql">Data</span>
         <input type="date" id="lkQDate" class="lk-qin" value="${qIso(new Date())}" aria-label="Data">
         <p class="lock-msg" id="lkQMsg" role="alert"></p>
         <div class="lock-actions"><button type="button" class="btn" id="lkQNo">Cancelar</button><button type="submit" class="btn primary">Anotar</button></div>
-        <p class="lock-safe">Fica trancado neste aparelho. Quando você entrar, o app mostra para você conferir e salvar.</p>
+        <p class="lock-safe">Fica trancado neste aparelho. Quando você entrar com o PIN, o app salva sozinho.</p>
       </form>`;
   }
   function wireQuick() {
     const f = $("lkQF"), pin = document.querySelector(".lk-pin"); if (!f || !pin) return;
-    const show = (on) => { f.hidden = !on; pin.hidden = on; $("lkQuick").hidden = on; if (on) { f.reset(); $("lkQDate").value = qIso(new Date()); $("lkQMsg").textContent = ""; setTimeout(() => $("lkQVal").focus(), 50); } };
+    const show = (on) => { f.hidden = !on; pin.hidden = on; $("lkQuick").hidden = on; if (on) { f.reset(); $("lkQDate").value = qIso(new Date()); $("lkQMsg").textContent = ""; f.querySelectorAll(".lk-qm").forEach((g) => g.querySelectorAll("button").forEach((x, i) => x.setAttribute("aria-pressed", String(!i)))); if ($("lkQPctRow")) $("lkQPctRow").hidden = true; inst(); setTimeout(() => $("lkQVal").focus(), 50); } };
     $("lkQuick").onclick = () => show(true);
     $("lkQNo").onclick = () => show(false);
-    $("lkQM").onclick = (e) => { const b = e.target.closest("[data-qm]"); if (b) $("lkQM").querySelectorAll("[data-qm]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); };
+    const pick = (box, b) => box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    const val = (id) => { const b = $(id) && $(id).querySelector('[aria-pressed="true"]'); return b ? b.dataset.qv : ""; };
+    const inst = () => { const b = $("lkQM").querySelector('[aria-pressed="true"]'); $("lkQInst").hidden = !(b && b.dataset.cr); };
+    $("lkQM").onclick = (e) => { const b = e.target.closest("[data-qm]"); if (b) { pick($("lkQM"), b); inst(); } };
+    ["lkQMode", "lkQCat", "lkQSplit"].forEach((id) => { if ($(id)) $(id).onclick = (e) => { const b = e.target.closest("[data-qv]"); if (!b) return; pick($(id), b); if (id === "lkQSplit") $("lkQPctRow").hidden = b.dataset.qv !== "pct"; }; });
+    inst();
     f.onsubmit = async (e) => {
       e.preventDefault();
       const v = qAmount($("lkQVal").value); if (!v) { $("lkQMsg").textContent = "Digite o valor."; $("lkQVal").focus(); return; }
       const m = $("lkQM").querySelector('[aria-pressed="true"]');
-      try { await quickAdd({ v, d: $("lkQDesc").value.trim().slice(0, 40), h: m ? m.dataset.qm : "debito", t: $("lkQDate").value || qIso(new Date()) }); }
+      const cr = m && m.dataset.cr, n = cr ? Math.max(1, Math.min(48, parseInt($("lkQN").value, 10) || 1)) : 1, sp = val("lkQSplit") || "0";
+      const pc = sp === "pct" ? Math.max(1, Math.min(100, parseInt($("lkQPct").value, 10) || 0)) : 0;
+      if (sp === "pct" && !parseInt($("lkQPct").value, 10)) { $("lkQMsg").textContent = "Digite a porcentagem."; $("lkQPct").focus(); return; }
+      try { await quickAdd({ v, d: $("lkQDesc").value.trim().slice(0, 80), h: m ? m.dataset.qm : "debito", t: $("lkQDate").value || qIso(new Date()), cat: val("lkQCat"), n, im: n > 1 ? val("lkQMode") || "total" : "", s: sp, p: pc }); }
       catch (err) { $("lkQMsg").textContent = "Não consegui anotar. Tente de novo."; return; }
       show(false);
-      const n = (LS.get("qinbox") || []).length;
-      $("lkQuick").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Anotar gasto<em>${n}</em>`;
-      $("pinMsg").textContent = ""; const sub = $("pinSub"); if (sub) { sub.textContent = `Anotado. ${n === 1 ? "1 gasto espera" : `${n} gastos esperam`} você entrar.`; sub.classList.add("ok"); }
+      const q = (LS.get("qinbox") || []).length;
+      $("lkQuick").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Anotar gasto<em>${q}</em>`;
+      $("pinMsg").textContent = ""; const sub = $("pinSub"); if (sub) { sub.textContent = `Anotado. ${q === 1 ? "1 gasto espera" : `${q} gastos esperam`} você entrar.`; sub.classList.add("ok"); }
     };
   }
 
@@ -514,14 +538,14 @@
         finally { closeLock(); document.onkeydown = null; }
       },
       async lockNow() { await relock(hooks); },
-      quickSetup: (methods) => quickSetup(s, methods).catch(() => {}),
+      quickSetup: (methods, extra) => quickSetup(s, methods, extra).catch(() => {}),
       quickTake: () => quickTake(s).catch(() => []),
       quickDrop, quickBack,
       disconnect() { resetLocal(); location.reload(); },
     });
   }
 
-  function resetLocal() { ["wrapped", "cache", "pending", "since", "fails", "account", "qpub", "qpriv", "qinbox", "qmethods"].forEach(LS.del); }
+  function resetLocal() { ["wrapped", "cache", "pending", "since", "fails", "account", "qpub", "qpriv", "qinbox", "qmethods", "qcats", "qpartner"].forEach(LS.del); }
 
   async function relock(hooks) {
     let r = await askPin({ title: "Digite seu PIN", sub: "Finance", quick: true });

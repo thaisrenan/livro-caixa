@@ -582,6 +582,12 @@ html.locked body { overflow: hidden; }
 .lk-qm button { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--rule); background: none; color: var(--muted); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
 .lk-qm button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
 .lk-qf .lock-safe { text-align: center; }
+@media (max-width: 899px) { .lock-body:has(.lk-qf:not([hidden])) .lk-info { display: none; } }
+.lk-ql { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 4px 0 -4px; }
+.lk-qinst { display: grid; gap: 8px; }
+.lk-qn { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--fs-sm); color: var(--muted); }
+.lk-qn .lk-qin { width: 84px; text-align: center; padding: 9px 10px; }
+.lk-qm button { padding: 7px 11px; font-size: 13px; }
 .lock-sub.ok { color: #6ee7b7; }
 .lock-actions.col { flex-direction: column; }
 .lock-actions.col .btn { width: 100%; padding: 13px; }
@@ -2194,7 +2200,11 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     setMTab(state.mTab || "contas");
     renderEndNote(v);
     renderBankNote(); renderInvite(); renderReview();
-    if (store && store.quickSetup && settingsLoaded) store.quickSetup(HOWS().gasto);
+    if (store && store.quickSetup && settingsLoaded) {
+      const use = {}; for (const i of allItems()) if (i.cat && i.kind !== "in") use[i.cat] = (use[i.cat] || 0) + 1;
+      const cats = [...new Set([...Object.keys(use).sort((a, b) => use[b] - use[a]), ...catOptions()])].slice(0, 8);
+      store.quickSetup(HOWS().gasto.map(([k, t]) => [k, t, cardMethod(k) ? 1 : 0]), { cats, partner: hasPartner() ? P() : "" });
+    }
   }
 
   // ---------- acerto com o Renan: só o que você já pagou ----------
@@ -4604,20 +4614,33 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     form.kind = "gasto"; form.how = keys.includes(e.h) ? e.h : "debito";
     openForm();
     $("fVal").value = toInput(e.v); $("fDesc").value = e.d || ""; if (/^\d{4}-\d{2}-\d{2}$/.test(e.t || "")) $("fDate").value = e.t;
+    // o resto do que foi escolhido na tela do PIN: categoria, divisão e parcelas
+    if (e.cat) { form.cat = e.cat; form.catTouched = true; }
+    if (hasPartner() && ["0", "half", "all", "pct"].includes(e.s)) { form.split = e.s; if (e.s === "pct") $("fSplitPct").value = String(e.p || ""); }
+    if (e.n > 1 && cardMethod(form.how)) { $("fInst").value = String(e.n); form.instMode = e.im === "parc" ? "parc" : "total"; }
     syncForm();
     let bar = $("fQuick"); if (!bar) { bar = document.createElement("p"); bar.id = "fQuick"; bar.className = "fquick"; $("form").prepend(bar); }
-    bar.textContent = `Anotado antes de entrar${left ? ` · depois deste, mais ${left}` : ""}. Confira e salve.`; bar.hidden = false;
+    bar.textContent = "Salvando o gasto anotado antes de entrar…"; bar.hidden = false;
     const before = allItems().length;
     const done = () => {
       $("sheet").removeEventListener("close", done); bar.hidden = true;
       setTimeout(() => {
         store.quickDrop(e.c);
-        if (allItems().length <= before) toast("Gasto anotado descartado.", () => { store.quickBack(e.c); toast("Ele volta na próxima vez que você entrar."); });
-        setTimeout(nextQuick, allItems().length > before ? 300 : 900);
+        const saved = allItems().length > before;
+        if (saved) quickSaved++;
+        else toast("Gasto anotado descartado.", () => { store.quickBack(e.c); toast("Ele volta na próxima vez que você entrar."); });
+        if (saved && !(quickQ && quickQ.length)) { toast(quickSaved === 1 ? `Gasto anotado salvo: ${e.d || fmt(e.v)}.` : `${quickSaved} gastos anotados foram salvos.`); quickSaved = 0; }
+        setTimeout(nextQuick, saved ? 300 : 900);
       }, 400);
     };
     $("sheet").addEventListener("close", done);
+    // salva sozinho pelo mesmo caminho do botão Salvar; se faltar algo, a folha fica aberta para completar
+    setTimeout(() => {
+      $("fSave").click();
+      setTimeout(() => { if ($("sheet").open && !bar.hidden) bar.textContent = `Anotado antes de entrar${left ? ` · depois deste, mais ${left}` : ""}. Complete o que falta e salve.`; }, 1500);
+    }, 350);
   }
+  let quickSaved = 0;
   $("fClose").addEventListener("click", () => $("sheet").close());
   $("sheet").addEventListener("close", () => { $("fKind").hidden = false; $("fDesc").hidden = false; });
   $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) $("sheet").close(); });

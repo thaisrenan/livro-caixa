@@ -1223,6 +1223,27 @@ html:has(.demo-bar) .top { margin-top: 30px; }
 #buyOut { display: grid; gap: 8px; }
 .buy-opt { display: flex; justify-content: space-between; font-size: var(--fs-md); padding: 10px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: var(--ink); width: 100%; }
 .buy-opt.linkrow b { color: var(--accent); cursor: pointer; }
+/* abas Entradas e Contas: resumo + lista em cartão */
+.mt-pane .block-head .tot { display: none; }
+.msum { display: grid; gap: 12px; margin: 6px 0 12px; padding: 16px 18px; border-radius: 20px; background: var(--sheet); border: 1px solid var(--rule); }
+.ms-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ms-top > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.ms-top > div:first-child span { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.ms-top > div:first-child b { font-size: 1.75rem; font-weight: 800; letter-spacing: -.035em; line-height: 1.15; }
+.msum.in .ms-top b { color: var(--in); }
+.ms-ic { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex: none; color: var(--in); background: var(--in-soft); } .ms-ic .i { width: 21px; height: 21px; }
+.ms-of { text-align: right; font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; } .ms-of b { color: var(--ink); font-size: var(--fs-md); } .ms-of small { display: block; font-size: var(--fs-xs); margin-top: 2px; }
+.ms-chips { display: flex; flex-wrap: wrap; gap: 6px; } .ms-chips span { font-size: var(--fs-xs); color: var(--muted); padding: 5px 10px; border-radius: 99px; background: var(--sheet-2); } .ms-chips b { color: var(--ink); font-weight: 700; }
+.msum .bc-bar { display: block; height: 8px; border-radius: 9px; background: var(--sheet-2); overflow: hidden; } .msum .bc-bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--in), color-mix(in srgb, var(--in) 70%, #2dd4bf)); transition: width .5s var(--ease); }
+.mlist { padding: 0 16px; border-radius: 20px; background: var(--sheet); border: 1px solid var(--rule); }
+.mlist > .line:last-child { border-bottom: 0; }
+.mlist > .line { transition: background .15s; } .mlist .line.done .name { color: var(--muted); }
+@media (min-width: 1000px) {
+  .mt-pane { max-width: none; }
+  .mlist.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
+  .mlist.cols > .line:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+  .msum.in { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 28px; } .msum.in .ms-top { flex-direction: row-reverse; justify-content: flex-end; gap: 14px; } .msum.in .ms-chips { justify-content: flex-end; }
+}
 /* Início responsivo: celulares pequenos e tablets */
 .hm-tools button { min-width: 0; } .hm-tools button > span, .hm-tools button > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 370px) {
@@ -1566,12 +1587,12 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   <div class="mtabs" id="mTabs" role="tablist" aria-label="Partes do mês"><button type="button" role="tab" data-mt="entradas">Entradas</button><button type="button" role="tab" data-mt="contas">Contas</button><button type="button" role="tab" data-mt="cartoes">Cartões</button><button type="button" role="tab" data-mt="gastos">Gastos</button><button type="button" role="tab" data-mt="reserva">Reserva</button><i class="mt-ind" id="mtInd"></i></div>
   <div id="details">
 
-  <section class="block" data-mt="entradas" aria-labelledby="hIn">
+  <section class="block full mt-pane" data-mt="entradas" aria-labelledby="hIn">
     <div class="block-head"><h2 id="hIn">Entra</h2><span class="tot num" id="totIn"></span></div>
     <div id="listIn"></div>
   </section>
 
-  <section class="block" data-mt="contas" aria-labelledby="hBills">
+  <section class="block full mt-pane" data-mt="contas" aria-labelledby="hBills">
     <div class="block-head"><h2 id="hBills">Contas do dia</h2><span class="tot num" id="totBills"></span></div>
     <div id="listBills"></div>
   </section>
@@ -2144,10 +2165,18 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       return lineEdit(i, v.M, esc(i.desc), ddmm(d) + (d > t0 ? " · previsto" : ""), `<span class="g-ic" style="--c:#10b981">${ico("work")}</span>`);
     }).join("");
     if (!v.income.length) h += `<p class="empty">Nenhum salário lançado para ${ddmm(v.payday)}.</p>`;
+    if (v.income.length) {
+      // resumo só de exibição: recebido até hoje x previsto
+      const inMine = (i) => i.amount - (i.renan || 0), inDate = (i) => i.day ? itemDate(i, v.M) : v.payday;
+      const got = v.income.filter(i => inDate(i) <= t0).reduce((t, i) => t + inMine(i), 0), fut = v.income.filter(i => inDate(i) > t0).reduce((t, i) => t + inMine(i), 0);
+      const chips = [`<span><b>${v.income.length}</b> ${v.income.length === 1 ? "entrada" : "entradas"}</span>`, got ? `<span>recebido <b class="num">${fmt(got)}</b></span>` : "", fut ? `<span>previsto <b class="num">${fmt(fut)}</b></span>` : "", v.carry ? `<span>${v.carry > 0 ? "sobra" : "vermelho"} de ${esc(monthOnly(v.carryFrom))} <b class="num">${v.carry > 0 ? "+" : "−"} ${fmt(Math.abs(v.carry))}</b></span>` : ""].join("");
+      h = `<div class="msum in"><div class="ms-top"><div><span>Entra no salário de ${ddmm(v.payday)}</span><b class="num">${fmt(v.totIn)}</b></div><span class="ms-ic">${ico("work")}</span></div><div class="ms-chips">${chips}</div></div><div class="mlist">${h}</div>`;
+    }
     if (v.carry < 0) h += `<div class="line nocheck carry"><div><div class="name">Saldo negativo de ${monthOnly(v.carryFrom)}</div><div class="meta">o que faltou no mês passado sai deste salário</div></div><span class="val num" style="color:var(--out)">− ${fmt(-v.carry)}</span></div>`;
     if (v.carry > 0) h += `<div class="line nocheck carry"><div><div class="name">Sobrou de ${monthOnly(v.carryFrom)}</div><div class="meta">o que não foi gasto no mês passado passa para este</div></div><span class="val num" style="color:var(--in)">+ ${fmt(v.carry)}</span></div>`;
     $("listIn").innerHTML = h;
     $("totIn").textContent = fmt(v.totIn);
+    $("hIn").textContent = "Entradas";
 
     // contas do dia do salário
     $("hBills").textContent = `Contas do dia ${ddmm(v.payday)}`;
@@ -2183,7 +2212,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     h = v.bills.map(([i, ym]) => `<div class="line l4${i.paid ? " done" : ""}">${tick(String(!!i.paid), `data-paid="${ym}|${i.id}"`, i.desc + " paga")}${gIc(i)}
         <div class="tap" data-edit="${ym}|${i.id}"><div class="name">${esc(instName(i))}</div>${i.renan || instShow(i) ? `<div class="meta">${[instLbl(i), i.renan ? `conta toda ${fmt(i.amount)} · ${esc(P())} ${fmt(i.renan)}` : ""].filter(Boolean).join(" · ")}</div>` : ""}<span class="stp ${i.paid ? "ok" : "wait"}">${i.paid ? "pago" : "a pagar"}</span></div><span class="val num">${fmt(i.amount - (i.renan || 0))}</span></div>`).join("");
     const nPaid = v.bills.filter(([i]) => i.paid).length, billsMine = v.bills.reduce((t, [i]) => t + i.amount - (i.renan || 0), 0), paidMine = v.bills.reduce((t, [i]) => t + (i.paid ? i.amount - (i.renan || 0) : 0), 0);
-    if (h) h = `<div class="bsum"><div><span>Pagas em ${ddmm(v.payday)}</span><span><b>${nPaid}</b> de ${v.bills.length} · <b class="num">${fmt(paidMine)}</b></span></div><span class="bc-bar"><i style="width:${billsMine ? (paidMine / billsMine * 100).toFixed(1) : 0}%"></i></span></div>` + h;
+    if (h) h = `<div class="msum bills"><div class="ms-top"><div><span>${nPaid === v.bills.length ? "Tudo pago" : "Falta pagar"} em ${ddmm(v.payday)}</span><b class="num">${fmt(billsMine - paidMine)}</b></div><div class="ms-of"><b>${nPaid}</b> de ${v.bills.length} pagas<small class="num">${fmt(paidMine)} de ${fmt(billsMine)}</small></div></div><span class="bc-bar"><i style="width:${billsMine ? (paidMine / billsMine * 100).toFixed(1) : 0}%"></i></span></div><div class="mlist cols">${h}</div>`;
     $("listBills").innerHTML = h || `<p class="empty">Nenhuma conta fora do cartão para ${ddmm(v.payday)}.</p>`;
     $("totBills").textContent = h ? fmt(v.bills.reduce((t, [i]) => t + i.amount - (i.renan || 0), 0)) : "";
 

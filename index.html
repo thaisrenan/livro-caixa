@@ -628,7 +628,7 @@ dialog.ask .rep { text-align: center; }
 .cpdf-o:hover { border-color: var(--accent); } .cpdf-o:active { transform: scale(.99); } .cpdf-o:disabled { opacity: .6; }
 .cpdf-o i { grid-area: c; width: 10px; height: 10px; border-radius: 3px; } .cpdf-o b { grid-area: n; font-size: var(--fs-md); } .cpdf-o small { grid-area: s; font-size: var(--fs-xs); color: var(--muted); } .cpdf-o .num { grid-area: v; font-weight: 700; }
 .cpdf-o.all { grid-template-areas: "n v"; grid-template-columns: minmax(0, 1fr) auto; background: var(--accent-soft); border-color: var(--tint-violet-line); }
-#cardPdfBtn { display: inline-flex; align-items: center; gap: 6px; } #cardPdfBtn .i { width: 16px; height: 16px; }
+#cardPdfBtn, #debPdfBtn { display: inline-flex; align-items: center; gap: 6px; } #cardPdfBtn .i, #debPdfBtn .i { width: 16px; height: 16px; }
 @media (min-width: 900px) { .cpdf { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } .cpdf-h { grid-column: 1 / -1; } }
 .plan-chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 100px; padding-top: 6px; }
 .pc-col { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 2px; justify-items: center; }
@@ -1537,6 +1537,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     <div class="block-head"><h2 id="hDaily">Gastos do mês</h2><span class="tot num" id="totDaily"></span></div>
     <div id="gTop"></div>
     <div id="listDaily"></div>
+    <div class="row" style="padding:10px 0 12px"><button class="btn" id="debPdfBtn" type="button" data-cpdf="deb*"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Baixar PDF do débito e PIX</button></div>
   </section>
 
   <section class="block" data-mt="reserva" aria-labelledby="hPlanM">
@@ -2640,6 +2641,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     for (const c of cardsList()) out.push({ key: c.method, name: c.partner ? cardLabel(c) : c.name, color: c.color, debit: false, c, items: keys.filter(m => m === c.method || cardOf(m) === c).flatMap(m => v.cards[m].map(i => [i, v.M])) });
     for (const m of keys) if (!cardOf(m)) out.push({ key: m, name: m.replace(/^cr[eé]dito\s*/i, "") || m, debit: false, c: {}, items: v.cards[m].map(i => [i, v.M]) });
     for (const d of debitsList()) out.push({ key: d.method, name: d.name, color: d.color, debit: true, c: d, items: v.daily.filter(i => i.method === d.method).map(i => [i, v.N]) });
+    // o resto do débito e PIX (sem cartão de débito cadastrado)
+    const rest = v.daily.filter(i => !debitOf(i.method));
+    if (rest.length || !debitsList().length) out.push({ key: "deb:outros", name: debitsList().length ? "Outros débitos e PIX" : "Débito e PIX", color: "#64748b", debit: true, c: {}, items: rest.map(i => [i, v.N]) });
     return { v, list: out };
   }
   function renderCardPdfPick() {
@@ -2649,20 +2653,23 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       `<p class="hint">Nenhum cartão cadastrado. Cadastre em Ajustes › Seu perfil.</p>`;
   }
   $("cardPdfBtn").addEventListener("click", () => { const open = $("cardPdfPick").hidden; if (open) renderCardPdfPick(); $("cardPdfPick").hidden = !open; $("cardPdfBtn").setAttribute("aria-expanded", String(open)); });
-  $("cardPdfPick").addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-cpdf]"); if (!b || b.disabled) return;
-    const { v, list } = cardPdfList(), pick = b.dataset.cpdf === "*" ? list : list.filter(x => x.key === b.dataset.cpdf); if (!pick.length) return;
-    const old = b.innerHTML; b.disabled = true; b.querySelector("b").textContent = "Gerando…";
+  $("cardPdfPick").addEventListener("click", (e) => { const b = e.target.closest("[data-cpdf]"); if (b) cardPdfGo(b); });
+  $("debPdfBtn").addEventListener("click", (e) => cardPdfGo(e.currentTarget));
+  async function cardPdfGo(b) {
+    if (b.disabled) return;
+    const { v, list } = cardPdfList(), sel = b.dataset.cpdf, pick = sel === "*" ? list : sel === "deb*" ? list.filter(x => x.debit) : list.filter(x => x.key === sel); if (!pick.length) return;
+    const onlyDeb = pick.every(x => x.debit);
+    const old = b.innerHTML; b.disabled = true; (b.querySelector("b") || b).textContent = "Gerando…";
     try {
       if (!window.jspdf) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
       const doc = new jspdf.jsPDF({ unit: "mm", format: "a4" }), W = 210, M = 16, money = (c) => fmt(c).replace(/\u2212/g, "-");
       const ink = [19, 17, 31], muted = [107, 104, 128], line = [228, 226, 238], rgb = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); return m ? [0, 2, 4].map(k => parseInt(m[1].slice(k, k + 2), 16)) : [100, 116, 139]; };
       const mes = monthOnly(v.N).replace(/^./, c => c.toUpperCase()) + " de " + v.N.slice(0, 4);
       doc.setFillColor(21, 19, 42); doc.rect(0, 0, W, 34, "F");
-      doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text(pick.length === 1 ? `Gastos · ${pick[0].name}` : "Gastos dos cartões", M, 16);
-      doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(200, 196, 230); doc.text(`${mes} · faturas pagas em ${ddmm(v.payday)} · gerado em ${today0().toLocaleDateString("pt-BR")}`, M, 25);
+      doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text(pick.length === 1 ? `Gastos · ${pick[0].name}` : onlyDeb ? "Gastos no débito e PIX" : "Gastos dos cartões", M, 16);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(200, 196, 230); doc.text(`${mes}${onlyDeb ? "" : ` · faturas pagas em ${ddmm(v.payday)}`} · gerado em ${today0().toLocaleDateString("pt-BR")}`, M, 25);
       let y = 46;
-      const nm = (i) => { const ip = instOf(i), d = ip ? cleanInstDesc(i.desc) : i.desc; return ip ? `${d} (parcela ${ip[0]}/${ip[1]})` : d; };
+      const nm = (i) => instShow(i) ? `${instName(i)} (${instLbl(i)})` : i.desc;
       if (pick.length > 1) { // resumo
         doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(...ink); doc.text("Resumo", M, y); y += 3; doc.setDrawColor(...ink); doc.setLineWidth(0.4); doc.line(M, y, W - M, y); y += 7;
         for (const x of pick) { const t = x.items.reduce((a, [i]) => a + i.amount, 0); doc.setFillColor(...rgb(x.color)); doc.roundedRect(M, y - 3.2, 3.5, 3.5, 0.8, 0.8, "F"); doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...ink); doc.text(x.name, M + 6, y); doc.setTextColor(...muted); doc.text(`${x.debit ? "débito" : "crédito"} · ${x.items.length} ${x.items.length === 1 ? "compra" : "compras"}`, M + 70, y); doc.setTextColor(...ink); doc.text(money(t), W - M, y, { align: "right" }); y += 7; }
@@ -2691,12 +2698,12 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       const pages = doc.getNumberOfPages();
       for (let k = 1; k <= pages; k++) { doc.setPage(k); doc.setFontSize(8); doc.setTextColor(...muted); doc.text("Gerado pelo Finance. Valores inteiros de cada compra; a parte de cada um aparece embaixo da compra.", M, 290); doc.text(`${k}/${pages}`, W - M, 290, { align: "right" }); }
       const slug = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      const file = `${pick.length === 1 ? slug(pick[0].name) : "cartoes"}-${v.N}.pdf`, blob = doc.output("blob"), f = new File([blob], file, { type: "application/pdf" });
+      const file = `${pick.length === 1 ? slug(pick[0].name) : onlyDeb ? "debito-pix" : "cartoes"}-${v.N}.pdf`, blob = doc.output("blob"), f = new File([blob], file, { type: "application/pdf" });
       if (navigator.canShare && matchMedia("(pointer: coarse)").matches && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: file }).catch(() => {});
       else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
     } catch (err) { toast("Não consegui gerar o PDF. Confira a internet e tente de novo."); }
     b.disabled = false; b.innerHTML = old;
-  });
+  }
   $("reconBtn").addEventListener("click", () => $("reconFile").click());
   $("reconFile").addEventListener("change", async (e) => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;

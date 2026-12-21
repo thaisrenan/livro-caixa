@@ -469,6 +469,7 @@ dialog.box[open] { animation: fade .2s ease-out; }
 .money b { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 500; }
 .money input { padding-left: 38px; font-variant-numeric: tabular-nums; }
 .msg { color: var(--out); font-size: var(--fs-sm); margin: 0; min-height: 1.2em; }
+.fquick { margin: 0 0 4px; padding: 9px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: var(--fs-sm); font-weight: 600; }
 #fSal button small { opacity: .6; font-weight: 500; }
 .f-amount { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 10px 0 2px; }
 .f-amount b { font-size: 1.3rem; font-weight: 700; color: var(--muted); }
@@ -564,6 +565,24 @@ html.locked body { overflow: hidden; }
 }
 .lock-text { color: var(--ink); resize: vertical; }
 .lock-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; width: 100%; }
+/* anotar gasto sem o PIN */
+.lk-quick { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--rule); background: rgba(255, 255, 255, .06); color: var(--ink); font: inherit; font-weight: 600; font-size: var(--fs-sm); cursor: pointer; transition: background .2s, transform .15s; }
+.lk-quick:hover { background: rgba(255, 255, 255, .1); } .lk-quick:active { transform: scale(.97); }
+.lk-quick svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.lk-quick em { font-style: normal; font-size: 11px; font-weight: 800; min-width: 20px; padding: 1px 6px; border-radius: 99px; background: var(--accent); color: #0b0b14; }
+.lk-qf { display: grid; gap: 10px; width: 100%; text-align: left; animation: up .35s var(--ease); }
+.lk-qh { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-align: center; }
+.lk-qv { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 6px 0 2px; }
+.lk-qv span { font-family: var(--font-display); font-size: 1.4rem; color: var(--muted); font-weight: 600; }
+.lk-qv input { width: 7ch; border: 0; background: none; color: var(--ink); font-family: var(--font-display); font-size: 2.6rem; font-weight: 700; letter-spacing: -.03em; outline: none; font-variant-numeric: tabular-nums; }
+.lk-qv input::placeholder { color: rgba(255, 255, 255, .25); }
+.lk-qin { width: 100%; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); font: inherit; color-scheme: dark; }
+.lk-qin:focus { outline: none; border-color: var(--accent); }
+.lk-qm { display: flex; flex-wrap: wrap; gap: 6px; }
+.lk-qm button { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--rule); background: none; color: var(--muted); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.lk-qm button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+.lk-qf .lock-safe { text-align: center; }
+.lock-sub.ok { color: #6ee7b7; }
 .lock-actions.col { flex-direction: column; }
 .lock-actions.col .btn { width: 100%; padding: 13px; }
 .lock-check { justify-content: center; }
@@ -2172,6 +2191,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     setMTab(state.mTab || "contas");
     renderEndNote(v);
     renderBankNote(); renderInvite(); renderReview();
+    if (store && store.quickSetup && settingsLoaded) store.quickSetup(HOWS().gasto);
   }
 
   // ---------- acerto com o Renan: só o que você já pagou ----------
@@ -4562,6 +4582,33 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("sheet").showModal();
   }
   $("fab").addEventListener("click", () => { form.kind = "gasto"; form.how = "debito"; openForm(); setTimeout(() => $("fVal").focus(), 50); });
+  // ---------- gastos anotados na tela do PIN: depois de entrar, cada um abre no formulário para conferir e salvar ----------
+  let quickQ = null;
+  async function processQuick() {
+    if (!store || !store.quickTake || quickQ || $("sheet").open) return;
+    const list = await store.quickTake(); if (!list.length) return;
+    quickQ = list; nextQuick();
+  }
+  function nextQuick() {
+    const e = quickQ && quickQ.shift(); if (!e) { quickQ = null; return; }
+    const keys = HOWS().gasto.map(x => x[0]), left = quickQ.length;
+    form.kind = "gasto"; form.how = keys.includes(e.h) ? e.h : "debito";
+    openForm();
+    $("fVal").value = toInput(e.v); $("fDesc").value = e.d || ""; if (/^\d{4}-\d{2}-\d{2}$/.test(e.t || "")) $("fDate").value = e.t;
+    syncForm();
+    let bar = $("fQuick"); if (!bar) { bar = document.createElement("p"); bar.id = "fQuick"; bar.className = "fquick"; $("form").prepend(bar); }
+    bar.textContent = `Anotado antes de entrar${left ? ` · depois deste, mais ${left}` : ""}. Confira e salve.`; bar.hidden = false;
+    const before = allItems().length;
+    const done = () => {
+      $("sheet").removeEventListener("close", done); bar.hidden = true;
+      setTimeout(() => {
+        store.quickDrop(e.c);
+        if (allItems().length <= before) toast("Gasto anotado descartado.", () => { store.quickBack(e.c); toast("Ele volta na próxima vez que você entrar."); });
+        setTimeout(nextQuick, allItems().length > before ? 300 : 900);
+      }, 400);
+    };
+    $("sheet").addEventListener("close", done);
+  }
   $("fClose").addEventListener("click", () => $("sheet").close());
   $("sheet").addEventListener("close", () => { $("fKind").hidden = false; $("fDesc").hidden = false; });
   $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) $("sheet").close(); });
@@ -5297,7 +5344,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   let settingsLoaded = false;
   const onSettings = (s) => { state.settings = s || {}; settingsLoaded = true; baseCache.clear(); render(); setTimeout(autoCategorize, 800); };
   render();
-  LCVault.boot({ onData, onSettings, onStatus: setSync }).then((s) => {
+  LCVault.boot({ onData, onSettings, onStatus: setSync, onQuick: () => processQuick() }).then((s) => {
     store = s;
     // demonstração: aviso fixo e botão para sair (nada é salvo)
     if (s.demo) {
@@ -5314,6 +5361,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     // atalhos do ícone do app: ?a=gasto | conta | entrada | guardar
     const a = new URLSearchParams(location.search).get("a");
     if (a && ["gasto", "conta", "entrada", "guardar"].includes(a)) { history.replaceState(null, "", location.pathname); form.kind = a; openForm(); }
+    else setTimeout(processQuick, 600);
   });
 })();
 </script>

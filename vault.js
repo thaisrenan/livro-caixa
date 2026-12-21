@@ -66,6 +66,71 @@
     return JSON.parse(dec.decode(pt));
   }
 
+  // ---------- anotar gasto sem o PIN ----------
+  // a tela de bloqueio só tem a chave pública deste aparelho: tranca o gasto, mas não abre nada.
+  // a chave privada fica guardada com a chave do cofre, então só abre depois do PIN.
+  const RSA = { name: "RSA-OAEP", hash: "SHA-256" };
+  let qGen = null;
+  async function quickSetup(s, methods) {
+    LS.set("qmethods", methods);
+    if (LS.get("qpub") && LS.get("qpriv")) return;
+    qGen = qGen || quickKeys(s); await qGen;
+  }
+  async function quickKeys(s) {
+    const kp = await crypto.subtle.generateKey({ ...RSA, modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) }, true, ["encrypt", "decrypt"]);
+    LS.set("qpriv", await seal(s, await crypto.subtle.exportKey("jwk", kp.privateKey)));
+    LS.set("qpub", await crypto.subtle.exportKey("jwk", kp.publicKey));
+  }
+  async function quickAdd(entry) {
+    const pub = await crypto.subtle.importKey("jwk", LS.get("qpub"), RSA, false, ["encrypt"]);
+    const ct = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, pub, enc.encode(JSON.stringify(entry)));
+    LS.set("qinbox", [...(LS.get("qinbox") || []), b64(ct)]);
+  }
+  async function quickTake(s) {
+    const box = LS.get("qinbox") || [], priv = LS.get("qpriv"); if (!box.length || !priv) return [];
+    const pk = await crypto.subtle.importKey("jwk", await unseal(s, priv), RSA, false, ["decrypt"]), out = [];
+    for (const c of box) { try { out.push({ c, ...JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: "RSA-OAEP" }, pk, unb64(c)))) }); } catch (e) {} }
+    return out;
+  }
+  const quickDrop = (c) => LS.set("qinbox", (LS.get("qinbox") || []).filter((x) => x !== c));
+  const quickBack = (c) => { const b = LS.get("qinbox") || []; if (!b.includes(c)) LS.set("qinbox", [c, ...b]); };
+  // valor digitado como no app: 32 · 32,50 · 1.250,00
+  const qAmount = (t) => { t = String(t || "").replace(/[R$\s]/g, ""); if (t.includes(",")) t = t.replace(/\./g, "").replace(",", "."); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ""); const v = Number(t); return Number.isFinite(v) && v > 0 ? Math.round(v * 100) : 0; };
+  const qEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const qIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  function quickForm() {
+    const ms = LS.get("qmethods") || [["debito", "Débito ou PIX"]], n = (LS.get("qinbox") || []).length;
+    return `<button type="button" class="lk-quick" id="lkQuick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Anotar gasto${n ? `<em>${n}</em>` : ""}</button>
+      <form class="lk-qf" id="lkQF" hidden autocomplete="off">
+        <span class="lk-qh">Anotar gasto</span>
+        <label class="lk-qv"><span>R$</span><input id="lkQVal" inputmode="decimal" placeholder="0,00" aria-label="Valor"></label>
+        <input id="lkQDesc" class="lk-qin" maxlength="40" placeholder="O que foi? Ex.: Padaria" aria-label="O que foi">
+        <div class="lk-qm" id="lkQM" role="group" aria-label="Como pagou">${ms.map(([k, t], i) => `<button type="button" data-qm="${qEsc(k)}" aria-pressed="${!i}">${qEsc(t)}</button>`).join("")}</div>
+        <input type="date" id="lkQDate" class="lk-qin" value="${qIso(new Date())}" aria-label="Data">
+        <p class="lock-msg" id="lkQMsg" role="alert"></p>
+        <div class="lock-actions"><button type="button" class="btn" id="lkQNo">Cancelar</button><button type="submit" class="btn primary">Anotar</button></div>
+        <p class="lock-safe">Fica trancado neste aparelho. Quando você entrar, o app mostra para você conferir e salvar.</p>
+      </form>`;
+  }
+  function wireQuick() {
+    const f = $("lkQF"), pin = document.querySelector(".lk-pin"); if (!f || !pin) return;
+    const show = (on) => { f.hidden = !on; pin.hidden = on; $("lkQuick").hidden = on; if (on) { f.reset(); $("lkQDate").value = qIso(new Date()); $("lkQMsg").textContent = ""; setTimeout(() => $("lkQVal").focus(), 50); } };
+    $("lkQuick").onclick = () => show(true);
+    $("lkQNo").onclick = () => show(false);
+    $("lkQM").onclick = (e) => { const b = e.target.closest("[data-qm]"); if (b) $("lkQM").querySelectorAll("[data-qm]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const v = qAmount($("lkQVal").value); if (!v) { $("lkQMsg").textContent = "Digite o valor."; $("lkQVal").focus(); return; }
+      const m = $("lkQM").querySelector('[aria-pressed="true"]');
+      try { await quickAdd({ v, d: $("lkQDesc").value.trim().slice(0, 40), h: m ? m.dataset.qm : "debito", t: $("lkQDate").value || qIso(new Date()) }); }
+      catch (err) { $("lkQMsg").textContent = "Não consegui anotar. Tente de novo."; return; }
+      show(false);
+      const n = (LS.get("qinbox") || []).length;
+      $("lkQuick").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Anotar gasto<em>${n}</em>`;
+      $("pinMsg").textContent = ""; const sub = $("pinSub"); if (sub) { sub.textContent = `Anotado. ${n === 1 ? "1 gasto espera" : `${n} gastos esperam`} você entrar.`; sub.classList.add("ok"); }
+    };
+  }
+
   async function rpc(name, body) {
     const r = await fetch(String(cfg.url).replace(/\/$/, "") + "/rest/v1/rpc/" + name, {
       method: "POST",
@@ -201,7 +266,7 @@
   function closeLock() { lock().hidden = true; document.documentElement.classList.remove("locked"); $("lockBody").innerHTML = ""; }
 
   // teclado numérico; resolve com o PIN digitado
-  function askPin({ title, sub, links = [] }) {
+  function askPin({ title, sub, links = [], quick = false }) {
     return new Promise((resolve) => {
       let pin = "";
       const h = new Date().getHours(), acc = LS.get("account") || "";
@@ -214,7 +279,8 @@
         <div class="keypad" id="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-k="${n}">${n}</button>`).join("")}<span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Apagar">⌫</button></div>
         <input id="pinInput" class="pin-input" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="PIN de 4 dígitos">
         <div class="lock-links">${links.map((l, i) => `<button type="button" class="lock-link" data-link="${i}">${l.label}</button>`).join("")}</div>
-        <p class="lock-safe"><span class="kb-only">ou digite pelo teclado · </span>criptografado</p></div>`);
+        <p class="lock-safe"><span class="kb-only">ou digite pelo teclado · </span>criptografado</p>${quick && LS.get("qpub") ? quickForm().split("\n")[0] : ""}</div>${quick && LS.get("qpub") ? quickForm().split("\n").slice(1).join("\n") : ""}`);
+      if (quick && LS.get("qpub")) wireQuick();
       clearInterval(window.__lkT); window.__lkT = setInterval(() => { const c = $("lkClock"); if (c) c.textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); else clearInterval(window.__lkT); }, 10000);
       const dots = () => $("pinDots") && $("pinDots").querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i < pin.length));
       const push = (k) => {
@@ -227,7 +293,7 @@
       const askPinAgain = () => new Promise((res) => { resolve = res; });
       $("keypad").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) push(b.dataset.k); });
       $("pinInput").addEventListener("input", (e) => { const v = e.target.value.replace(/\D/g, ""); e.target.value = ""; for (const c of v) push(c); });
-      document.onkeydown = (e) => { if (lock().hidden) return; if (/^\d$/.test(e.key)) push(e.key); if (e.key === "Backspace") push("del"); };
+      document.onkeydown = (e) => { if (lock().hidden || ($("lkQF") && !$("lkQF").hidden)) return; if (/^\d$/.test(e.key)) push(e.key); if (e.key === "Backspace") push("del"); };
       $("lockBody").querySelectorAll("[data-link]").forEach((b) => b.addEventListener("click", () => links[+b.dataset.link].run()));
     });
   }
@@ -340,7 +406,7 @@
       resolveRecovered(secret);
     }
     let attempt;
-    const start = () => { attempt = askPin({ title: "Digite seu PIN", sub: "Finance", links }); loop(); };
+    const start = () => { attempt = askPin({ title: "Digite seu PIN", sub: "Finance", links, quick: true }); loop(); };
     let resolveDone;
     const done = new Promise((r) => { resolveDone = r; });
     async function loop() {
@@ -406,7 +472,7 @@
     const store = makeStore(s, hooks);
     await store.start();
     const sync = () => store.sync();
-    autoLock();
+    autoLock(hooks);
     return Object.assign(store, {
       secret: () => s.secret,
       // canal compartilhado entre duas contas (ex.: o acerto da divisão): outro cofre, com uma chave que só as duas têm
@@ -447,15 +513,18 @@
         catch (e) { return /taken/.test(e.body || "") ? "taken" : "error"; }
         finally { closeLock(); document.onkeydown = null; }
       },
-      async lockNow() { await relock(); },
+      async lockNow() { await relock(hooks); },
+      quickSetup: (methods) => quickSetup(s, methods).catch(() => {}),
+      quickTake: () => quickTake(s).catch(() => []),
+      quickDrop, quickBack,
       disconnect() { resetLocal(); location.reload(); },
     });
   }
 
-  function resetLocal() { ["wrapped", "cache", "pending", "since", "fails", "account"].forEach(LS.del); }
+  function resetLocal() { ["wrapped", "cache", "pending", "since", "fails", "account", "qpub", "qpriv", "qinbox", "qmethods"].forEach(LS.del); }
 
-  async function relock() {
-    let r = await askPin({ title: "Digite seu PIN", sub: "Finance" });
+  async function relock(hooks) {
+    let r = await askPin({ title: "Digite seu PIN", sub: "Finance", quick: true });
     while (true) {
       const wait = throttleWait();
       if (wait > 0) { r = await r.again(`Muitas tentativas. Espere ${Math.ceil(wait / 1000)} segundos.`); continue; }
@@ -465,14 +534,15 @@
     }
     closeLock();
     document.onkeydown = null;
+    if (hooks && hooks.onQuick && (LS.get("qinbox") || []).length) hooks.onQuick();
   }
 
   // bloqueia de novo depois de 5 minutos fora do app
-  function autoLock() {
+  function autoLock(hooks) {
     let hiddenAt = 0;
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") hiddenAt = Date.now();
-      else if (hiddenAt && Date.now() - hiddenAt > 5 * 60e3 && lock().hidden) relock();
+      else if (hiddenAt && Date.now() - hiddenAt > 5 * 60e3 && lock().hidden) relock(hooks);
     });
   }
 

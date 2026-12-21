@@ -1097,9 +1097,12 @@ dialog.ask .rep { text-align: center; }
 .ym-det .linkbtn { justify-self: start; align-self: center; }
 @media (min-width: 760px) { .ym-det { grid-template-columns: repeat(5, 1fr) auto; } }
 /* categoria no lançamento */
-.cat-chips { flex-wrap: wrap; gap: 6px; }
-.cat-chips button { padding: 6px 11px; font-size: var(--fs-sm); }
-.cat-chips .cat-new { border-style: dashed; color: var(--accent); }
+.cat-chips { flex-wrap: wrap; gap: 5px; }
+#fCat button { flex: none; padding: 5px 11px; font-size: 12.5px; font-weight: 500; background: none; border-color: var(--line); color: var(--muted); }
+#fCat button[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 600; }
+#fCat .cat-new { border-style: dashed; color: var(--accent); }
+#fCat .cat-more { display: inline-flex; align-items: center; gap: 2px; border-color: transparent; color: var(--accent); font-weight: 600; }
+#fCat .cat-more svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #rowCat .flabel small { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
 #rowCat.need .flabel small { color: var(--warn); font-weight: 700; }
 /* categorizar gastos antigos */
@@ -4464,8 +4467,14 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         const g = prevC ? prevC.cat : dsc && window.LivroCaixaImport ? LivroCaixaImport.guessCat(dsc) : null;
         form.cat = g && g !== "Outros" ? g : null;
       }
-      const opts = catOptions(), list = form.cat && !opts.includes(form.cat) ? [form.cat, ...opts] : opts;
-      const catHtml = list.map(c => `<button type="button" data-cat="${esc(c)}" aria-pressed="${c === form.cat}">${esc(c)}</button>`).join("") + `<button type="button" data-cat="+" class="cat-new">+ Nova</button>`;
+      const opts = catOptions(), full = form.cat && !opts.includes(form.cat) ? [form.cat, ...opts] : opts;
+      // fechada: só a escolhida e as que você mais usa, numa linha; "Todas" abre a lista inteira
+      const use = {}; for (const i of allItems()) if (i.cat && i.kind !== "in") use[i.cat] = (use[i.cat] || 0) + 1;
+      const top = [...new Set([form.cat, ...Object.keys(use).sort((a, b) => use[b] - use[a]), ...full].filter(Boolean))].slice(0, 5);
+      const list = form.catAll ? full : top;
+      const catHtml = list.map(c => `<button type="button" data-cat="${esc(c)}" aria-pressed="${c === form.cat}">${esc(c)}</button>`).join("") +
+        (form.catAll ? `<button type="button" data-cat="+" class="cat-new">+ Nova</button><button type="button" data-cat="-" class="cat-more">Menos</button>` : `<button type="button" data-cat="*" class="cat-more">Todas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>`);
+      $("fCat").classList.toggle("open", !!form.catAll);
       // só redesenha se mudou: o toque num chip logo depois de sair do campo de nome não se perde
       if ($("fCat").innerHTML !== catHtml) $("fCat").innerHTML = catHtml;
       $("catHint").textContent = form.cat ? (form.catTouched ? "" : "· sugerida, toque para trocar") : "· escolha uma";
@@ -4551,7 +4560,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   function openForm(ym, id) {
     const i = id ? itemsOf(ym).find(x => x.id === id) : null;
     if (id && !i) return;
-    form.editing = i ? { ym, item: i } : null; form.paySal = null; form.instEdit = "parc";
+    form.editing = i ? { ym, item: i } : null; form.paySal = null; form.instEdit = "parc"; form.catAll = false;
     form.cat = i && i.cat && i.kind !== "in" ? i.cat : null; form.catTouched = !!form.cat;
     $("fMsg").textContent = "";
     if (i) {
@@ -4615,8 +4624,9 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   $("fCat").addEventListener("click", (e) => {
     const b = e.target.closest("[data-cat]"); if (!b) return;
     let c = b.dataset.cat;
+    if (c === "*" || c === "-") { form.catAll = c === "*"; syncForm(); return; }
     if (c === "+") { c = (prompt("Nome da nova categoria:") || "").trim().replace(/\s+/g, " ").slice(0, 40); if (!c) return; c = c[0].toUpperCase() + c.slice(1); }
-    form.cat = c; form.catTouched = true; $("fMsg").textContent = ""; syncForm();
+    form.cat = c; form.catTouched = true; form.catAll = false; $("fMsg").textContent = ""; syncForm();
   });
   $("fDesc").addEventListener("input", () => { if (!form.catTouched && !$("rowCat").hidden) syncForm(); });
   $("fKind").addEventListener("click", (e) => {

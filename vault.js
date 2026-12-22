@@ -296,7 +296,8 @@
       const h = new Date().getHours(), acc = LS.get("account") || "";
       const hello = (h < 5 || h >= 18 ? "Boa noite" : h < 12 ? "Bom dia" : "Boa tarde") + (acc ? ", " + acc.charAt(0).toUpperCase() + acc.slice(1).replace(/[._-].*$/, "") : "");
       const now = new Date(), dt = now.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
-      screen(`<div class="lk-info"><span class="lk-t">Finance</span><span class="lk-clock" id="lkClock">${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span><span class="lk-d">${dt}<br>${hello.replace(/[<>&"]/g, "")}</span></div>
+      const wd = now.toLocaleDateString("pt-BR", { weekday: "long" }), dm = now.toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+      screen(`<div class="lk-info"><span class="lk-t">Finance</span><div class="lk-clk"><span class="lk-clock" id="lkClock">${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span><span class="lk-d" aria-label="${dt}"><strong>${hello.replace(/[<>&"]/g, "")}</strong>${wd.charAt(0).toUpperCase() + wd.slice(1)}<br>${dm}</span></div></div>
         <div class="lk-pin"><h1 class="lock-title">${title}</h1><p class="lock-sub" id="pinSub">${sub && sub !== "Finance" ? sub : ""}</p>
         <div class="pin-dots" id="pinDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <p class="lock-msg" id="pinMsg" role="alert"></p>

@@ -3498,8 +3498,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
         <div class="two"><div class="field money"><b>R$</b><input id="vtAmt" inputmode="decimal" placeholder="Saldo hoje" value="${vt ? toInput(vaultBalance(vt).bal) : ""}"></div><label class="close-row"><span>Rende</span><span><input id="vtPct" inputmode="decimal" value="${vt ? String(vt.pct || 100).replace(".", ",") : "100"}"> % CDI</span></label></div>
         <div class="row"><button class="btn small primary" type="button" data-vt="save">Salvar</button><button class="btn small" type="button" data-vt="cancel">Cancelar</button>${vt ? `<button class="btn small danger" type="button" data-vt="del">Apagar cofrinho</button>` : ""}</div></div>`;
     let h = "";
-    h += vs.map(vt => { const b = vaultBalance(vt); return vaultEdit === vt.id ? edit(vt) : `<div class="line nocheck vt-row"><div class="tap" data-vt="edit" data-id="${vt.id}"><div class="name">${esc(vt.name)}</div><div class="meta">${String(vt.pct || 100).replace(".", ",")}% do CDI · + ${kfmt(b.monthly)}/mês${b.planned ? ` · programado ${b.planned > 0 ? "+" : "−"}${kfmt(Math.abs(b.planned))}` : ""}</div></div>
-        <span class="val num">${fmt(b.bal)}</span><div class="row vt-act"><button class="btn small" type="button" data-vt="in" data-id="${vt.id}">Guardar</button><button class="btn small" type="button" data-vt="out" data-id="${vt.id}">Retirar</button></div></div>`; }).join("");
+    h += vs.map(vt => { const b = vaultBalance(vt); return vaultEdit === vt.id ? edit(vt) : `<div class="line nocheck vt-row"><div class="tap" data-vt="edit" data-id="${vt.id}"><div class="name">${esc(vt.name)}</div><div class="meta">${String(vt.pct || 100).replace(".", ",")}% do CDI · + ${kfmt(b.monthly)}/mês${b.planned ? ` · programado ${b.planned > 0 ? "+" : "−"}${kfmt(Math.abs(b.planned))}` : ""} · <button type="button" class="linkbtn" style="padding:0" data-vt="edit" data-id="${vt.id}" data-f="vtName">renomear</button> · <button type="button" class="linkbtn" style="padding:0" data-vt="edit" data-id="${vt.id}" data-f="vtPct">rendimento</button></div></div>
+        <span class="val num">${fmt(b.bal)}</span><div class="row vt-act"><button class="btn small" type="button" data-vt="in" data-id="${vt.id}">Guardar</button><button class="btn small" type="button" data-vt="out" data-id="${vt.id}">Retirar</button><button class="btn small" type="button" data-vt="edit" data-id="${vt.id}" data-f="vtAmt">Corrigir saldo</button></div></div>`; }).join("");
     h += vaultEdit === "new" ? edit(null) : `<button class="linkbtn vt-new" type="button" data-vt="new">+ Novo cofrinho (outro banco)</button>`;
     $("vaultBox").innerHTML = h;
   }
@@ -3507,7 +3507,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const b = e.target.closest("[data-vt]"); if (!b || !store) return;
     const act = b.dataset.vt, id = b.dataset.id;
     if (act === "new") { vaultEdit = "new"; renderVaults(); setTimeout(() => $("vtName").focus(), 30); return; }
-    if (act === "edit") { vaultEdit = id; renderVaults(); return; }
+    if (act === "edit") { vaultEdit = id; renderVaults(); const f = $(b.dataset.f || "vtName"); if (f) setTimeout(() => { f.focus(); f.select && f.select(); }, 30); return; }
     if (act === "cancel") { vaultEdit = null; renderVaults(); return; }
     if (act === "in" || act === "out") { form.kind = act === "in" ? "guardar" : "retirar"; form.vault = id; openForm(); return; }
     const vs = vaults();

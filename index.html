@@ -1433,6 +1433,112 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   #hero.tile.on-band { padding: 22px; }
   .tabbar { border: 1px solid var(--rule); }
 }
+/* ===== estilo aberto: sem caixas; espaço, tipografia, linhas finas e formas redondas ===== */
+:root { --band: radial-gradient(70% 55% at 88% 0%, rgba(139, 108, 255, .26), transparent 72%), radial-gradient(60% 50% at 0% 70%, rgba(56, 208, 224, .16), transparent 72%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --band: radial-gradient(70% 55% at 88% 0%, rgba(139, 108, 255, .30), transparent 72%), radial-gradient(60% 50% at 0% 70%, rgba(56, 208, 224, .14), transparent 72%); } }
+:root[data-theme="dark"] { --band: radial-gradient(70% 55% at 88% 0%, rgba(139, 108, 255, .30), transparent 72%), radial-gradient(60% 50% at 0% 70%, rgba(56, 208, 224, .14), transparent 72%); }
+body::before { border-radius: 0; height: calc(var(--band-h, 0px) + 140px); }
+/* o que ficava sobre a faixa escura volta às cores normais */
+.on-band { --ink: inherit; --muted: inherit; --rule: inherit; --line: inherit; --sheet: inherit; --sheet-2: inherit; --in: inherit; --out: inherit; --accent: inherit; --accent-soft: inherit; }
+.on-band .iconbtn { background: transparent; border-color: var(--rule); color: var(--ink); }
+.on-band .navbtn { color: var(--ink); }
+.on-band .chips button[aria-pressed="true"], .on-band .ychips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+@media (min-width: 1000px) { .on-band:is(.hero, .hm-band, #hero) { background: transparent !important; padding: 8px 0 !important; border-radius: 0; } }
+.ringhero .ring-track { stroke: var(--rule); }
+.ringhero.tile .hero-stats > div { background: transparent !important; border: 0 !important; border-left: 1px solid var(--rule) !important; border-radius: 0 !important; }
+.ringhero.tile .hero-stats span { color: var(--muted) !important; } .ringhero.tile .hero-stats b { color: var(--ink) !important; }
+.iconbtn { border-radius: 50%; }
+
+/* Início */
+.hm-band { color: var(--ink); }
+.hm-tt .lbl { color: var(--accent); opacity: 1; }
+.hm-tt b { font-size: 2.6rem; letter-spacing: -.05em; }
+.hm-tt small:last-child { color: var(--muted); opacity: 1; }
+.hm-band.neg .hm-tt b { color: var(--out); }
+.hm-ring circle:first-of-type { stroke: var(--rule); }
+.hm-kp { gap: 0; border-top: 1px solid var(--rule); padding-top: 12px; }
+.hm-kp button { background: transparent !important; border: 0; border-radius: 0; padding: 0 0 0 2px; }
+.hm-kp button + button { border-left: 1px solid var(--rule); padding-left: 16px; }
+.hm-kp span { opacity: 1; color: var(--muted); font-size: var(--fs-xs); } .hm-kp b { font-size: 1.0625rem; }
+.hm-kp .warn b { color: var(--warn, #b45309); }
+.hm-qa i, .home .hm-qa i { border-radius: 50%; border: 0; background: var(--sheet); box-shadow: 0 6px 16px -8px rgba(60, 40, 140, .35); }
+.hm-qa button:first-child i { box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--accent) 60%, transparent); }
+.hm-alerts, .hm-pace, .hm-week, .hm-cats, .hm-last, .hm-wrap { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding-left: 0 !important; padding-right: 0 !important; }
+.hm-pace, .hm-week, .hm-cats, .hm-last, .hm-wrap { border-top: 1px solid var(--rule) !important; margin-top: 18px; padding-top: 16px !important; }
+.hm-alerts button { padding: 9px 0; } .hm-alerts button + button { border-top: 0; }
+.hm-last::after { display: none; }
+.hm-last .hm-sec { padding: 0 0 4px; }
+.hm-list .hm-ic { border-radius: 50%; }
+.hm-days i { border-radius: 99px; width: 9px !important; margin: 0 auto; }
+.wr-k > div { background: transparent; border: 0; border-left: 1px solid var(--rule); border-radius: 0; padding: 2px 10px; }
+.wr-k > div:first-child { border-left: 0; padding-left: 0; }
+.hm-tools { border: 0 !important; border-top: 1px solid var(--rule) !important; border-radius: 0 !important; background: transparent; margin-left: 0; margin-right: 0; }
+.hm-tools button + button { border-left: 0; }
+.hm-tools .i { width: 22px; height: 22px; }
+
+/* abas do Mês e resumos */
+.mtabs button[aria-selected="true"] em { background: var(--accent); color: #fff; }
+.nextnote { background: transparent; border: 0; border-radius: 0; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.nn-ic { border-radius: 50%; }
+.msum, .mlist, #listDaily:not(:empty), .gweek, .bsum, .rs-pane .renan-box, .rs-pane .tile.mplan { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding-left: 0 !important; padding-right: 0 !important; }
+.msum { padding-top: 4px; padding-bottom: 6px; }
+.msum .ms-top > div:first-child b { font-size: 2.3rem; letter-spacing: -.05em; }
+.msum .bc-bar { height: 4px; }
+.ms-chips span { background: transparent; padding: 0; border-radius: 0; }
+.ms-chips { gap: 4px 16px; }
+.ms-ic { border-radius: 50%; }
+.mlist { border-top: 1px solid var(--rule) !important; }
+.g-ic { border-radius: 50%; }
+#details .rs-pane .res-main, #details .rs-pane .vt-row:not(.res-main) { background: transparent; border-radius: 0; padding-left: 0; padding-right: 0; border-top: 1px solid var(--rule); }
+
+/* faturas: uma linha com a faixa da cor do cartão, sem o cartão colorido */
+.bankc { color: var(--ink); background: transparent !important; border-radius: 0; padding: 14px 0 12px 16px; margin: 0; border-top: 1px solid var(--rule); position: relative; }
+.bankc::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 12px; width: 4px; border-radius: 9px; background: var(--bc); }
+.bankc::after { display: none; }
+.bankc .bc-top { font-size: var(--fs-md); }
+.bankc .tick { border-color: var(--rule); }
+.bankc .tick[aria-checked="true"] { background: var(--in); border-color: var(--in); color: #fff; }
+.bankc .tick[aria-checked="mixed"] { background: color-mix(in srgb, var(--in) 35%, transparent); border-color: var(--in); }
+.bankc .bc-main > b { font-size: 1.5rem; margin: 4px 0 0; }
+.bankc small { color: var(--muted); opacity: 1; font-size: var(--fs-xs); }
+.bankc .bc-bar { background: var(--rule); height: 3px; margin: 9px 0 6px; } .bankc .bc-bar i { background: var(--in); }
+.bankc .bc-foot { color: var(--muted); opacity: 1; font-size: var(--fs-xs); }
+.bankc.done { filter: none; opacity: .7; }
+.sublist.fatura { border-left: 2px solid color-mix(in srgb, var(--accent) 30%, transparent); margin-left: 1px; padding-left: 14px; }
+
+/* barra de baixo: sem fundo, só um degradê que some */
+@media (max-width: 999px) {
+  .tabbar { background: linear-gradient(transparent, var(--paper) 42%) !important; -webkit-backdrop-filter: none; backdrop-filter: none; border-top: 0 !important; box-shadow: none !important; }
+}
+@media (min-width: 760px) and (max-width: 999px) { .tabbar { width: 520px; border: 0 !important; } }
+@media (max-width: 999px) { .fab { border-radius: 50%; box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 0 5px var(--paper); } }
+/* mais caixas que viram linhas */
+.banknote.revnote { background: transparent; border: 0; border-radius: 0; padding: 10px 0; border-bottom: 1px solid var(--rule); box-shadow: none; display: flex; align-items: center; gap: 10px; }
+.banknote.revnote::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--out); flex: none; }
+.mseg { background: transparent; border: 0; padding: 0; gap: 14px; }
+.mseg button { padding: 4px 0; border-radius: 0; background: transparent !important; box-shadow: none !important; }
+.mseg button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.catsrc { gap: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 6px 0; }
+.catsrc button { text-decoration: none !important; position: relative; }
+.catsrc button + button { border-left: 1px solid var(--rule) !important; }
+.catsrc button[aria-pressed="true"]::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: -7px; height: 2.5px; border-radius: 3px; background: var(--grad); }
+.fv-leg > div { background: transparent; border-radius: 0; padding: 0 0 0 12px; border-left: 1px solid var(--rule); }
+.fv-leg > div:first-child { border-left: 0; padding-left: 0; }
+.dchip { background: transparent; border: 0; }
+.gw-bars i { width: 9px; margin: 0 auto; border-radius: 99px; }
+.gcats button, .chips.gcats button { background: transparent !important; border: 0 !important; padding: 4px 2px !important; margin-right: 10px; color: var(--muted) !important; box-shadow: none !important; }
+.gcats button[aria-pressed="true"] { color: var(--ink) !important; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2.5px; text-underline-offset: 6px; }
+section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: transparent; border: 0; padding: 8px 0; margin-right: 18px; color: var(--accent); font-weight: 700; box-shadow: none; }
+.tabbar [role="tab"][aria-selected="true"] { background: transparent !important; }
+.tabbar [role="tab"][aria-selected="true"]::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); justify-self: center; }
+@media (min-width: 1000px) { .home .hm-qa button, .hm-qa button { background: transparent !important; border: 0 !important; box-shadow: none !important; } }
+.rn-panel, .cf-card { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 8px 0; overflow: visible; }
+.rn-panel::before, .rn-panel::after, .cf-card::before, .cf-card::after { display: none; }
+.yfix-sum { background: transparent !important; border: 0 !important; border-radius: 0 !important; border-bottom: 1px solid var(--rule) !important; padding-left: 0 !important; padding-right: 0 !important; }
+.seg#ySavePct { background: transparent; border: 0; padding: 0; gap: 0; border-bottom: 1px solid var(--rule); border-radius: 0; }
+.seg#ySavePct button { background: transparent !important; box-shadow: none !important; border-radius: 0; position: relative; }
+.seg#ySavePct button[aria-pressed="true"] { color: var(--ink); font-weight: 800; }
+.seg#ySavePct button[aria-pressed="true"]::after { content: ""; position: absolute; left: 25%; right: 25%; bottom: -1px; height: 2.5px; border-radius: 3px; background: var(--grad); }
 </style>
 </head>
 <body>

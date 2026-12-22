@@ -1210,7 +1210,7 @@ html:has(.demo-bar) .top { margin-top: 30px; }
 .hm-tx { display: grid; flex: 1; min-width: 0; } .hm-tx b { font-size: var(--fs-md); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-tx small { font-size: var(--fs-xs); color: var(--muted); }
 .hm-v { display: grid; justify-items: end; gap: 1px; } .hm-v .num { font-weight: 800; font-size: var(--fs-md); } .hm-v .pos { color: var(--in); }
 .hm-v em { font-style: normal; font-size: 0.75rem; font-weight: 700; } .hm-v em.pago { color: var(--in); } .hm-v em.apagar { color: var(--warn); }
-.hm-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 18px -16px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.hm-tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 18px -16px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .hm-tools button { position: relative; display: grid; justify-items: center; gap: 6px; padding: 14px 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
 .hm-tools button + button { border-left: 1px solid var(--rule); }
 .hm-tools .i { width: 20px; height: 20px; color: var(--accent); }
@@ -1252,12 +1252,30 @@ html:has(.demo-bar) .top { margin-top: 30px; }
 #details .rs-pane .res-main { margin-top: 2px; padding: 12px 14px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
 #details .rs-pane .vt-row:not(.res-main) { padding-inline: 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 7%, transparent); border: 0; margin-top: 8px; }
 .rs-pane .flabel { margin-top: 12px !important; }
+/* Gastos, assinaturas, busca, evolução */
+#listDaily:not(:empty) { padding: 2px 16px 6px; border-radius: 20px; background: var(--sheet); border: 1px solid var(--rule); margin-top: 12px; }
+.msum.gsum .ms-top b { color: var(--ink); }
+.ms-of span { display: block; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); } .sbsum .ms-of b { font-size: 1.15rem; }
+.line.nocheck.sb-row { grid-template-columns: auto minmax(0, 1fr) auto; } .sb-row .val { text-align: right; } .sb-row .val small { display: block; font-size: var(--fs-xs); color: var(--muted); font-weight: 500; text-align: right; }
+.sb-bar { display: block; height: 4px; margin-top: 6px; border-radius: 9px; background: var(--sheet-2); overflow: hidden; max-width: 180px; } .sb-bar i { display: block; height: 100%; border-radius: 9px; background: var(--accent); opacity: .7; }
+.sr-f { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 10px 0 4px; }
+.sr-f select { width: 100%; min-width: 0; font: inherit; font-size: var(--fs-sm); color: var(--muted); padding: 8px 10px; border-radius: 12px; border: 1px solid var(--rule); background: var(--sheet); }
+.sr-f select:has(option:checked:not([value=""])) { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--rule)); font-weight: 600; }
+@media (min-width: 640px) { .sr-f { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ychart.evo svg { width: 100%; height: auto; max-height: 220px; display: block; } .ychart.evo text { font-size: 9px; fill: var(--muted); }
+.evo-c { margin-top: 10px; } .evo-c em { font-style: normal; font-weight: 700; } .evo-c em.up { color: var(--in); } .evo-c em.dn { color: var(--out); }
+#details .rs-pane .vt-row:not(.res-main) { margin-top: 0; } #vaultBox { display: grid; gap: 10px; } .rs-pane #resList:empty { display: none; }
+@media (max-width: 759px) {
+  .bankc { padding: 11px 14px 10px; margin-top: 10px; border-radius: 16px; }
+  .bankc .bc-main > b { font-size: 22px; margin: 4px 0 0; } .bankc small { font-size: 12px; } .bankc .bc-bar { height: 5px; margin: 8px 0 6px; } .bankc .bc-foot { font-size: 12px; }
+  .bankc::after { width: 100px; height: 100px; right: -30px; top: -30px; }
+}
 /* Início responsivo: celulares pequenos e tablets */
 .hm-tools button { min-width: 0; } .hm-tools button > span, .hm-tools button > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 370px) {
   .hm-top { gap: 12px; } .hm-ring { width: 82px; height: 82px; } .hm-tt b { font-size: 1.8rem; }
   .hm-qa i { width: 46px; height: 46px; border-radius: 15px; } .hm-qa button { font-size: 0.6875rem; }
-  .hm-tools button { padding: 12px 2px; font-size: 0.6875rem; }
+  .hm-tools button { padding: 12px 1px; font-size: 0.625rem; letter-spacing: -.02em; }
   .hc-row { font-size: var(--fs-sm); }
   .hm-tt .lbl { font-size: 0.6875rem; letter-spacing: .05em; } .hm-cats .h > b, .hm-week .h > b { letter-spacing: .06em; white-space: nowrap; } .hm-cats .h span { text-align: right; }
   .tabbar [role="tab"] { font-size: 0.6875rem; white-space: nowrap; letter-spacing: -.01em; }
@@ -1278,7 +1296,7 @@ html:has(.demo-bar) .top { margin-top: 30px; }
   .home > * { grid-column: 1 / -1; } .hm-band { padding: 28px; grid-template-columns: auto minmax(0, 1fr); column-gap: 36px; align-items: center; }
   .home { grid-auto-flow: row dense; } .hm-week, .hm-cats, .hm-pace { grid-column: 1; margin-top: 14px; } .hm-last { grid-column: 2; grid-row: span 2; align-self: start; }
   .hm-alerts, .hm-tools { margin-left: 0; margin-right: 0; }
-  .hm-tools .m-only { display: none; } .hm-tools { grid-template-columns: repeat(3, 1fr); }
+  .hm-tools .m-only { display: none; } .hm-tools { grid-template-columns: repeat(4, 1fr); }
 }
 @media (max-width: 999px) { #tabArch { display: none; } }
 .wk { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -1546,6 +1564,10 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <span class="sub" id="aSub"></span>
       <div class="hero-stats" id="aStats"></div>
     </section>
+    <section class="block" aria-labelledby="hEvo" id="aEvoBox">
+      <div class="block-head"><h2 id="hEvo">Evolução · últimos 12 meses</h2><span class="hint" id="aEvoLg"></span></div>
+      <div id="aEvo"></div>
+    </section>
     <section class="block" aria-labelledby="hInfl">
       <div class="block-head"><h2 id="hInfl">Sua inflação</h2><span class="hint" id="inflWhen"></span></div>
       <div id="inflBody"></div>
@@ -1612,7 +1634,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     <div class="cpdf" id="cardPdfPick" hidden></div>
   </section>
 
-  <section class="block" data-mt="gastos" aria-labelledby="hDaily">
+  <section class="block full mt-pane" data-mt="gastos" aria-labelledby="hDaily">
     <div class="block-head"><h2 id="hDaily">Gastos do mês</h2><span class="tot num" id="totDaily"></span></div>
     <div id="gTop"></div>
     <div id="listDaily"></div>
@@ -1800,7 +1822,15 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   <div class="rep">
     <div class="panel-head"><h2 id="srTitle">Pesquisar ou perguntar</h2><button class="icon-btn" id="srClose" type="button">Fechar</button></div>
     <div class="sr-box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="srIn" type="search" inputmode="search" autocomplete="off" placeholder="Pesquise ou pergunte: quanto gastei com iFood?" aria-label="Pesquisar"></div>
+    <div class="sr-f" id="srF"><select id="srCat" aria-label="Categoria"></select><select id="srHow" aria-label="Forma de pagamento"></select><select id="srPer" aria-label="Período"><option value="">Sempre</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 3 meses</option><option value="y">Este ano</option></select><select id="srVal" aria-label="Valor"><option value="">Qualquer valor</option><option value="0-5000">Até R$ 50</option><option value="5000-20000">R$ 50 a 200</option><option value="20000-100000">R$ 200 a 1.000</option><option value="100000-">Acima de R$ 1.000</option></select></div>
     <div id="srOut"></div>
+  </div>
+</dialog>
+
+<dialog id="subDlg" class="box" aria-labelledby="sbTitle">
+  <div class="rep">
+    <div class="panel-head"><h2 id="sbTitle">Assinaturas</h2><button class="icon-btn" id="sbClose" type="button">Fechar</button></div>
+    <div id="sbOut"></div>
   </div>
 </dialog>
 
@@ -2244,7 +2274,12 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     if (state.gDay && !gwk.some(w => +w.d === state.gDay)) state.gDay = null;
     const cats = [...new Set(dd.map(i => i.cat || "Outros"))];
     if (state.gCat && !cats.includes(state.gCat)) state.gCat = null;
-    $("gTop").innerHTML = !dd.length ? "" : `<div class="gweek"><div class="gw-h"><span>${+mon <= +t0 && +t0 < +mon + 7 * 864e5 ? "Esta semana" : `Semana de ${ddmm(mon)}`}</span><span><b class="num">${fmt(wTot)}</b>${elapsed >= 7 ? ` · ${kfmt(wAvg)}/semana no mês` : ""}</span></div>
+    // resumo só de exibição: total do mês, por forma de pagamento e a maior categoria
+    const gHow = {}, gCat = {}; dd.forEach(i => { const m = mineOf(i); if (m <= 0) return; const db = debitOf(i.method), hw = db ? db.name : /pix/i.test(i.method || "") ? "PIX" : "Débito"; gHow[hw] = (gHow[hw] || 0) + m; const c = i.cat || "Outros"; gCat[c] = (gCat[c] || 0) + m; });
+    const gTopCat = Object.entries(gCat).sort((a, b) => b[1] - a[1])[0];
+    const gSum = !dd.length ? "" : `<div class="msum gsum"><div class="ms-top"><div><span>Gasto no dia a dia desde ${ddmm(v.payday)}</span><b class="num">${fmt(v.mySpent)}</b></div><div class="ms-of"><b>${dd.length}</b> ${dd.length === 1 ? "gasto" : "gastos"}${gTopCat ? `<small>mais em ${esc(gTopCat[0])}</small>` : ""}</div></div>
+      <div class="ms-chips">${Object.entries(gHow).sort((a, b) => b[1] - a[1]).map(([k, x]) => `<span>${esc(k)} <b class="num">${fmt(x)}</b></span>`).join("")}</div></div>`;
+    $("gTop").innerHTML = !dd.length ? "" : gSum + `<div class="gweek"><div class="gw-h"><span>${+mon <= +t0 && +t0 < +mon + 7 * 864e5 ? "Esta semana" : `Semana de ${ddmm(mon)}`}</span><span><b class="num">${fmt(wTot)}</b>${elapsed >= 7 ? ` · ${kfmt(wAvg)}/semana no mês` : ""}</span></div>
       <div class="gw-bars">${gwk.map((w, k) => `<button type="button" data-gday="${+w.d}" class="${state.gDay === +w.d ? "on" : ""}${w.d < v.payday || w.d >= v.next ? " out" : ""}" aria-label="${ddmm(w.d)}: ${fmt(w.x)}"><i style="height:${Math.max(4, w.x / wMax * 56).toFixed(0)}px"></i>${WD3[w.d.getDay()]}</button>`).join("")}</div></div>
       ${cats.length > 1 ? `<div class="chips gcats"><button type="button" data-gcat="" aria-pressed="${!state.gCat}">Todos</button>${cats.map(c => { const it = dd.find(i => (i.cat || "Outros") === c); return `<button type="button" data-gcat="${esc(c)}" aria-pressed="${state.gCat === c}"><b class="dot" style="background:${ICC[catIco(it)] || ICC.gasto}"></b>${esc(c)}</button>`; }).join("")}</div>` : ""}`;
     const ddf = dd.filter(i => (!state.gCat || (i.cat || "Outros") === state.gCat) && (!state.gDay || (dOf(i) && +dOf(i) === state.gDay)));
@@ -2962,26 +2997,55 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const rows = list.slice(0, 60).map(({ i, ym, d }) => `<div class="rc-row" data-sr="${ym}|${i.id}"><span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}${d.getFullYear() !== y0 ? `<i>${d.getFullYear()}</i>` : ""}</span><div><div class="name">${esc(instName(i))}</div><div class="meta">${esc([instLbl(i), i.cat, isCard(i) ? cardName(i.method).replace("Fatura ", "") : i.kind === "in" ? "" : (debitOf(i.method) || {}).name || "débito ou PIX"].filter(Boolean).join(" · "))}</div></div><span class="val num">${fmt(val(i))}</span></div>`).join("");
     return `<div class="ask-ans"><small>Resposta</small><b class="num">${big}</b><span>${sub}</span>${extra}</div>${rows}${list.length > 60 ? `<p class="hint">Mostrando 60 de ${list.length}.</p>` : ""}`;
   }
+  function srFill() {
+    const keep = (id) => $(id).value, cats = [...new Set(allItems().map(i => i.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const c0 = keep("srCat"), h0 = keep("srHow");
+    $("srCat").innerHTML = `<option value="">Todas as categorias</option>` + cats.map(c => `<option${c === c0 ? " selected" : ""}>${esc(c)}</option>`).join("");
+    $("srHow").innerHTML = `<option value="">Todas as formas</option>` + cardsList().map(c => `<option value="c:${esc(c.id)}"${"c:" + c.id === h0 ? " selected" : ""}>${esc(c.name)}</option>`).join("") + `<option value="deb"${h0 === "deb" ? " selected" : ""}>Débito e PIX</option>`;
+  }
+  function srFilter() {
+    const cat = $("srCat").value, how = $("srHow").value, per = $("srPer").value, val = $("srVal").value, t0 = today0();
+    if (!cat && !how && !per && !val) return null;
+    const card = how.startsWith("c:") ? cardsList().find(c => c.id === how.slice(2)) : null, [lo, hi] = val ? val.split("-").map(x => x === "" ? Infinity : +x) : [0, Infinity];
+    const from = per === "y" ? new Date(t0.getFullYear(), 0, 1) : per ? new Date(+t0 - per * 864e5) : null;
+    return (i, d) => (!cat || i.cat === cat) && (!how || (card ? cardOf(i.method) === card : i.kind === "var" && !isCard(i))) && (!from || (d >= from && d <= t0)) && (!val || (i.amount >= lo && i.amount <= hi));
+  }
   function renderSearch() {
-    const q = fold($("srIn").value.trim());
-    if (q.length < 2) { $("srOut").innerHTML = askExamples(); return; }
-    const ans = askAnswer(q); if (ans) { $("srOut").innerHTML = ans; return; }
+    const q = fold($("srIn").value.trim()), flt = srFilter();
+    $("srF").classList.toggle("on", !!flt);
+    if (q.length < 2 && !flt) { $("srOut").innerHTML = askExamples(); return; }
+    const ans = !flt && askAnswer(q); if (ans) { $("srOut").innerHTML = ans; return; }
     const num = /^[\d.,]+$/.test(q) ? q.replace(/\./g, "").replace(",", ".") : null, cents = num && num.includes(".") ? Math.round(parseFloat(num) * 100) : null;
     const hits = [];
     for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) {
       const v = (i.amount / 100).toFixed(2);
-      const ok = num ? (cents != null ? Math.abs(i.amount - cents) <= 1 : v.startsWith(num + ".")) : fold(`${i.desc} ${i.cat || ""} ${i.method || ""} ${KLBL[i.kind] || ""}`).includes(q);
-      if (ok) hits.push({ i, ym, d: itemDate(i, ym) });
+      const ok = q.length < 2 ? true : num ? (cents != null ? Math.abs(i.amount - cents) <= 1 : v.startsWith(num + ".")) : fold(`${i.desc} ${i.cat || ""} ${i.method || ""} ${KLBL[i.kind] || ""}`).includes(q);
+      const d = itemDate(i, ym);
+      if (ok && (!flt || flt(i, d))) hits.push({ i, ym, d });
     }
     hits.sort((a, b) => b.d - a.d);
     if (!hits.length) { $("srOut").innerHTML = `<p class="hint">Nada encontrado.</p>`; return; }
     const tot = hits.reduce((a, x) => a + (x.i.kind === "in" ? 0 : x.i.amount), 0), y0 = today0().getFullYear();
-    $("srOut").innerHTML = `<div class="sr-sum"><span>${hits.length} lançamento${hits.length > 1 ? "s" : ""}</span>${tot ? `<span>Total gasto <b class="num">${fmt(tot)}</b></span>` : ""}</div>` +
+    $("srOut").innerHTML = `<div class="sr-sum"><span>${hits.length} lançamento${hits.length > 1 ? "s" : ""}</span>${tot ? `<span>Total gasto <b class="num">${fmt(tot)}</b>${hits.some(x => x.i.renan && x.i.kind !== "in") ? ` · sua parte <b class="num">${fmt(hits.reduce((a, x) => a + (x.i.kind === "in" ? 0 : x.i.amount - (x.i.renan || 0)), 0))}</b>` : ""}</span>` : ""}</div>` +
       hits.slice(0, 150).map(({ i, ym, d }) => { const ip = instShow(i);
         return `<div class="rc-row" data-sr="${ym}|${i.id}"><span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}${d.getFullYear() !== y0 ? `<i>${d.getFullYear()}</i>` : ""}</span><div><div class="name">${esc(instName(i))}</div><div class="meta">${[KLBL[i.kind], i.cat, i.method, ip ? `parcela ${ip[0]} de ${ip[1]}` : "", i.renan ? `${P()}: ${fmt(i.renan)}` : ""].filter(Boolean).map(esc).join(" · ")}</div></div><span class="val num">${i.kind === "in" ? "+" : ""}${fmt(i.amount)}</span></div>`; }).join("") +
       (hits.length > 150 ? `<p class="hint">Mostrando os 150 mais recentes. Refine a busca.</p>` : "");
   }
-  $("srchBtn").addEventListener("click", () => { $("srchDlg").showModal(); renderSearch(); setTimeout(() => $("srIn").focus(), 60); });
+  // ---------- assinaturas: o que se repete todo mês, com o custo por mês e por ano (só exibição) ----------
+  function renderSubs() {
+    const N0 = shiftMonth(salaryMonthOf(today0()), 1), v = monthView(N0), seen = new Set(), mine = (i) => i.amount - (i.renan || 0);
+    const list = [...v.bills.map(([i, ym]) => [i, ym]), ...Object.values(v.cards).flat().map(i => [i, v.M]), ...v.daily.map(i => [i, v.N])].filter(([i]) => isSub(i) && !seen.has(i.id) && seen.add(i.id)).sort((a, b) => mine(b[0]) - mine(a[0]));
+    if (!list.length) { $("sbOut").innerHTML = `<p class="hint">Nenhuma assinatura encontrada no mês de ${monthOnly(N0)}. Para aparecer aqui, use a categoria "Assinaturas" no lançamento.</p>`; return; }
+    const tot = list.reduce((t, [i]) => t + mine(i), 0), max = Math.max(1, ...list.map(([i]) => mine(i)));
+    $("sbOut").innerHTML = `<div class="msum sbsum"><div class="ms-top"><div><span>Por mês</span><b class="num">${fmt(tot)}</b></div><div class="ms-of"><span>Por ano</span><b class="num">${fmt(tot * 12)}</b></div></div><div class="ms-chips"><span><b>${list.length}</b> ${list.length === 1 ? "assinatura" : "assinaturas"}</span><span>baseado em ${esc(monthOnly(N0))}</span></div></div>
+      <div class="mlist">${list.map(([i, ym]) => { const c = cardOf(i.method); return `<div class="line nocheck tap sb-row" data-sb="${ym}|${i.id}"><span class="g-ic" style="--c:${c && c.color ? esc(c.color) : "#8b5cf6"}">${ico("repeat")}</span><div><div class="name">${esc(instName(i))}</div><div class="meta">${esc([c ? c.name : i.method || (i.kind === "fixed" ? "conta" : "débito"), i.renan ? `sua parte de ${fmt(i.amount)}` : ""].filter(Boolean).join(" · "))}</div><span class="sb-bar"><i style="width:${(mine(i) / max * 100).toFixed(1)}%"></i></span></div><span class="val num">${fmt(mine(i))}<small>${fmt(mine(i) * 12)}/ano</small></span></div>`; }).join("")}</div>
+      <p class="hint" style="margin-top:10px">Toque numa assinatura para editar. Cancelando uma, a economia no ano é o valor da direita.</p>`;
+  }
+  function openSubs() { renderSubs(); $("subDlg").showModal(); }
+  $("sbClose").addEventListener("click", () => $("subDlg").close());
+  $("sbOut").addEventListener("click", (e) => { const r = e.target.closest("[data-sb]"); if (!r) return; const [ym, id] = r.dataset.sb.split("|"); $("subDlg").close(); openForm(ym, id); });
+  ["srCat", "srHow", "srPer", "srVal"].forEach(id => $(id).addEventListener("change", renderSearch));
+  $("srchBtn").addEventListener("click", () => { srFill(); $("srchDlg").showModal(); renderSearch(); setTimeout(() => $("srIn").focus(), 60); });
   $("srClose").addEventListener("click", () => $("srchDlg").close());
   // ---------- tela do histórico ----------
   const LOGV0 = () => ({ add: "Lançou", del: "Apagou", edit: "Alterou", move: "Mudou de mês", paid: "Marcou como pago", unpaid: "Desmarcou o pago", rpaid: `${P()} pagou`, runpaid: `Desmarcou o pagamento de ${P()}`, opaid: `Pagou a ${P()}`, ounpaid: `Desmarcou o que pagou a ${P()}`,
@@ -4001,8 +4065,26 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       <div class="infl-rows">${rows.map(x => `<div class="${x.d > 0 ? "up" : "down"}"><span class="c">${esc(x.c)}</span><span class="v num">${x.d > 0 ? "+" : "−"}${fmt(Math.abs(Math.round(x.d)))}/mês</span><i style="width:${(Math.abs(x.d) / mx * 100).toFixed(1)}%"></i><small>${fmt(Math.round(x.b))} → ${fmt(Math.round(x.a))}${x.b > 0 ? ` · ${pt((x.a - x.b) / x.b * 100)}` : " · novo"}</small></div>`).join("")}</div>
       <details class="how"><summary>Como é calculado</summary><p class="hint">Compara quanto saiu do seu bolso por mês (sua parte, sem a de ${esc(P())}) ${mode === "year" ? "em cada um dos últimos meses fechados com o mesmo mês do ano anterior" : "nos últimos 3 meses fechados com os 3 anteriores (ainda não há um ano de lançamentos)"}, pela data de cada compra. Não é só preço: se você comprou mais, também aparece aqui. A inflação oficial é o IPCA acumulado em 12 meses.</p></details>`;
   }
+  // sobra e guardado mês a mês, até o mês atual (mesmos valores da aba Mês)
+  function renderEvo() {
+    const N0 = shiftMonth(salaryMonthOf(today0()), 1);
+    let rows = overview(shiftMonth(N0, -11)); while (rows.length && !rows[0].entra && !rows[0].gasta) rows = rows.slice(1);
+    $("aEvoBox").hidden = rows.length < 2; if (rows.length < 2) return;
+    const sv = (r) => r.savedPlan || r.saved || 0, W = 340, H = 150, T = 14, B = 22, n = rows.length, cw = W / n;
+    const hi = Math.max(1, ...rows.map(r => Math.max(r.sobra, sv(r)))), lo = Math.min(0, ...rows.map(r => r.sobra)), y = (x) => T + (hi - x) / (hi - lo) * (H - T - B);
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sobra e guardado nos últimos ${n} meses"><line x1="0" x2="${W}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="var(--rule)"/>`;
+    rows.forEach((r, k) => { const x = k * cw + cw * .22, s = sv(r); if (s > 0) g += `<rect x="${x.toFixed(1)}" y="${y(s).toFixed(1)}" width="${(cw * .56).toFixed(1)}" height="${(y(0) - y(s)).toFixed(1)}" rx="3" fill="color-mix(in srgb, var(--accent) 28%, transparent)"><title>${monthOnly(r.N)}: guardou ${fmt(s)}</title></rect>`;
+      g += `<text x="${(k * cw + cw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${monthOnly(r.N).slice(0, 3)}</text>`; });
+    const pts = rows.map((r, k) => [k * cw + cw / 2, y(r.sobra)]);
+    g += `<polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--in)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"></polyline>`;
+    g += pts.map((p, k) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${k === n - 1 ? 4 : 3}" fill="${rows[k].sobra < 0 ? "var(--out)" : "var(--in)"}" stroke="var(--sheet)" stroke-width="1.5"><title>${monthOnly(rows[k].N)}: sobra ${fmt(rows[k].sobra)}</title></circle>`).join("");
+    const half = Math.floor(n / 2), avg = (l, f) => l.length ? l.reduce((a, r) => a + f(r), 0) / l.length : 0, a1 = avg(rows.slice(n - half), r => r.sobra), a0 = avg(rows.slice(0, n - half), r => r.sobra), totS = rows.reduce((a, r) => a + sv(r), 0);
+    const dd = a0 ? Math.round((a1 - a0) / Math.abs(a0) * 100) : null;
+    $("aEvoLg").innerHTML = `<b class="dot" style="background:var(--in)"></b> sobra &nbsp;<b class="dot" style="background:color-mix(in srgb, var(--accent) 45%, transparent)"></b> guardou`;
+    $("aEvo").innerHTML = `<div class="ychart evo">${g}</svg></div><div class="ms-chips evo-c"><span>Sobra média recente <b class="num">${fmt0(a1)}</b>${dd != null && half ? ` <em class="${dd >= 0 ? "up" : "dn"}">${dd >= 0 ? "▲" : "▼"} ${Math.abs(dd)}%</em>` : ""}</span><span>Guardou no período <b class="num">${fmt0(totS)}</b></span></div>`;
+  }
   function renderArch() {
-    renderInfl();
+    renderInfl(); renderEvo();
     const years = archYears();
     if (!years.length) { $("aYears").innerHTML = ""; $("aLeft").textContent = "—"; $("aSub").textContent = "Nenhum lançamento ainda."; return; }
     const Y = years.includes(state.archYear) ? state.archYear : years.find(y => y <= today0().getFullYear()) || years[0];
@@ -5284,7 +5366,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     casa: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
     bag: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
     work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>'
   };
   const ico = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
   const homeHello = () => {
@@ -5358,13 +5441,29 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     recent.sort((a, b) => b.d - a.d);
     const status = (i) => i.kind === "in" ? ["pago", "recebido"] : i.kind === "owe" ? (i.owePaid ? ["pago", "pago"] : ["apagar", `a pagar a ${P()}`]) : (i.kind === "var" && !isCard(i)) || i.paid ? ["pago", "pago"] : ["apagar", "a pagar"];
     const alerts = [], nRev = reviewIssues().length;
+    // contas do próximo salário chegando e contas do último salário ainda sem marcar como pagas
+    { const dn = days(t0, v.next), nx = monthView(shiftMonth(N0, 1));
+      const nxOpen = [...Object.values(nx.cards).filter(l => !l.every(i => i.paid)), ...nx.bills.filter(([i]) => !i.paid), ...(nx.owe.some(i => !i.owePaid) ? [1] : [])].length;
+      const nxSum = Object.values(nx.cards).flat().filter(i => !i.paid).reduce((t, i) => t + mine(i), 0) + nx.bills.filter(([i]) => !i.paid).reduce((t, [i]) => t + mine(i), 0) + nx.owe.filter(i => !i.owePaid).reduce((t, i) => t + i.amount, 0);
+      if (dn >= 0 && dn <= 3 && nxOpen) alerts.push(["billsnx", "warn", `${dn === 0 ? "Hoje" : dn === 1 ? "Amanhã" : `Em ${dn} dias`} (${ddmm(v.next)}) vencem ${nxOpen} ${nxOpen === 1 ? "conta" : "contas e faturas"} · ${kfmt(nxSum)}`]);
+      if (open) alerts.push(["bills", "bad", `${open} ${open === 1 ? "conta ou fatura" : "contas e faturas"} de ${ddmm(v.payday)} sem marcar como ${open === 1 ? "paga" : "pagas"}`]);
+      // fatura fechando em até 3 dias: o valor é o da fatura que esse fechamento paga (mesma conta da aba Cartões)
+      for (const c of cardsList()) {
+        if (!c.closing || c.partner) continue;
+        let cd = new Date(t0.getFullYear(), t0.getMonth(), c.closing); if (cd < t0) cd = new Date(t0.getFullYear(), t0.getMonth() + 1, c.closing);
+        const dc = days(t0, cd); if (dc < 0 || dc > 3) continue;
+        const fN = shiftMonth(`${cd.getFullYear()}-${pad(cd.getMonth() + 1)}`, 1), fv = monthView(fN);
+        const tot = Object.keys(fv.cards).filter(m => cardOf(m) === c).reduce((t, m) => t + fv.cards[m].reduce((a, i) => a + mine(i), 0), 0);
+        if (tot > 0) alerts.push([`close:${fN}`, "warn", `Fatura ${c.name.replace(/^(fatura|cartão)\s+/i, "")} fecha ${dc === 0 ? "hoje" : dc === 1 ? "amanhã" : `em ${dc} dias`} (dia ${c.closing}) · está em ${fmt(tot)}`]);
+      }
+    }
     if (link() && syncSum && syncSum.n) alerts.push(["sync", "warn", `${syncSum.n} ${syncSum.n === 1 ? "lançamento não bate" : "lançamentos não batem"} com o app de ${P()}`]);
     if (nRev) alerts.push(["review", "bad", `${nRev} ${nRev === 1 ? "lançamento" : "lançamentos"} para revisar`]);
     const nUc = uncatGroups().length; if (nUc) alerts.push(["cats", "warn", `${nUc} ${nUc === 1 ? "gasto sem categoria" : "gastos sem categoria"} · toque para escolher`]);
     const worst = (dg.out || []).find(o => o.st === "bad") || (dg.out || []).find(o => o.st === "warn"); if (worst) alerts.push(["plan", worst.st, worst.t]);
     const ends = endingInstallments(N0)[0]; if (ends) alerts.push(["year", "ok", endText(ends)]);
     const ready = myPlans().filter(x => { const r = runPlan(false, x, true); return r && r.best; }); if (ready.length) alerts.push(["plan", "ok", ready.length === 1 ? `Já dá para comprar ${ready[0].desc}` : `${ready.length} planos já cabem no orçamento`]);
-    const tools = [["review", "revisar", "Revisar"], ["log", "clock", "Histórico"], ["arch", "arch", "Anos"], ["settings", "perfil", "Ajustes"]];
+    const tools = [["review", "revisar", "Revisar"], ["subs", "repeat", "Assinaturas"], ["log", "clock", "Histórico"], ["arch", "arch", "Anos"], ["settings", "perfil", "Ajustes"]];
     const wdn = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
     const unpaid = Object.values(v.cards).flat().filter(i => !i.paid).reduce((t, i) => t + mine(i), 0) + v.bills.filter(([i]) => !i.paid).reduce((t, [i]) => t + mine(i), 0) + v.owe.filter(i => !i.owePaid).reduce((t, i) => t + i.amount, 0);
     const R = 38, C = 2 * Math.PI * R, rp = Math.min(100, pct);
@@ -5376,7 +5475,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       </section>
       <div class="hm-qa"><button type="button" data-hgo="add"><i>${ico("mais")}</i>Lançar</button><button type="button" data-hgo="buy"><i>${ico("busca")}</i>Posso comprar?</button><button type="button" data-hgo="plan"><i>${ico("conta")}</i>Planejamento</button><button type="button" data-hgo="recon"><i>${ico("fatura")}</i>Conferir fatura</button></div>
       ${wrapCard(t0, N0, v)}
-      ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 3).map(([k, st, t]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span>${esc(t)}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
+      ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 4).map(([k, st, t]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span>${esc(t)}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
       ${paceCard(t0, v)}
       <section class="hm-week"><div class="h"><b>ESTA SEMANA</b><span><b class="num">${fmt(wk)}</b> de ${kfmt(perDay * 7)}</span></div>
         <div class="hm-days">${perWd.map((x, k) => `<div class="${k === todayIx ? "today" : k > todayIx ? "fut" : ""}"><i class="${x ? "on" : ""}" style="height:${k > todayIx && !x ? 62 : x ? Math.max(6, x / wmax * 62) : 4}px"></i>${wdn[k]}</div>`).join("")}</div>
@@ -5422,6 +5521,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const g = e.target.closest("[data-hgo]"); if (!g) return;
     const k = g.dataset.hgo;
     if (k === "search") return $("srchBtn").click();
+    if (k === "subs") return openSubs();
+    if (k === "billsnx" || k.startsWith("close:")) { state.month = k === "billsnx" ? shiftMonth(shiftMonth(salaryMonthOf(today0()), 1), 1) : k.slice(6); state.mTab = k === "billsnx" ? "contas" : "cartoes"; return setView("month"); }
     if (k === "wrapok") { if (store) store.putSettings({ ...state.settings, wrapSeen: shiftMonth(shiftMonth(salaryMonthOf(today0()), 1), -1) }); return; }
     if (k === "wrapgo") { state.month = g.dataset.wm; return setView("month"); }
     if (k === "add") return $("fab").click();

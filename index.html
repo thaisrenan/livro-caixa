@@ -1272,6 +1272,18 @@ html:has(.demo-bar) .top { margin-top: 30px; }
 }
 #rowCat.need { border-radius: 14px; animation: needPulse 1.2s var(--ease) 2; }
 @keyframes needPulse { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--out) 45%, transparent); } }
+/* formulário de lançar: blocos mais limpos */
+#sheet .f-desc { text-align: left; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet); padding: 12px 14px; font-weight: 600; }
+#sheet .f-desc:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+.f-guess { margin: -8px 0 0; padding: 0 14px; font-size: var(--fs-xs); font-weight: 700; color: var(--accent); }
+#sheet .flabel { font-size: 0.6875rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+#sheet .flabel small { text-transform: none; letter-spacing: 0; font-weight: 600; }
+#sheet .f-day { justify-content: flex-start; align-items: center; } #sheet .f-day > button, #sheet .f-day > .f-date { height: 36px; display: inline-flex; align-items: center; padding-block: 0; } #sheet .f-date input { font-size: var(--fs-sm); }
+#sheet .chips button[aria-pressed="true"], #sheet .f-day button[aria-pressed="true"], #sheet .f-date.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent); }
+#sheet #fHow .cr::after { content: " · crédito"; font-weight: 500; color: var(--muted); }
+#sheet #fHow .cr[aria-pressed="true"]::after { color: color-mix(in srgb, var(--accent) 70%, var(--muted)); }
+#sheet .where { background: var(--in-soft); color: var(--in); font-size: var(--fs-sm); line-height: 1.45; }
+#sheet .where:empty { display: none; }
 /* Início responsivo: celulares pequenos e tablets */
 .hm-tools button { min-width: 0; } .hm-tools button > span, .hm-tools button > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 370px) {
@@ -1740,9 +1752,10 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     </div>
     <label class="f-amount"><b>R$</b><input id="fVal" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Valor"></label>
     <input id="fDesc" class="f-desc" list="descs" maxlength="80" autocomplete="off" placeholder="O que foi? Ex.: Mercado" aria-label="O que foi">
+    <p class="f-guess" id="fGuess" hidden></p>
     <datalist id="descs"></datalist>
     <div class="field" id="rowCat" hidden><span class="flabel">Categoria <small id="catHint"></small></span><div class="chips cat-chips" id="fCat"></div></div>
-    <div class="f-day" id="fDay" role="group" aria-label="Data"><button type="button" data-d="0">Hoje</button><button type="button" data-d="-1">Ontem</button><label class="f-date"><input id="fDate" type="date" aria-label="Outra data"></label></div>
+    <div class="field" id="rowDay"><span class="flabel">Data</span><div class="f-day" id="fDay" role="group" aria-label="Data"><button type="button" data-d="0">Hoje</button><button type="button" data-d="-1">Ontem</button><label class="f-date"><input id="fDate" type="date" aria-label="Outra data"></label></div></div>
     <div class="field" id="rowSal" hidden><span class="flabel">Pago com o salário de</span><div class="chips" id="fSal"></div></div>
     <div class="field" id="rowVault" hidden><span class="flabel">Cofrinho</span><div class="chips" id="fVault"></div></div>
     <div class="field" id="rowHow"><span class="flabel">Como pagou</span><div class="chips" id="fHow"></div></div>
@@ -4591,7 +4604,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     $("rowHow").hidden = !hows; $("rowSplit").hidden = form.kind === "entrada" || settle || !hasPartner();
     if (hows) {
       if (!hows.some(h => h[0] === form.how)) form.how = hows[0][0];
-      $("fHow").innerHTML = hows.map(([k, t]) => `<button type="button" data-how="${k}" aria-pressed="${k === form.how}">${t}</button>`).join("");
+      $("fHow").innerHTML = hows.map(([k, t]) => `<button type="button" data-how="${k}" aria-pressed="${k === form.how}"${cardMethod(k) ? ` class="cr"` : ""}>${t}</button>`).join("");
     }
     const onCard = hows && cardMethod(form.how);
     $("rowInst").hidden = !onCard || form.kind !== "gasto" || !!form.editing;
@@ -4640,7 +4653,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       $("fCat").classList.toggle("open", !!form.catAll);
       // só redesenha se mudou: o toque num chip logo depois de sair do campo de nome não se perde
       if ($("fCat").innerHTML !== catHtml) $("fCat").innerHTML = catHtml;
-      $("catHint").textContent = form.cat ? (form.catTouched ? "" : "· sugerida, toque para trocar") : "· escolha uma";
+      $("catHint").textContent = form.cat ? (form.catTouched ? "" : "· toque para trocar") : "· escolha uma";
+      $("fGuess").hidden = !form.cat || form.catTouched || $("fDesc").hidden || !$("fDesc").value.trim(); if (!$("fGuess").hidden) $("fGuess").textContent = `categoria sugerida: ${form.cat}`;
       $("rowCat").classList.toggle("need", !form.cat);
     }
     if (showSal) $("fSal").innerHTML = [-1, 0, 1, 2].map(k => shiftMonth(form.salDefault, k)).map(m => `<button type="button" data-sal="${m}" aria-pressed="${m === p.sal}">${ddmm(lastBizDay(m))}<small> ${MES3[+ymOf(lastBizDay(m)).slice(5) - 1]}</small></button>`).join("");

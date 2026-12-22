@@ -1270,12 +1270,14 @@ html:has(.demo-bar) .top { margin-top: 30px; }
   .bankc .bc-main > b { font-size: 22px; margin: 4px 0 0; } .bankc small { font-size: 12px; } .bankc .bc-bar { height: 5px; margin: 8px 0 6px; } .bankc .bc-foot { font-size: 12px; }
   .bankc::after { width: 100px; height: 100px; right: -30px; top: -30px; }
 }
+#rowCat.need { border-radius: 14px; animation: needPulse 1.2s var(--ease) 2; }
+@keyframes needPulse { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--out) 45%, transparent); } }
 /* Início responsivo: celulares pequenos e tablets */
 .hm-tools button { min-width: 0; } .hm-tools button > span, .hm-tools button > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 370px) {
   .hm-top { gap: 12px; } .hm-ring { width: 82px; height: 82px; } .hm-tt b { font-size: 1.8rem; }
   .hm-qa i { width: 46px; height: 46px; border-radius: 15px; } .hm-qa button { font-size: 0.6875rem; }
-  .hm-tools button { padding: 12px 1px; font-size: 0.625rem; letter-spacing: -.02em; }
+  .hm-tools button { padding: 14px 2px; } .hm-tools button > span { display: none; } .hm-tools .i { width: 22px; height: 22px; } .hm-tools em { top: 6px; right: 8px; }
   .hc-row { font-size: var(--fs-sm); }
   .hm-tt .lbl { font-size: 0.6875rem; letter-spacing: .05em; } .hm-cats .h > b, .hm-week .h > b { letter-spacing: .06em; white-space: nowrap; } .hm-cats .h span { text-align: right; }
   .tabbar [role="tab"] { font-size: 0.6875rem; white-space: nowrap; letter-spacing: -.01em; }
@@ -3035,11 +3037,14 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
   function renderSubs() {
     const N0 = shiftMonth(salaryMonthOf(today0()), 1), v = monthView(N0), seen = new Set(), mine = (i) => i.amount - (i.renan || 0);
     const list = [...v.bills.map(([i, ym]) => [i, ym]), ...Object.values(v.cards).flat().map(i => [i, v.M]), ...v.daily.map(i => [i, v.N])].filter(([i]) => isSub(i) && !seen.has(i.id) && seen.add(i.id)).sort((a, b) => mine(b[0]) - mine(a[0]));
-    if (!list.length) { $("sbOut").innerHTML = `<p class="hint">Nenhuma assinatura encontrada no mês de ${monthOnly(N0)}. Para aparecer aqui, use a categoria "Assinaturas" no lançamento.</p>`; return; }
+    // lançamentos que se repetem todo mês, de valor baixo, e ainda não estão como assinatura: só sugestão, a pessoa decide
+    const maybe = [...v.bills.map(([i, ym]) => [i, ym]), ...Object.values(v.cards).flat().map(i => [i, v.M])].filter(([i]) => !seen.has(i.id) && i.group && !instOf(i) && i.kind !== "in" && i.amount > 0 && i.amount <= 30000 && !/moradia|aluguel|condom|luz|energia|água|agua|internet|celular|educa|saúde|saude|plano/i.test(`${i.cat || ""} ${i.desc}`));
+    const maybeH = maybe.length ? `<div class="flabel" style="margin-top:14px">Pode ser assinatura?</div><div class="mlist">${maybe.map(([i, ym]) => `<div class="line nocheck tap sb-row" data-sb="${ym}|${i.id}"><span class="g-ic" style="--c:#94a3b8">${ico("repeat")}</span><div><div class="name">${esc(instName(i))}</div><div class="meta">${esc([i.cat || "sem categoria", "repete todo mês"].join(" · "))}</div></div><span class="val num">${fmt(mine(i))}</span></div>`).join("")}</div><p class="hint" style="margin-top:8px">Se for, toque e mude a categoria para "Assinaturas".</p>` : "";
+    if (!list.length) { $("sbOut").innerHTML = `<p class="hint">Nenhuma assinatura encontrada no mês de ${monthOnly(N0)}. Para aparecer aqui, use a categoria "Assinaturas" no lançamento.</p>` + maybeH; return; }
     const tot = list.reduce((t, [i]) => t + mine(i), 0), max = Math.max(1, ...list.map(([i]) => mine(i)));
     $("sbOut").innerHTML = `<div class="msum sbsum"><div class="ms-top"><div><span>Por mês</span><b class="num">${fmt(tot)}</b></div><div class="ms-of"><span>Por ano</span><b class="num">${fmt(tot * 12)}</b></div></div><div class="ms-chips"><span><b>${list.length}</b> ${list.length === 1 ? "assinatura" : "assinaturas"}</span><span>baseado em ${esc(monthOnly(N0))}</span></div></div>
       <div class="mlist">${list.map(([i, ym]) => { const c = cardOf(i.method); return `<div class="line nocheck tap sb-row" data-sb="${ym}|${i.id}"><span class="g-ic" style="--c:${c && c.color ? esc(c.color) : "#8b5cf6"}">${ico("repeat")}</span><div><div class="name">${esc(instName(i))}</div><div class="meta">${esc([c ? c.name : i.method || (i.kind === "fixed" ? "conta" : "débito"), i.renan ? `sua parte de ${fmt(i.amount)}` : ""].filter(Boolean).join(" · "))}</div><span class="sb-bar"><i style="width:${(mine(i) / max * 100).toFixed(1)}%"></i></span></div><span class="val num">${fmt(mine(i))}<small>${fmt(mine(i) * 12)}/ano</small></span></div>`; }).join("")}</div>
-      <p class="hint" style="margin-top:10px">Toque numa assinatura para editar. Cancelando uma, a economia no ano é o valor da direita.</p>`;
+      <p class="hint" style="margin-top:10px">Toque numa assinatura para editar. Cancelando uma, a economia no ano é o valor da direita.</p>` + maybeH;
   }
   function openSubs() { renderSubs(); $("subDlg").showModal(); }
   $("sbClose").addEventListener("click", () => $("subDlg").close());
@@ -4893,7 +4898,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
     const pctv = Math.max(0, Math.min(100, parseInt($("fSplitPct").value, 10) || 0));
     const renan = kind === "in" || !hasPartner() ? 0 : form.split === "all" ? amount : form.split === "half" ? ((cardOf(method) || {}).partner ? Math.ceil(amount / 2) : Math.floor(amount / 2)) : form.split === "pct" ? Math.round(amount * pctv / 100) : 0;
     const keep = form.editing && $("fDate").value === form.editDate;
-    if (kind !== "in" && !form.cat) { $("fMsg").textContent = "Escolha a categoria do lançamento."; $("rowCat").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (kind !== "in" && !form.cat) { $("fMsg").textContent = "Escolha a categoria do lançamento."; const rc = $("rowCat"); rc.scrollIntoView({ behavior: "smooth", block: "center" }); rc.classList.remove("need"); void rc.offsetWidth; rc.classList.add("need"); setTimeout(() => rc.classList.remove("need"), 2400); return; }
     const base = { kind, desc, amount, method, renan };
     if (kind !== "in") base.cat = form.cat;
     // gasto no débito/PIX com salário escolhido: o acerto usa esse salário (não a data da compra)
@@ -5446,7 +5451,8 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
       const nxOpen = [...Object.values(nx.cards).filter(l => !l.every(i => i.paid)), ...nx.bills.filter(([i]) => !i.paid), ...(nx.owe.some(i => !i.owePaid) ? [1] : [])].length;
       const nxSum = Object.values(nx.cards).flat().filter(i => !i.paid).reduce((t, i) => t + mine(i), 0) + nx.bills.filter(([i]) => !i.paid).reduce((t, [i]) => t + mine(i), 0) + nx.owe.filter(i => !i.owePaid).reduce((t, i) => t + i.amount, 0);
       if (dn >= 0 && dn <= 3 && nxOpen) alerts.push(["billsnx", "warn", `${dn === 0 ? "Hoje" : dn === 1 ? "Amanhã" : `Em ${dn} dias`} (${ddmm(v.next)}) vencem ${nxOpen} ${nxOpen === 1 ? "conta" : "contas e faturas"} · ${kfmt(nxSum)}`]);
-      if (open) alerts.push(["bills", "bad", `${open} ${open === 1 ? "conta ou fatura" : "contas e faturas"} de ${ddmm(v.payday)} sem marcar como ${open === 1 ? "paga" : "pagas"}`]);
+      const usesPaid = [monthView(shiftMonth(N0, -1)), v].some(x => Object.values(x.cards).flat().some(i => i.paid) || x.bills.some(([i]) => i.paid));
+      if (open && usesPaid) alerts.push(["bills", "bad", `${open} ${open === 1 ? "conta ou fatura" : "contas e faturas"} de ${ddmm(v.payday)} sem marcar como ${open === 1 ? "paga" : "pagas"}`]);
       // fatura fechando em até 3 dias: o valor é o da fatura que esse fechamento paga (mesma conta da aba Cartões)
       for (const c of cardsList()) {
         if (!c.closing || c.partner) continue;
@@ -5489,7 +5495,7 @@ section[aria-labelledby="hRes"], section[aria-labelledby="hYield"], section[aria
           ${top.map(([c, x], k) => `<div class="hc-row"><span><b class="dot" style="background:${CAT_COLORS[k % 6]}"></b>${esc(c)}</span><span class="hc-v"><b class="num">${fmt(x)}</b><small>${Math.round(x / tot * 100)}%</small></span><span class="hc-line"><i style="width:${(x / top[0][1] * 100).toFixed(1)}%;background:${CAT_COLORS[k % 6]}"></i></span></div>`).join("")}</section>`; })()}
       <section class="hm-last"><div class="hm-sec"><h3>Últimos</h3><button type="button" class="linkbtn" data-hgo="search">pesquisar</button></div>
       <div class="hm-list hm-scroll">${recent.slice(0, 60).map(({ i, ym, d }) => { const [sc, st] = status(i); return `<button type="button" data-edit="${ym}|${i.id}"><span class="hm-ic">${ico(catIco(i))}</span><span class="hm-tx"><b>${esc(instName(i))}</b><small>${[i.kind === "owe" ? `devo a ${P()}` : i.method ? (cardOf(i.method) ? cardOf(i.method).name : i.method) : "", instLbl(i), +d === +t0 ? "hoje" : days(d, t0) === 1 ? "ontem" : ddmm(d)].filter(Boolean).map(esc).join(" · ")}</small></span><span class="hm-v"><span class="num ${i.kind === "in" ? "pos" : ""}">${i.kind === "in" ? "+" : "−"}${fmt(i.kind === "in" || !mine(i) ? i.amount : mine(i)).replace("R$", "").trim()}</span><em class="${sc}">${st}</em></span></button>`; }).join("") || `<p class="hint" style="padding:8px 16px 14px">Nada lançado ainda.</p>`}</div></section>
-      <div class="hm-tools">${tools.map(([k, ic, t]) => `<button type="button" data-hgo="${k}" class="${k === "arch" ? "m-only" : ""}">${ico(ic)}<span>${t}</span>${k === "review" && nRev ? `<em>${nRev}</em>` : ""}</button>`).join("")}</div>`;    // redesenhar o Início troca os elementos da faixa escura: marca de novo o que fica sobre ela (texto claro)
+      <div class="hm-tools">${tools.map(([k, ic, t]) => `<button type="button" data-hgo="${k}" class="${k === "arch" ? "m-only" : ""}" aria-label="${t}" title="${t}">${ico(ic)}<span>${t}</span>${k === "review" && nRev ? `<em>${nRev}</em>` : ""}</button>`).join("")}</div>`;    // redesenhar o Início troca os elementos da faixa escura: marca de novo o que fica sobre ela (texto claro)
     if (keepScroll) $("viewHome").querySelector(".hm-scroll").scrollTop = keepScroll;
     band();
   }

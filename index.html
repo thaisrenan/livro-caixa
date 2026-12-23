@@ -1675,6 +1675,18 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
 @keyframes slidein { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 #viewPartner .mchips.rn-filt button.late { padding-right: 9px; }
 #viewPartner .mchips.rn-filt button.late::after { top: 3px; right: 0; }
+/* Início: blocos mais separados e títulos fortes, para não virar "uma coisa só" */
+.hm-pace, .hm-week, .hm-cats, .hm-last, .hm-wrap { margin-top: 30px !important; padding-top: 24px !important; }
+.hm-pace .h > b, .hm-week .h > b, .hm-cats .h > b, .hm-last .hm-sec h3 { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 1.0625rem; font-weight: 800; letter-spacing: -.01em; color: var(--ink); text-transform: none; }
+.hm-pace .h > b::before, .hm-week .h > b::before, .hm-cats .h > b::before, .hm-last .hm-sec h3::before { content: ""; width: 4px; height: 18px; border-radius: 4px; background: var(--grad); flex: none; }
+.hm-pace .h, .hm-week .h, .hm-cats .h { align-items: center; margin-bottom: 10px; font-size: var(--fs-sm); letter-spacing: 0; }
+.hm-last .hm-sec { padding-bottom: 8px !important; }
+.hm-alerts { margin-top: 18px !important; }
+.hm-alerts button { padding: 11px 0; font-size: var(--fs-md); }
+.hm-alerts button + button { border-top: 1px solid var(--line) !important; }
+.hm-alerts i { width: 10px; height: 10px; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 0%, transparent); }
+.hm-alerts .warn i { box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 18%, transparent); } .hm-alerts .bad i { box-shadow: 0 0 0 4px color-mix(in srgb, var(--out) 16%, transparent); } .hm-alerts button:not(.warn):not(.bad) i { box-shadow: 0 0 0 4px color-mix(in srgb, var(--in) 16%, transparent); }
+.hm-tools { margin-top: 30px !important; }
 </style>
 </head>
 <body>
@@ -5677,7 +5689,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     const head = v.left < 0 ? `Passou ${fmt(-v.left)} do que tinha para o mês` : diff >= 0 ? `${fmt(diff)} abaixo do ritmo` : `${fmt(-diff)} acima do ritmo`;
     const tip = v.left < 0 ? "Daqui até o salário, o que sair do débito aumenta o vermelho." : diff >= 0 ? `Dá pra gastar até <b>${fmt(per)}</b> por dia até o salário (${ddmm(v.next)}).` : `Segura <b>${hold} ${hold === 1 ? "dia" : "dias"}</b> sem gastar no débito para voltar ao ritmo, ou gaste até <b>${fmt(per)}</b> por dia até o salário.`;
     const w = (x) => Math.max(0, Math.min(100, x / pool * 100)).toFixed(1);
-    return `<section class="hm-pace ${st}" data-hgo="dcats"><div class="h"><b>RITMO DO MÊS</b><span>dia ${el} de ${total}</span></div>
+    return `<section class="hm-pace ${st}" data-hgo="dcats"><div class="h"><b>Ritmo do mês</b><span>dia ${el} de ${total}</span></div>
       <div class="pc-head">${head}</div>
       <div class="pc-bar" role="img" aria-label="Gastou ${fmt(spent)} de ${fmt(pool)}; o ritmo hoje é ${fmt(ideal)}"><i style="width:${w(spent)}%"></i><s style="left:${w(ideal)}%"></s></div>
       <div class="pc-leg"><span>gastou <b class="num">${fmt(spent)}</b></span><span>ritmo hoje <b class="num">${fmt(ideal)}</b></span><span>do mês <b class="num">${kfmt(pool)}</b></span></div>
@@ -5743,14 +5755,14 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
       ${wrapCard(t0, N0, v)}
       ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 4).map(([k, st, t]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span>${esc(t)}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
       ${paceCard(t0, v)}
-      <section class="hm-week"><div class="h"><b>ESTA SEMANA</b><span><b class="num">${fmt(wk)}</b> de ${kfmt(perDay * 7)}</span></div>
+      <section class="hm-week"><div class="h"><b>Esta semana</b><span><b class="num">${fmt(wk)}</b> de ${kfmt(perDay * 7)}</span></div>
         <div class="hm-days">${perWd.map((x, k) => `<div class="${k === todayIx ? "today" : k > todayIx ? "fut" : ""}"><i class="${x ? "on" : ""}" style="height:${k > todayIx && !x ? 62 : x ? Math.max(6, x / wmax * 62) : 4}px"></i>${wdn[k]}</div>`).join("")}</div>
         <p class="hm-tip">${[cmp != null && wk ? `${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da sua média (${kfmt(Math.round(avg))} por semana)` : "", top ? `mais gasto em <b>${esc(top[0])}</b>` : "nenhum gasto nesta semana ainda", `dá pra gastar <b>${fmt(leftWeek)}</b> até ${days(t0, sun) + 1 > daysLeft ? `o salário (${ddmm(v.next)})` : "domingo"}`].filter(Boolean).join(" · ")}</p>
       </section>
       ${(() => { const by = {}; v.daily.forEach(i => { const m = mine(i); if (m > 0) { const c = i.cat || "Outros"; by[c] = (by[c] || 0) + m; } });
         const cs = Object.entries(by).sort((a, b) => b[1] - a[1]), tot = cs.reduce((a, [, x]) => a + x, 0); if (!tot) return "";
         const top = cs.slice(0, 5), rest = cs.slice(5).reduce((a, [, x]) => a + x, 0); if (rest) top.push(["Outras", rest]);
-        return `<section class="hm-cats" data-hgo="dcats"><div class="h"><b>ONDE VAI O DÉBITO</b><span><b class="num">${fmt(tot)}</b> desde ${ddmm(v.payday)}</span></div>
+        return `<section class="hm-cats" data-hgo="dcats"><div class="h"><b>Onde vai o débito</b><span><b class="num">${fmt(tot)}</b> desde ${ddmm(v.payday)}</span></div>
           <div class="hc-bar">${top.map(([, x], k) => `<i style="width:${(x / tot * 100).toFixed(1)}%;background:${CAT_COLORS[k % 6]}"></i>`).join("")}</div>
           ${top.map(([c, x], k) => `<div class="hc-row"><span><b class="dot" style="background:${CAT_COLORS[k % 6]}"></b>${esc(c)}</span><span class="hc-v"><b class="num">${fmt(x)}</b><small>${Math.round(x / tot * 100)}%</small></span><span class="hc-line"><i style="width:${(x / top[0][1] * 100).toFixed(1)}%;background:${CAT_COLORS[k % 6]}"></i></span></div>`).join("")}</section>`; })()}
       <section class="hm-last"><div class="hm-sec"><h3>Últimos</h3><button type="button" class="linkbtn" data-hgo="search">pesquisar</button></div>

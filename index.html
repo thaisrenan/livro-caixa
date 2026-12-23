@@ -1591,6 +1591,90 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
   .lk-info + .lk-pin { width: 340px; }
 }
 .lock:has(.lk-info) .btn:not(.primary) { color: var(--ink); background: transparent; border-color: var(--rule); }
+/* 12 meses: linha da sobra e linha do tempo */
+.y12 { position: relative; gap: 0; }
+.y12-l { position: absolute; left: 0; top: 0; width: 100%; height: 112px; overflow: visible; pointer-events: none; }
+.y12-z { stroke: var(--rule); stroke-dasharray: 4 4; stroke-width: 1; }
+.y12 .pt { position: relative; display: block; width: 100%; height: 112px; }
+.y12 .pt i { position: absolute; left: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--paper); border: 2px solid color-mix(in srgb, var(--ring-b) 70%, transparent); transition: transform .2s var(--ease); }
+.y12 button.neg .pt i { border-color: var(--out); }
+.y12 button.now .pt i { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; background: var(--accent); border-color: var(--paper); box-shadow: 0 0 0 4px var(--accent-soft); }
+.y12 button:hover .pt i { transform: scale(1.35); }
+.y12 small { margin-top: 8px; }
+#yMonths .ym-card, #yMonths .ym-empty { position: relative; padding-left: 26px; border-bottom: 0; }
+#yMonths .ym-card::before, #yMonths .ym-empty::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; background: var(--rule); }
+#yMonths > :first-child::before { top: 20px; }
+#yMonths > .hint::before, #yMonths > .hint::after { display: none; }
+#yMonths .ym-card::after, #yMonths .ym-empty::after { content: ""; position: absolute; left: 0; top: 17px; width: 8px; height: 8px; border-radius: 50%; background: var(--paper); border: 2px solid color-mix(in srgb, var(--muted) 60%, transparent); }
+#yMonths > .ym-card:first-child::after { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+#yMonths .ym-empty { color: var(--muted); }
+#yMonths .ym-card .ym-grid { padding-bottom: 4px; }
+/* Planejar: pergunta por vez, campos sublinhados, medidor do diagnóstico */
+#viewPlan .plan-form .lock-text, #viewPlan .lim-in input { background: transparent; border: 0; border-bottom: 2px solid var(--rule); border-radius: 0; padding: 10px 0; box-shadow: none !important; }
+#viewPlan .lim-in input { padding: 8px 0 8px 34px; }
+#viewPlan .plan-form .lock-text:focus, #viewPlan .lim-in input:focus { border-bottom-color: var(--accent); }
+#viewPlan #plDesc { font-size: 1.25rem; font-weight: 700; }
+#viewPlan .money { background: transparent; border: 0; border-radius: 0; }
+.pl-dots { gap: 6px; } .pl-dots i { flex: none; width: 6px; height: 6px; transition: width .3s var(--ease), background .3s; } .pl-dots i.on { width: 22px; }
+#plNeed, .seg#plNeed { background: transparent; border: 0; padding: 0; gap: 18px; justify-content: flex-start; display: flex; }
+#plNeed button { flex: none; background: transparent !important; box-shadow: none !important; border-radius: 0; padding: 6px 0; position: relative; color: var(--muted); }
+#plNeed button[aria-pressed="true"] { color: var(--ink); font-weight: 800; }
+#plNeed button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2.5px; border-radius: 3px; background: var(--grad); }
+.pl-nav { align-items: center; }
+.pl-nav .btn.primary { flex: none; }
+#plNext { width: 54px; height: 54px; padding: 0; border-radius: 50%; font-size: 0; display: grid; place-items: center; box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
+#plNext::after { content: "→"; font-size: 1.4rem; font-weight: 800; }
+#plGo { border-radius: 999px; padding: 13px 26px; }
+#plBack { background: transparent; border: 0; color: var(--muted); margin-right: auto; padding-left: 0; }
+#diagScore:has(+ *), #diagScore { display: none; }
+.dg-gauge { display: flex; gap: 16px; align-items: center; padding: 6px 0 8px; }
+.dg-gauge svg { width: 130px; height: 76px; flex: none; }
+.dg-tr, .dg-val { fill: none; stroke-width: 8; stroke-linecap: round; }
+.dg-tr { stroke: var(--rule); }
+.dg-val { stroke: var(--in); stroke-dasharray: 166.5; transition: stroke-dashoffset .8s var(--ease); }
+.dg-gauge.warn .dg-val { stroke: var(--warn); } .dg-gauge.bad .dg-val { stroke: var(--out); }
+.dg-n { font-size: 26px; font-weight: 800; fill: var(--ink); font-family: var(--font-display); } .dg-of { font-size: 9px; font-weight: 700; fill: var(--muted); letter-spacing: .08em; }
+.dg-gauge b { display: block; font-size: 1.15rem; font-weight: 800; color: var(--in); } .dg-gauge.warn b { color: var(--warn); } .dg-gauge.bad b { color: var(--out); }
+.dg-gauge span { font-size: var(--fs-sm); color: var(--muted); line-height: 1.4; }
+.diag { grid-template-columns: 10px minmax(0, 1fr); }
+.dg-ic { width: 10px; height: 10px; font-size: 0; margin-top: 6px; }
+/* Renan: atalhos redondos e datas sublinhadas */
+#viewPartner .rn-acts { display: flex !important; justify-content: space-between; align-items: flex-start; gap: 6px; margin-top: 18px; }
+#viewPartner .rn-acts .rn-bt { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 7px; min-height: 0; padding: 0; background: transparent !important; border: 0; color: var(--ink); font-size: 11.5px; font-weight: 700; line-height: 1.2; text-align: center; filter: none; }
+#viewPartner .rn-acts .rn-bt svg { width: 50px; height: 50px; padding: 15px; border-radius: 50%; background: var(--sheet); color: var(--accent); box-shadow: 0 6px 16px -8px rgba(60, 40, 140, .35); stroke-width: 2.2; transition: transform .15s; }
+#viewPartner .rn-acts .rn-bt.p svg { background: var(--grad); color: #0b0b14; box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--accent) 60%, transparent); }
+#viewPartner .rn-acts .rn-bt.p.arm svg, #viewPartner .rn-acts .rn-bt.q svg { background: #10b981; color: #fff; }
+#viewPartner .rn-acts .rn-bt.p.arm { color: #0e9f5a; }
+#viewPartner .rn-acts .rn-bt:active svg { transform: scale(.92); }
+#viewPartner .mchips.rn-filt { gap: 4px 16px; flex-wrap: wrap; }
+#viewPartner .mchips.rn-filt button { border: 0 !important; background: transparent !important; border-radius: 0; padding: 4px 0; color: var(--muted); }
+#viewPartner .mchips.rn-filt button[aria-pressed="true"] { background: transparent !important; color: var(--ink) !important; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.cf-acts .rn-bt { background: transparent !important; border: 0 !important; color: var(--accent) !important; padding: 8px 0; min-height: 0; justify-content: flex-start; flex: none; }
+.cf-acts .rn-bt::before { content: "→"; margin-right: 2px; }
+.cf-acts { display: flex !important; gap: 22px; }
+/* interruptor no lugar das caixinhas de marcar */
+.check input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: none; width: 40px; height: 24px; margin: 0; border-radius: 99px; background: var(--rule); position: relative; cursor: pointer; transition: background .2s; }
+.check input[type="checkbox"]::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: transform .2s var(--ease); }
+.check input[type="checkbox"]:checked { background: var(--accent); }
+.check input[type="checkbox"]:checked::after { transform: translateX(16px); }
+.check input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* computador: menu sem caixa e janelas que deslizam da direita */
+@media (min-width: 1000px) {
+  .tabbar { left: 0 !important; top: 0 !important; bottom: 0 !important; width: 244px !important; border: 0 !important; border-right: 1px solid var(--rule) !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 26px 18px !important; }
+  .tabbar [role="tab"] { border-radius: 0; padding: 10px 14px; position: relative; color: var(--muted); }
+  .tabbar [role="tab"]:hover { background: transparent !important; color: var(--ink); }
+  .tabbar [role="tab"][aria-selected="true"] { background: transparent !important; color: var(--ink); font-weight: 800; }
+  .tabbar [role="tab"][aria-selected="true"] svg.i { color: var(--accent); }
+  .tabbar [role="tab"][aria-selected="true"]::after { display: none; }
+  .tabbar [role="tab"][aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--grad); }
+  .fab { background: transparent !important; color: var(--ink) !important; box-shadow: none !important; justify-content: flex-start; padding: 0 0 0 6px; height: 48px; border-radius: 0; }
+  .fab svg.i { width: 40px !important; height: 40px !important; padding: 10px; border-radius: 50%; background: var(--grad); color: #0b0b14; box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--accent) 60%, transparent); flex: none; }
+  dialog.box:not(.ask) { margin: 0 0 0 auto; width: 460px; max-width: 100%; height: 100%; max-height: 100%; border-radius: 0; border: 0; border-left: 1px solid var(--rule); box-shadow: -30px 0 60px -30px rgba(30, 20, 80, .35); }
+  dialog.box:not(.ask)[open] { animation: slidein .3s var(--ease); }
+}
+@keyframes slidein { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+#viewPartner .mchips.rn-filt button.late { padding-right: 9px; }
+#viewPartner .mchips.rn-filt button.late::after { top: 3px; right: 0; }
 </style>
 </head>
 <body>
@@ -3369,7 +3453,8 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     $("diagScore").innerHTML = score == null ? "" : `<span class="score ${score >= 75 ? "ok" : score >= 50 ? "warn" : "bad"}">${score >= 75 ? "Saudável" : score >= 50 ? "Atenção" : "Cuidado"} · ${score}</span>`;
     const row = (o) => `<div class="diag ${o.st}"><span class="dg-ic">${o.st === "ok" ? "✓" : o.st === "warn" ? "!" : o.st === "bad" ? "✕" : "i"}</span><div><b>${esc(o.t)}</b><p>${esc(o.d)}</p></div></div>`;
     const bad = out.filter(o => o.st !== "ok"), ok = out.filter(o => o.st === "ok");
-    $("diagBox").innerHTML = bad.map(row).join("") + (ok.length ? (bad.length ? `<details class="how dg-ok"><summary>${ok.length} ${ok.length === 1 ? "ponto em dia" : "pontos em dia"}</summary>${ok.map(row).join("")}</details>` : ok.map(row).join("")) : "");
+    const cls = score >= 75 ? "ok" : score >= 50 ? "warn" : "bad", gauge = score == null || !out.length ? "" : `<div class="dg-gauge ${cls}"><svg viewBox="0 0 130 76" aria-hidden="true"><path d="M12 68 A 53 53 0 0 1 118 68" class="dg-tr"/><path d="M12 68 A 53 53 0 0 1 118 68" class="dg-val" style="stroke-dashoffset:${(166.5 * (1 - score / 100)).toFixed(1)}"/><text x="65" y="62" text-anchor="middle" class="dg-n">${score}</text><text x="65" y="75" text-anchor="middle" class="dg-of">DE 100</text></svg><div><b>${score >= 75 ? "Saudável" : score >= 50 ? "Atenção" : "Cuidado"}</b><span>${bad.length ? `${bad.length} ${bad.length === 1 ? "ponto pede" : "pontos pedem"} atenção` : "Tudo em dia"}${ok.length && bad.length ? ` · ${ok.length} em dia` : ""}</span></div></div>`;
+    $("diagBox").innerHTML = gauge + bad.map(row).join("") + (ok.length ? (bad.length ? `<details class="how dg-ok"><summary>${ok.length} ${ok.length === 1 ? "ponto em dia" : "pontos em dia"}</summary>${ok.map(row).join("")}</details>` : ok.map(row).join("")) : "");
   }
 
   // ---------- planejador de compra: entrada + parcelas que cabem na sobra, na reserva e no limite ----------
@@ -4477,7 +4562,10 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
         <span class="ym-grid"><span><small>Entra</small><b class="num in">${n0(x.entra)}</b></span><span><small>Gasta</small><b class="num">${n0(x.gasta)}</b></span><span><small>Sobra</small><b class="num">${n0(x.sobra)}</b></span><span><small>Guarda</small><b class="num acc">${g ? n0(g) : "—"}</b></span><span><small>Rende</small><b class="num">${x.earn ? (x.earn > 0 ? "+" : "−") + n0(Math.abs(x.earn)) : "—"}</b></span><span><small>Vai ter</small><b class="num">${n0(x.saldo)}</b></span></span></button>`;
     }).join("")).join("") + `<p class="hint" style="margin:8px 0 0">${resNow == null ? "Sem o saldo de hoje da caixinha: \"Vai ter\" mostra só o que vai juntar a partir de agora. " : ""}"Pro mês" é o que fica para o dia a dia: Entra − Gasta − Guarda. "Sobra" é antes de guardar. "Guarda" é o valor de "Guardar no mês"; se estiver vazio, ${pct ? pct + "% da sobra daquele mês" : "nada (escolha uma % acima)"}. "Vai ter" é o saldo no dia do salário, já sem o IR.</p>`;
     const ymax = Math.max(1, ...rows.map(r => Math.abs(r.sobra))), hasNeg = rows.some(r => r.sobra < 0);
-    $("yChart").innerHTML = rows.map(r => { const h = Math.max(3, Math.abs(r.sobra) / ymax * (hasNeg ? 62 : 84)); return `<button type="button" data-month="${r.N}" title="${monthOnly(r.N)}: ${fmt0(r.sobra)}" class="${r.sobra < 0 ? "neg" : ""}"><span class="up">${r.sobra >= 0 ? `<i style="height:${h.toFixed(0)}px"></i>` : ""}</span>${hasNeg ? `<span class="dn">${r.sobra < 0 ? `<i style="height:${h.toFixed(0)}px"></i>` : ""}</span>` : ""}<small>${MES3[+r.N.slice(5) - 1][0]}</small></button>`; }).join("");
+    // linha da sobra: um ponto por mês (toca para abrir o mês), o mês atual em destaque
+    { const vs = rows.map(r => r.sobra), hi = Math.max(1, ...vs), lo = Math.min(0, ...vs), yOf = (v) => 6 + (hi - v) / (hi - lo || 1) * 88, n = rows.length, xOf = (k) => (k + .5) / n * 100;
+      const pts = rows.map((r, k) => `${xOf(k).toFixed(2)},${yOf(r.sobra).toFixed(2)}`).join(" ");
+      $("yChart").innerHTML = `<svg class="y12-l" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="y12g" x1="0" x2="1"><stop offset="0" stop-color="var(--ring-b)"/><stop offset="1" stop-color="var(--ring-a)"/></linearGradient><linearGradient id="y12f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ring-b)" stop-opacity=".22"/><stop offset="1" stop-color="var(--ring-b)" stop-opacity="0"/></linearGradient></defs>${lo < 0 ? `<line x1="0" x2="100" y1="${yOf(0).toFixed(2)}" y2="${yOf(0).toFixed(2)}" class="y12-z" vector-effect="non-scaling-stroke"/>` : ""}<polygon points="${xOf(0).toFixed(2)},100 ${pts} ${xOf(n - 1).toFixed(2)},100" fill="url(#y12f)"/><polyline points="${pts}" fill="none" stroke="url(#y12g)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>` + rows.map((r, k) => `<button type="button" data-month="${r.N}" title="${monthOnly(r.N)}: ${fmt0(r.sobra)}" class="${r.sobra < 0 ? "neg" : ""}${k ? "" : " now"}"><span class="pt"><i style="top:${yOf(r.sobra).toFixed(1)}%"></i></span><small>${MES3[+r.N.slice(5) - 1][0]}</small></button>`).join(""); }
     $("yLbl").textContent = "Sobra nos próximos 12 meses";
     countTo($("yLeft"), tot.sobra, fmt0);
     $("yLeft").style.color = tot.sobra < 0 ? "var(--out)" : "";

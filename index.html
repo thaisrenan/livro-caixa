@@ -1687,6 +1687,22 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
 .hm-alerts i { width: 10px; height: 10px; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 0%, transparent); }
 .hm-alerts .warn i { box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 18%, transparent); } .hm-alerts .bad i { box-shadow: 0 0 0 4px color-mix(in srgb, var(--out) 16%, transparent); } .hm-alerts button:not(.warn):not(.bad) i { box-shadow: 0 0 0 4px color-mix(in srgb, var(--in) 16%, transparent); }
 .hm-tools { margin-top: 30px !important; }
+/* Início no computador: mais contraste entre as partes, sem caixas */
+@media (min-width: 1000px) {
+  .home { column-gap: 56px !important; }
+  .hm-band .hm-tt b { font-size: 3.75rem; }
+  .hm-band { padding-bottom: 8px !important; }
+  .hm-qa { margin-top: 26px; }
+  .hm-alerts { display: flex !important; flex-wrap: wrap; gap: 10px; margin-top: 26px !important; }
+  .hm-alerts button { flex: none; width: auto; padding: 10px 16px !important; border-radius: 999px; border: 0 !important; background: var(--sheet); box-shadow: 0 4px 14px -8px rgba(60, 40, 140, .3); font-size: var(--fs-sm); }
+  .hm-alerts button.warn { background: color-mix(in srgb, var(--warn) 12%, var(--sheet)); } .hm-alerts button.bad { background: color-mix(in srgb, var(--out) 9%, var(--sheet)); }
+  .hm-alerts button:hover { filter: brightness(.98); }
+  .hm-alerts .en-go { display: none; }
+  .hm-pace, .hm-week, .hm-cats, .hm-last { margin-top: 44px !important; padding-top: 0 !important; border-top: 0 !important; }
+  .hm-last { border-left: 1px solid var(--rule) !important; padding-left: 40px !important; margin-left: -28px; }
+  .hm-pace .h > b, .hm-week .h > b, .hm-cats .h > b, .hm-last .hm-sec h3 { font-size: 1.25rem; }
+  .hm-pace .h > b::before, .hm-week .h > b::before, .hm-cats .h > b::before, .hm-last .hm-sec h3::before { height: 22px; }
+}
 </style>
 </head>
 <body>

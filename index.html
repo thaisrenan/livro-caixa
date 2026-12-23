@@ -1767,6 +1767,22 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
 .cl-h span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cl-h b { color: var(--ink); }
 .hm-tools { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 @media (max-width: 420px) { .hm-tools button { font-size: 10.5px; padding-left: 2px; padding-right: 2px; } }
+/* meta da reserva */
+#resGoal { margin: 14px 0 4px; }
+.rg-add { padding: 6px 0; font-weight: 700; }
+.rg-card { display: grid; gap: 8px; width: 100%; text-align: left; font: inherit; color: var(--ink); background: none; border: 0; padding: 4px 0 2px; cursor: pointer; }
+.rg-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.rg-k { font-size: var(--fs-sm); font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rg-v { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; white-space: nowrap; }
+.rg-bar { display: block; height: 8px; border-radius: 99px; background: var(--sheet-2, rgba(127,127,160,.15)); overflow: hidden; }
+.rg-bar i { display: block; height: 100%; border-radius: inherit; background: var(--grad, linear-gradient(90deg, #8b6cff, #38d0e0)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.rg-card.done .rg-bar i { background: var(--in); }
+.rg-sub, .rg-pace { font-size: var(--fs-sm); color: var(--muted); } .rg-sub b, .rg-pace b { color: var(--ink); }
+.rg-card.done .rg-sub b { color: var(--in); }
+.rg-form { display: grid; gap: 10px; text-align: left; }
+.rg-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.rg-form .two > * { min-width: 0; } .rg-form input[type=month] { width: 100%; min-width: 0; box-sizing: border-box; }
+@media (max-width: 380px) { .rg-form .two { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -2000,6 +2016,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
       <span class="hint" id="resLbl">Você tem guardado</span>
       <span class="owed num res" id="resBal">—</span>
       <span class="hint" id="resSub"></span>
+      <div id="resGoal"></div>
       <div id="resMain"></div>
       <div class="yield" id="resYield"></div>
       <div class="row" id="resYieldSet" hidden>
@@ -3957,6 +3974,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     $("resLbl").textContent = vs.length ? `Total guardado em ${vs.length + 1} lugares` : "Você tem guardado";
     if (bal == null && !vsum) { $("resBal").textContent = "—"; $("resBal")._v = null; } else countTo($("resBal"), (bal || 0) + vsum);
     // todos os cofrinhos no mesmo formato (o principal não ganha destaque); o detalhe do rendimento fica recolhido
+    renderResGoal((bal || 0) + vsum);
     const mMonthly = bal == null ? 0 : Math.round(bal * (Math.pow(1 + yearRate(), 21 / 252) - 1));
     $("resMain").innerHTML = `<div class="flabel" style="margin-top:10px">${vs.length ? "Seus cofrinhos" : "Cofrinho"}</div><div class="line nocheck vt-row res-main"><div><div class="name">${esc(vs.length || state.settings.reserveName ? rname : "Reserva")}</div><div class="meta">${String(yieldCfg().pct).replace(".", ",")}% do CDI${bal == null ? "" : ` · + ${kfmt(mMonthly)}/mês`} · <button type="button" class="linkbtn" style="padding:0" id="resRename">renomear</button> · <button type="button" class="linkbtn" style="padding:0" id="resYTog">${state.open.resY ? "fechar rendimento" : "rendimento"}</button></div></div>
       <span class="val num">${bal == null ? "—" : fmt(bal)}</span><div class="row vt-act"><button class="btn small" type="button" data-res="resIn">Guardar</button><button class="btn small" type="button" data-res="resOut">Retirar</button><button class="btn small" type="button" data-res="resFix">Corrigir saldo</button></div></div>`;
@@ -3974,6 +3992,43 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     const moves = [...v.saved.map(i => [i, "Guardou" + vn(i)]), ...v.taken.map(i => [i, "Retirou" + vn(i)])];
     $("resList").innerHTML = moves.length ? `<div class="flabel" style="margin-top:4px">Neste mês</div>` + moves.map(([i, what]) => `<div class="line nocheck tap" data-edit="${v.M}|${i.id}"><div><div class="name">${what}</div><div class="meta">${i.day ? ddmm(itemDate(i, v.M)) + " · " : ""}${what.startsWith("Guardou") ? "saiu do dinheiro do mês" : "entrou no dinheiro do mês"}</div></div><span class="val num">${what.startsWith("Guardou") ? "− " : "+ "}${fmt(i.amount)}</span></div>`).join("") : "";
   }
+  // ---------- meta da reserva: só mostra o caminho até o valor; não entra em nenhum cálculo ----------
+  let goalEdit = false;
+  function renderResGoal(total) {
+    const g = state.settings.resGoal, box = $("resGoal");
+    if (goalEdit) {
+      box.innerHTML = `<div class="rg-form"><span class="flabel">${g ? "Editar meta" : "Nova meta"}</span>
+        <input class="lock-text" id="rgName" placeholder="Para quê? Ex.: Viagem, emergência" maxlength="30" value="${esc(g && g.name || "")}">
+        <div class="two"><div class="field money"><b>R$</b><input id="rgVal" inputmode="decimal" placeholder="Valor da meta" autocomplete="off" value="${g ? toInput(g.v) : ""}"></div>
+        <label class="field"><span class="flabel">Até quando (opcional)</span><input id="rgBy" type="month" value="${g && g.by || ""}"></label></div>
+        <div class="row"><button class="btn small primary" type="button" data-rg="save">Salvar meta</button><button class="btn small" type="button" data-rg="cancel">Cancelar</button>${g ? `<button class="btn small danger" type="button" data-rg="del">Tirar meta</button>` : ""}</div></div>`;
+      return;
+    }
+    if (!g || !(g.v > 0)) { box.innerHTML = `<button type="button" class="linkbtn rg-add" data-rg="edit">+ Definir uma meta</button>`; return; }
+    const pct = Math.max(0, Math.min(100, total / g.v * 100)), falta = Math.max(0, g.v - total), done = falta <= 0;
+    let pace = "";
+    if (!done && g.by) {
+      const [yy, mm] = g.by.split("-").map(Number), t = today0(), n = (yy * 12 + mm) - (t.getFullYear() * 12 + t.getMonth() + 1);
+      pace = n > 0 ? `guarde <b class="num">${fmt(Math.ceil(falta / n / 100) * 100)}</b> por mês para chegar até ${MES3[mm - 1]}/${yy}` : n === 0 ? `o prazo é este mês: faltam <b class="num">${fmt(falta)}</b>` : `o prazo (${MES3[mm - 1]}/${yy}) já passou`;
+    }
+    box.innerHTML = `<button type="button" class="rg-card${done ? " done" : ""}" data-rg="edit" aria-label="Editar meta">
+      <span class="rg-top"><span class="rg-k">Meta${g.name ? ` · ${esc(g.name)}` : ""}</span><span class="rg-v num">${fmt(g.v)}</span></span>
+      <span class="rg-bar"><i style="width:${pct.toFixed(1)}%"></i></span>
+      <span class="rg-sub"><b class="num">${Math.floor(pct)}%</b> ${done ? "· meta atingida" : `· faltam <b class="num">${fmt(falta)}</b>`}</span>
+      ${pace ? `<span class="rg-pace">${pace}</span>` : ""}</button>`;
+  }
+  $("resGoal").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-rg]"); if (!b || !store) return;
+    const a = b.dataset.rg;
+    if (a === "edit") { goalEdit = true; render(); setTimeout(() => $("rgVal") && $("rgVal").focus(), 30); return; }
+    if (a === "cancel") { goalEdit = false; render(); return; }
+    if (a === "del") { if (!confirm("Tirar a meta da reserva?")) return; goalEdit = false; const st = { ...state.settings }; delete st.resGoal; await store.putSettings(st); toast("Meta removida."); return; }
+    if (a === "save") {
+      const v = parseAmount($("rgVal").value), by = $("rgBy").value || "", name = $("rgName").value.trim();
+      if (!(v > 0)) { toast("Digite o valor da meta."); return; }
+      goalEdit = false; await store.putSettings({ ...state.settings, resGoal: { v, by: /^\d{4}-\d{2}$/.test(by) ? by : "", name } }); toast("Meta salva.");
+    }
+  });
   // acréscimo de saldo feito à mão (corrigir saldo, cofrinho novo): conta como guardado neste salário
   const addRes = (v) => v > 0 ? { resAdds: [...(state.settings.resAdds || []).filter(a => days(new Date(a.d + "T00:00"), today0()) < 400), { d: isoOf(today0()), v: Math.round(v) }] } : {};
   let vaultEdit = null; // id do cofrinho aberto para editar, "new" para criar

@@ -1703,6 +1703,12 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
   .hm-pace .h > b, .hm-week .h > b, .hm-cats .h > b, .hm-last .hm-sec h3 { font-size: 1.25rem; }
   .hm-pace .h > b::before, .hm-week .h > b::before, .hm-cats .h > b::before, .hm-last .hm-sec h3::before { height: 22px; }
 }
+/* Início no computador e tablet (opção B): blocos em fundo suave, sem borda */
+@media (min-width: 700px) {
+  .home { column-gap: 22px !important; }
+  .hm-pace, .hm-week, .hm-cats, .hm-last { margin-top: 22px !important; background: var(--sheet) !important; border-radius: 26px !important; padding: 24px 26px !important; border: 0 !important; margin-left: 0 !important; box-shadow: 0 10px 30px -18px rgba(60, 40, 140, .35) !important; }
+  .hm-last { padding: 22px 10px 8px 24px !important; }
+}
 </style>
 </head>
 <body>

@@ -1743,6 +1743,30 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
 .lock:has(.lk-info) .lk-qin { color-scheme: inherit; }
 @media (max-width: 370px) { .lk-info + .lk-pin .keypad { gap: 10px 20px; } .lk-info + .lk-pin .keypad button { width: 62px; height: 62px; } }
 @media (min-width: 900px) { .lk-info + .lk-pin .keypad { gap: 12px 22px; } .lk-info + .lk-pin .keypad button { width: 66px; height: 66px; } }
+/* calculadora */
+.calc-dlg { width: min(400px, calc(100% - 24px)) !important; }
+.cl-screen { padding: 18px 4px 14px; text-align: right; display: grid; gap: 4px; min-height: 98px; align-content: end; }
+.cl-exp { font-size: var(--fs-md); color: var(--muted); min-height: 1.4em; word-break: break-all; }
+.cl-res { font-family: var(--font-display); font-size: clamp(2rem, 9vw, 2.6rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.1; word-break: break-all; transition: color .15s; }
+.cl-res.err { font-size: var(--fs-md); font-weight: 600; color: var(--out); letter-spacing: 0; }
+.cl-res.done { color: var(--accent); }
+.cl-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.cl-keys button { height: 60px; border-radius: 18px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); font: inherit; font-family: var(--font-display); font-size: 1.45rem; font-weight: 600; cursor: pointer; transition: background .12s, transform .1s; }
+.cl-keys button:hover { background: var(--sheet-2); }
+.cl-keys button:active, .cl-keys button.hit { transform: scale(.94); background: var(--accent-soft); }
+.cl-keys .fn { color: var(--muted); font-size: 1.15rem; background: var(--sheet-2); }
+.cl-keys .op { color: var(--accent); background: var(--accent-soft); border-color: transparent; font-size: 1.6rem; }
+.cl-keys .eq { background: var(--grad, linear-gradient(135deg, #8b6cff, #38d0e0)); color: #fff; border-color: transparent; grid-row: span 1; font-size: 1.6rem; }
+.cl-keys .zero { grid-column: span 2; }
+.cl-acts { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.cl-acts .linkbtn { font-weight: 700; color: var(--accent); background: none; border: 0; padding: 8px 0; font-size: var(--fs-sm); cursor: pointer; }
+.cl-acts .linkbtn:disabled { opacity: .4; cursor: default; }
+.cl-hist { display: grid; margin-top: 6px; }
+.cl-hl { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 10px 0 4px; border-top: 1px solid var(--rule); }
+.cl-h { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: var(--fs-sm); cursor: pointer; text-align: left; }
+.cl-h span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cl-h b { color: var(--ink); }
+.hm-tools { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+@media (max-width: 420px) { .hm-tools button { font-size: 10.5px; padding-left: 2px; padding-right: 2px; } }
 </style>
 </head>
 <body>
@@ -2149,6 +2173,22 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     <div class="sr-box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="srIn" type="search" inputmode="search" autocomplete="off" placeholder="Pesquise ou pergunte: quanto gastei com iFood?" aria-label="Pesquisar"></div>
     <div class="sr-f" id="srF"><select id="srCat" aria-label="Categoria"></select><select id="srHow" aria-label="Forma de pagamento"></select><select id="srPer" aria-label="Período"><option value="">Sempre</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 3 meses</option><option value="y">Este ano</option></select><select id="srVal" aria-label="Valor"><option value="">Qualquer valor</option><option value="0-5000">Até R$ 50</option><option value="5000-20000">R$ 50 a 200</option><option value="20000-100000">R$ 200 a 1.000</option><option value="100000-">Acima de R$ 1.000</option></select></div>
     <div id="srOut"></div>
+  </div>
+</dialog>
+
+<dialog id="calcDlg" class="box calc-dlg" aria-labelledby="clTitle">
+  <div class="rep">
+    <div class="panel-head"><h2 id="clTitle">Calculadora</h2><button class="icon-btn" id="clClose" type="button">Fechar</button></div>
+    <div class="cl-screen" aria-live="polite"><div class="cl-exp" id="clExp">&nbsp;</div><div class="cl-res num" id="clRes">0</div></div>
+    <div class="cl-keys" id="clKeys">
+      <button type="button" data-c="C" class="fn">C</button><button type="button" data-c="back" class="fn" aria-label="Apagar">⌫</button><button type="button" data-c="%" class="fn">%</button><button type="button" data-c="/" class="op" aria-label="Dividir">÷</button>
+      <button type="button" data-c="7">7</button><button type="button" data-c="8">8</button><button type="button" data-c="9">9</button><button type="button" data-c="*" class="op" aria-label="Multiplicar">×</button>
+      <button type="button" data-c="4">4</button><button type="button" data-c="5">5</button><button type="button" data-c="6">6</button><button type="button" data-c="-" class="op" aria-label="Menos">−</button>
+      <button type="button" data-c="1">1</button><button type="button" data-c="2">2</button><button type="button" data-c="3">3</button><button type="button" data-c="+" class="op" aria-label="Mais">+</button>
+      <button type="button" data-c="0" class="zero">0</button><button type="button" data-c=",">,</button><button type="button" data-c="=" class="eq" aria-label="Igual">=</button>
+    </div>
+    <div class="cl-acts"><button type="button" class="linkbtn" id="clCopy">Copiar resultado</button><button type="button" class="linkbtn" id="clUse">Lançar este valor</button></div>
+    <div class="cl-hist" id="clHist"></div>
   </div>
 </dialog>
 
@@ -3370,6 +3410,57 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
       <p class="hint" style="margin-top:10px">Toque numa assinatura para editar. Cancelando uma, a economia no ano é o valor da direita.</p>` + maybeH;
   }
   function openSubs() { renderSubs(); $("subDlg").showModal(); }
+  // ---------- calculadora: conta simples, sem eval; "%" como no celular (100 + 10% = 110) ----------
+  const calc = { exp: "", hist: [] };
+  const clOps = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+  function clEval(exp) {
+    const t = exp.match(/\d+(?:,\d*)?%?|[-+*/]/g) || []; if (!t.length) return null;
+    const num = (x) => Number(x.replace("%", "").replace(",", ".")), stack = []; let op = null;
+    // primeiro × e ÷, depois + e −
+    for (const k of t) {
+      if (/[-+*/]/.test(k)) { if (!stack.length && k === "-") { stack.push(0); } op = k; stack.push(k); continue; }
+      let v = num(k);
+      if (k.endsWith("%")) { const prev = stack.length >= 2 ? stack[stack.length - 2] : null; v = (op === "+" || op === "-") && typeof prev === "number" ? prev * v / 100 : v / 100; }
+      stack.push(v);
+    }
+    if (typeof stack[stack.length - 1] !== "number") stack.pop();
+    const a = []; for (let k = 0; k < stack.length; k++) { const x = stack[k]; if (x === "*" || x === "/") { const r = stack[++k]; const l = a.pop(); a.push(x === "*" ? l * r : (r === 0 ? NaN : l / r)); } else a.push(x); }
+    let r = a[0]; for (let k = 1; k < a.length; k += 2) r = a[k] === "+" ? r + a[k + 1] : r - a[k + 1];
+    return Number.isFinite(r) ? Math.round(r * 1e8) / 1e8 : NaN;
+  }
+  const clFmt = (v) => v == null ? "0" : Number.isNaN(v) ? "Não dá para dividir por zero" : v.toLocaleString("pt-BR", { maximumFractionDigits: 8 });
+  const clShow = (e) => e.replace(/[-+*/]/g, (o) => ` ${clOps[o]} `).replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
+  function clRender(done) {
+    const v = clEval(calc.exp);
+    $("clExp").innerHTML = calc.exp ? esc(clShow(calc.exp)) + (done ? " =" : "") : "&nbsp;";
+    $("clRes").textContent = clFmt(v); $("clRes").classList.toggle("err", Number.isNaN(v)); $("clRes").classList.toggle("done", !!done);
+    const ok = v != null && !Number.isNaN(v) && v > 0; $("clUse").disabled = !ok; $("clCopy").disabled = v == null || Number.isNaN(v);
+    $("clHist").innerHTML = calc.hist.length ? `<span class="cl-hl">Últimas contas</span>` + calc.hist.map((h, k) => `<button type="button" class="cl-h" data-h="${k}"><span>${esc(clShow(h.exp))}</span><b class="num">${esc(clFmt(h.v))}</b></button>`).join("") : "";
+  }
+  let clDone = false;
+  function clKey(c) {
+    let e = calc.exp; const last = e.slice(-1), isOp = (x) => /[-+*/]/.test(x);
+    if (c === "C") { e = ""; }
+    else if (c === "back") { e = clDone ? "" : e.slice(0, -1); }
+    else if (c === "=") { const v = clEval(e); if (v != null && !Number.isNaN(v) && /[-+*/%]/.test(e.replace(/^-/, ""))) { calc.hist = [{ exp: e, v }, ...calc.hist].slice(0, 5); } clDone = true; calc.exp = e; clRender(true); calc.exp = v == null || Number.isNaN(v) ? "" : String(v).replace(".", ",").replace(/^-/, "-"); return; }
+    else if (isOp(c)) { if (!e && c !== "-") return; e = isOp(last) ? e.slice(0, -1) + c : (last === "," ? e.slice(0, -1) : e) + c; }
+    else if (c === "%") { if (/\d$/.test(e)) e += "%"; }
+    else if (c === ",") { if (clDone) e = ""; const cur = e.split(/[-+*/]/).pop(); if (cur.includes(",") || cur.includes("%")) return; e += cur ? "," : "0,"; }
+    else { if (clDone) e = ""; const cur = e.split(/[-+*/]/).pop(); if (cur.includes("%")) return; if (cur === "0") e = e.slice(0, -1); if (cur.replace(",", "").length >= 12) return; e += c; }
+    clDone = false; calc.exp = e; clRender(false);
+  }
+  function openCalc() { clDone = false; clRender(false); $("calcDlg").showModal(); }
+  $("clClose").addEventListener("click", () => $("calcDlg").close());
+  $("clKeys").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (b) clKey(b.dataset.c); });
+  $("calcDlg").addEventListener("keydown", (e) => {
+    const m = { Enter: "=", "=": "=", Backspace: "back", Delete: "C", ".": ",", ",": ",", x: "*", X: "*" }, k = m[e.key] || (/^[0-9+\-*/%]$/.test(e.key) ? e.key : null);
+    if (!k) return; e.preventDefault(); clKey(k);
+    const b = $("clKeys").querySelector(`[data-c="${CSS.escape(k)}"]`); if (b) { b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 120); }
+  });
+  $("clHist").addEventListener("click", (e) => { const h = e.target.closest("[data-h]"); if (!h) return; const x = calc.hist[+h.dataset.h]; calc.exp = String(x.v).replace(".", ","); clDone = true; clRender(false); });
+  const clVal = () => { const v = clEval(calc.exp); return v == null || Number.isNaN(v) ? null : v; };
+  $("clCopy").addEventListener("click", async () => { const v = clVal(); if (v == null) return; const t = v.toLocaleString("pt-BR", { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(v) ? 0 : 2 }); try { await navigator.clipboard.writeText(t); toast("Copiado: " + t); } catch { toast(t); } });
+  $("clUse").addEventListener("click", () => { const v = clVal(); if (!(v > 0)) return; $("calcDlg").close(); form.kind = "gasto"; form.how = "debito"; openForm(); setTimeout(() => { $("fVal").value = toInput(Math.round(v * 100)); $("fVal").dispatchEvent(new Event("input", { bubbles: true })); }, 60); });
   $("sbClose").addEventListener("click", () => $("subDlg").close());
   $("sbOut").addEventListener("click", (e) => { const r = e.target.closest("[data-sb]"); if (!r) return; const [ym, id] = r.dataset.sb.split("|"); $("subDlg").close(); openForm(ym, id); });
   ["srCat", "srHow", "srPer", "srVal"].forEach(id => $(id).addEventListener("change", renderSearch));
@@ -5700,7 +5791,8 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     bag: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
     work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>'
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+    calc: '<rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M8.5 7h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5v2.5M8.5 19h.01M12 19h.01"/>'
   };
   const ico = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
   const homeHello = () => {
@@ -5797,7 +5889,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     const worst = (dg.out || []).find(o => o.st === "bad") || (dg.out || []).find(o => o.st === "warn"); if (worst) alerts.push(["plan", worst.st, worst.t]);
     const ends = endingInstallments(N0)[0]; if (ends) alerts.push(["year", "ok", endText(ends)]);
     const ready = myPlans().filter(x => { const r = runPlan(false, x, true); return r && r.best; }); if (ready.length) alerts.push(["plan", "ok", ready.length === 1 ? `Já dá para comprar ${ready[0].desc}` : `${ready.length} planos já cabem no orçamento`]);
-    const tools = [["review", "revisar", "Revisar"], ["subs", "repeat", "Assinaturas"], ["log", "clock", "Histórico"], ["arch", "arch", "Anos"], ["settings", "perfil", "Ajustes"]];
+    const tools = [["review", "revisar", "Revisar"], ["calc", "calc", "Calculadora"], ["subs", "repeat", "Assinaturas"], ["log", "clock", "Histórico"], ["arch", "arch", "Anos"], ["settings", "perfil", "Ajustes"]];
     const wdn = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
     const unpaid = Object.values(v.cards).flat().filter(i => !i.paid).reduce((t, i) => t + mine(i), 0) + v.bills.filter(([i]) => !i.paid).reduce((t, [i]) => t + mine(i), 0) + v.owe.filter(i => !i.owePaid).reduce((t, i) => t + i.amount, 0);
     const R = 38, C = 2 * Math.PI * R, rp = Math.min(100, pct);
@@ -5856,6 +5948,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     const k = g.dataset.hgo;
     if (k === "search") return $("srchBtn").click();
     if (k === "subs") return openSubs();
+    if (k === "calc") return openCalc();
     if (k === "billsnx" || k.startsWith("close:")) { state.month = k === "billsnx" ? shiftMonth(shiftMonth(salaryMonthOf(today0()), 1), 1) : k.slice(6); state.mTab = k === "billsnx" ? "contas" : "cartoes"; return setView("month"); }
     if (k === "wrapok") { if (store) store.putSettings({ ...state.settings, wrapSeen: shiftMonth(shiftMonth(salaryMonthOf(today0()), 1), -1) }); return; }
     if (k === "wrapgo") { state.month = g.dataset.wm; return setView("month"); }

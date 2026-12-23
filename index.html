@@ -1709,6 +1709,16 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
   .hm-pace, .hm-week, .hm-cats, .hm-last { margin-top: 22px !important; background: var(--sheet) !important; border-radius: 26px !important; padding: 24px 26px !important; border: 0 !important; margin-left: 0 !important; box-shadow: 0 10px 30px -18px rgba(60, 40, 140, .35) !important; }
   .hm-last { padding: 22px 10px 8px 24px !important; }
 }
+/* todas as abas: títulos fortes; no computador e tablet, cada bloco num fundo suave (igual ao Início) */
+.wrap .block-head h2 { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 1.0625rem; font-weight: 800; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+.wrap .block-head h2::before { content: ""; width: 4px; height: 18px; border-radius: 4px; background: var(--grad); flex: none; }
+.wrap .block-head { padding: 22px 0 10px; }
+.wrap .stack > .block, .wrap #details > .block { margin-top: 12px; }
+@media (min-width: 700px) {
+  .wrap .block { background: var(--sheet) !important; border: 0 !important; border-radius: 26px !important; padding: 4px 26px 18px !important; box-shadow: 0 10px 30px -18px rgba(60, 40, 140, .35) !important; }
+  .wrap .block .block { background: transparent !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+  .wrap .block-head h2 { font-size: 1.25rem; } .wrap .block-head h2::before { height: 22px; }
+}
 </style>
 </head>
 <body>

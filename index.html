@@ -1715,27 +1715,32 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
   .wrap .block .block { background: transparent !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
   .wrap .block-head h2 { font-size: 1.25rem; } .wrap .block-head h2::before { height: 22px; }
 }
-/* ===== tela de senha escura e marcante: brilho roxo e azul, teclado de vidro ===== */
-.lock:has(.lk-info) { --paper: #0a0912; --ink: #f6f5fb; --muted: rgba(236, 234, 248, .58); --rule: rgba(255, 255, 255, .1); --accent: #b39dff; --accent-soft: rgba(179, 157, 255, .16); color-scheme: dark;
-  background: radial-gradient(55% 38% at 100% 0%, rgba(124, 92, 255, .55), transparent 70%), radial-gradient(50% 34% at 0% 62%, rgba(34, 211, 238, .26), transparent 70%), radial-gradient(70% 30% at 60% 100%, rgba(139, 92, 246, .35), transparent 70%), #0a0912; }
-.lk-info .lk-t { color: rgba(236, 234, 248, .7); }
-.lk-clk .lk-clock { background: linear-gradient(180deg, #fff 30%, rgba(255, 255, 255, .72)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lk-clk .lk-d strong { color: #fff; }
-.lk-info + .lk-pin .lk-quick { border: 1px solid rgba(255, 255, 255, .12) !important; border-radius: 22px !important; padding: 12px 16px 12px 12px !important; background: rgba(255, 255, 255, .06) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.lk-info + .lk-pin .lk-quick:hover { background: rgba(255, 255, 255, .1) !important; }
-.lk-info + .lk-pin .lk-quick em { border-color: #1a1726; left: 40px; top: 8px; }
-.lk-info + .lk-pin .lock-title { color: rgba(236, 234, 248, .75); margin-top: 30px; }
-.lk-info + .lk-pin .pin-dots i { border-color: rgba(255, 255, 255, .35); }
-.lk-info + .lk-pin .pin-dots i.on { background: #fff; border-color: #fff; box-shadow: 0 0 16px rgba(179, 157, 255, .9); }
-.lk-info + .lk-pin .keypad { gap: 14px 26px; margin-top: 10px; }
-.lk-info + .lk-pin .keypad button { width: 70px; height: 70px; border-radius: 50%; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .1); color: #fff; font-weight: 500; font-size: 1.7rem; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.lk-info + .lk-pin .keypad button:hover { background: rgba(255, 255, 255, .12); }
-.lk-info + .lk-pin .keypad button:active { background: rgba(179, 157, 255, .38); transform: scale(.93); }
-.lk-info + .lk-pin .keypad button[data-k="del"] { background: none; border: 0; color: rgba(236, 234, 248, .7); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.lk-info + .lk-pin .lock-link { color: rgba(236, 234, 248, .7); }
-.lk-info + .lk-pin .lock-msg { color: #ff8a8a; }
-.lk-info + .lk-pin .pin-dots.shake i { background: #ff8a8a; border-color: #ff8a8a; box-shadow: none; }
-.lock:has(.lk-info) .btn:not(.primary) { color: #fff; background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .14); }
+/* ===== tela de senha: pastel sóbrio (claro) e grafite (escuro), seguindo o tema do app ===== */
+.lock:has(.lk-info) { --paper: #f3f2f7; --ink: #17152a; --muted: #65627a; --rule: rgba(23, 21, 42, .09); --accent: #4a3fb0; --accent-soft: rgba(74, 63, 176, .1); --lkkey: rgba(255, 255, 255, .78); --lkkey-b: rgba(23, 21, 42, .07); --lkkey-a: rgba(74, 63, 176, .14); color: var(--ink); color-scheme: light;
+  background: radial-gradient(75% 42% at 100% 0%, #e3def5, transparent 72%), radial-gradient(65% 40% at 0% 62%, #e0ecf0, transparent 72%), #f3f2f7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lock:has(.lk-info) { --paper: #0f0e17; --ink: #f1f0f7; --muted: rgba(236, 234, 248, .58); --rule: rgba(255, 255, 255, .09); --accent: #a99cf0; --accent-soft: rgba(169, 156, 240, .14); --lkkey: rgba(255, 255, 255, .06); --lkkey-b: rgba(255, 255, 255, .08); --lkkey-a: rgba(169, 156, 240, .25); color-scheme: dark;
+  background: radial-gradient(75% 42% at 100% 0%, rgba(98, 84, 180, .28), transparent 72%), radial-gradient(65% 40% at 0% 62%, rgba(60, 120, 140, .16), transparent 72%), #0f0e17; } }
+:root[data-theme="dark"] .lock:has(.lk-info) { --paper: #0f0e17; --ink: #f1f0f7; --muted: rgba(236, 234, 248, .58); --rule: rgba(255, 255, 255, .09); --accent: #a99cf0; --accent-soft: rgba(169, 156, 240, .14); --lkkey: rgba(255, 255, 255, .06); --lkkey-b: rgba(255, 255, 255, .08); --lkkey-a: rgba(169, 156, 240, .25); color-scheme: dark;
+  background: radial-gradient(75% 42% at 100% 0%, rgba(98, 84, 180, .28), transparent 72%), radial-gradient(65% 40% at 0% 62%, rgba(60, 120, 140, .16), transparent 72%), #0f0e17; }
+.lk-info .lk-t { color: var(--accent); }
+.lk-clk .lk-clock { color: var(--ink); font-weight: 800; }
+.lk-clk .lk-d strong { color: var(--ink); }
+.lk-info + .lk-pin .lk-quick { background: var(--lkkey) !important; border: 1px solid var(--lkkey-b) !important; border-radius: 18px !important; padding: 11px 16px 11px 11px !important; box-shadow: 0 6px 18px -12px rgba(23, 21, 42, .35); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.lk-info + .lk-pin .lk-quick svg { background: var(--accent) !important; color: #fff !important; box-shadow: none !important; }
+.lk-info + .lk-pin .lk-quick em { border-color: var(--paper); }
+.lk-info + .lk-pin .lock-title { color: var(--muted); margin-top: 30px; }
+.lk-info + .lk-pin .pin-dots i { border-color: color-mix(in srgb, var(--ink) 28%, transparent); }
+.lk-info + .lk-pin .pin-dots i.on { background: var(--ink); border-color: var(--ink); box-shadow: none; }
+.lk-info + .lk-pin .keypad { gap: 14px 26px; margin-top: 12px; }
+.lk-info + .lk-pin .keypad button { width: 70px; height: 70px; border-radius: 50%; background: var(--lkkey); border: 1px solid var(--lkkey-b); color: var(--ink); font-weight: 500; font-size: 1.65rem; box-shadow: 0 1px 2px rgba(23, 21, 42, .05); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.lk-info + .lk-pin .keypad button:hover { background: var(--lkkey); filter: brightness(.98); }
+.lk-info + .lk-pin .keypad button:active { background: var(--lkkey-a); transform: scale(.94); }
+.lk-info + .lk-pin .keypad button[data-k="del"] { background: none; border: 0; box-shadow: none; color: var(--muted); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lk-info + .lk-pin .lock-link { color: var(--muted); }
+.lk-info + .lk-pin .lock-msg { color: #c2343b; }
+.lk-info + .lk-pin .pin-dots.shake i { background: #d64550; border-color: #d64550; }
+.lock:has(.lk-info) .btn:not(.primary) { color: var(--ink); background: transparent; border-color: var(--rule); }
+.lock:has(.lk-info) .lk-qin { color-scheme: inherit; }
 @media (max-width: 370px) { .lk-info + .lk-pin .keypad { gap: 10px 20px; } .lk-info + .lk-pin .keypad button { width: 62px; height: 62px; } }
 @media (min-width: 900px) { .lk-info + .lk-pin .keypad { gap: 12px 22px; } .lk-info + .lk-pin .keypad button { width: 66px; height: 66px; } }
 </style>

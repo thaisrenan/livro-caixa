@@ -1783,6 +1783,26 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
 .rg-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
 .rg-form .two > * { min-width: 0; } .rg-form input[type=month] { width: 100%; min-width: 0; box-sizing: border-box; }
 @media (max-width: 380px) { .rg-form .two { grid-template-columns: 1fr; } }
+/* limite por categoria */
+.cl-lim { display: grid; gap: 4px; margin-top: 8px; } .cl-lim small { font-size: var(--fs-xs); color: var(--muted); text-align: left; }
+.cl-lbar { display: block; height: 4px; border-radius: 99px; background: var(--sheet-2, rgba(127,127,160,.15)); overflow: hidden; }
+.cl-lbar i { display: block; height: 100%; border-radius: inherit; background: var(--in); }
+.cl-lim.warn .cl-lbar i { background: #f59e0b; } .cl-lim.bad .cl-lbar i { background: var(--out); } .cl-lim.bad small { color: var(--out); font-weight: 600; }
+.cl-set { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0 12px; border-bottom: 1px solid var(--line); }
+.cl-set > span { font-size: var(--fs-sm); font-weight: 600; } .cl-set .field { flex: 1; min-width: 120px; margin: 0; }
+/* decidir amanhã */
+.buy-desc { margin-top: 10px; width: 100%; box-sizing: border-box; }
+.buy-wait { display: grid; justify-items: start; gap: 6px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule); } .buy-wait small { color: var(--muted); font-size: var(--fs-xs); }
+.hm-wish { margin-top: 18px; padding: 16px 0 4px; border-top: 1px solid var(--rule); }
+.hm-wish .wi-k { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.hm-wish p { margin: 6px 0 12px; font-size: var(--fs-md); line-height: 1.45; } .hm-wish .wr-a { display: flex; gap: 10px; }
+@media (min-width: 700px) { .hm-wish { background: var(--sheet); border: 0; border-radius: 26px; padding: 22px 26px; box-shadow: 0 10px 30px -18px rgba(60,40,140,.35); } }
+/* meta de emergência */
+.rg-sug { display: grid; gap: 2px; text-align: left; font: inherit; color: var(--ink); background: var(--accent-soft); border: 0; border-radius: 14px; padding: 12px 14px; cursor: pointer; }
+.rg-sug b { font-size: var(--fs-sm); color: var(--accent); } .rg-sug small { font-size: var(--fs-xs); color: var(--muted); }
+/* comparação com o mês passado */
+.pc-cmp { margin: 8px 0 0; font-size: var(--fs-sm); color: var(--muted); } .pc-cmp b { color: var(--ink); }
+.pc-cmp.dn b:last-of-type { color: var(--in); } .pc-cmp.up b:last-of-type { color: var(--out); }
 </style>
 </head>
 <body>
@@ -2228,6 +2248,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     <div class="sheet-head"><h2 id="buyTitle">Posso comprar isso?</h2><button class="icon-btn" type="button" id="buyClose">Fechar</button></div>
     <p class="hint" style="margin-top:-8px">Quanto custa e como você pagaria</p>
     <label class="f-amount"><b>R$</b><input id="buyVal" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Valor da compra"></label>
+    <input class="lock-text buy-desc" id="buyDesc" placeholder="O que é? Ex.: Tênis (opcional)" maxlength="40" autocomplete="off">
     <div class="chips buy-n" id="buyN"><button type="button" data-bn="1">À vista</button><button type="button" data-bn="3">3x</button><button type="button" data-bn="6">6x</button><button type="button" data-bn="10">10x</button></div>
     <div id="buyOut"></div>
   </div>
@@ -3883,20 +3904,43 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
         <span class="val num">${fmt(val(i))}</span>
         <select class="catsel" data-catset="${ym}|${i.id}" aria-label="Categoria de ${esc(i.desc)}">${[...new Set([cur, ...opts])].map(o => `<option${o === cur ? " selected" : ""}>${esc(o)}</option>`).join("")}<option value="__new">+ Nova categoria…</option></select></div>`;
     }).join("");
-    const max = cats[0][1], pc = (x) => Math.round(x / total * 100);
+    const max = cats[0][1], pc = (x) => Math.round(x / total * 100), spentMine = catSpent(v);
+    // categorias com limite e sem gasto ainda também aparecem, para mostrar que o limite está livre
+    if (src === "all") Object.keys(catLimits()).forEach(c => { if (!by[c] && catLimits()[c] > 0) { cats.push([c, 0]); members[c] = []; } });
+    const limRow = (c) => { const li = limitInfo(c, spentMine[c] || 0); return li ? `<span class="cl-lim ${li.st}"><span class="cl-lbar"><i style="width:${Math.min(100, li.pc).toFixed(1)}%"></i></span><small>${li.t}${mine ? "" : " (sua parte)"}</small></span>` : ""; };
+    const limEdit = (c) => { const L = catLimits()[c]; return `<div class="cl-set"><span>Limite por mês</span><div class="field money"><b>R$</b><input inputmode="decimal" placeholder="sem limite" data-climv="${esc(c)}" value="${L ? toInput(L) : ""}" aria-label="Limite por mês para ${esc(c)}"></div><button type="button" class="btn small primary" data-climsave="${esc(c)}">Salvar</button>${L ? `<button type="button" class="linkbtn" data-climdel="${esc(c)}">tirar</button>` : ""}</div>`; };
     const fixed = all.filter(i => i.kind === "fixed").reduce((a, i) => a + val(i), 0), varb = total - fixed;
     $("catsBox").innerHTML = srcBar + `<div class="fv">
         <div class="fv-bar" role="img" aria-label="Fixos ${pc(fixed)}%, variáveis ${pc(varb)}%"><i style="width:${fixed / total * 100}%"></i><i style="width:${varb / total * 100}%"></i></div>
         <div class="fv-leg"><div><span><b class="dot" style="background:var(--accent)"></b>Fixos</span><strong class="num">${fmt(fixed)}</strong><small>${pc(fixed)}% · contas que se repetem</small></div>
         <div><span><b class="dot" style="background:var(--accent-2)"></b>Variáveis</span><strong class="num">${fmt(varb)}</strong><small>${pc(varb)}% · compras do dia a dia</small></div></div></div>
       <div class="cats">${cats.map(([c, x], k) => { const open = state.open["cat:" + c]; return `<div class="cat${open ? " open" : ""}"><button type="button" class="cat-btn" data-cattoggle="${esc(c)}" aria-expanded="${!!open}"><span class="cat-top"><span>${esc(c)} <small class="cat-n">${members[c].length} · ${open ? "fechar" : "ver"}</small></span><span class="num">${fmt(x)} <small>${pc(x)}%</small></span></span>
-        <span class="cat-bar"><i style="width:${(x / max * 100).toFixed(1)}%;background:${CAT_COLORS[k % CAT_COLORS.length]}"></i></span></button>
-        ${open ? `<div class="catitems">${c === "Outros" ? `<p class="hint">Escolha a categoria certa de cada um.</p>` : ""}${itemsOfCat(c)}</div>` : ""}</div>`; }).join("")}</div>
-      <p class="hint" style="padding:4px 0 10px">Toque numa categoria para ver o que entra nela. ${mine ? `Só a sua parte: tira o que ${P()} paga.` : `Valor cheio, incluindo a parte de ${P()}.`} Total ${fmt(total)}.</p>`;
+        <span class="cat-bar"><i style="width:${(x / max * 100).toFixed(1)}%;background:${CAT_COLORS[k % CAT_COLORS.length]}"></i></span>${limRow(c)}</button>
+        ${open ? `<div class="catitems">${limEdit(c)}${c === "Outros" ? `<p class="hint">Escolha a categoria certa de cada um.</p>` : ""}${itemsOfCat(c)}</div>` : ""}</div>`; }).join("")}</div>
+      <p class="hint" style="padding:4px 0 10px">Toque numa categoria para ver o que entra nela e definir um limite por mês. ${mine ? `Só a sua parte: tira o que ${P()} paga.` : `Valor cheio, incluindo a parte de ${P()}.`} Total ${fmt(total)}.</p>`;
+  }
+  // limite por categoria: compara a sua parte do mês (tudo: cartão, contas e débito) com o combinado; só aviso, não muda contas
+  const catLimits = () => state.settings.catLimits || {};
+  function catSpent(v) {
+    const m = {}; [...Object.values(v.cards).flat(), ...v.bills.map(x => x[0]), ...v.daily].forEach(i => { const x = Math.max(0, i.amount - (i.renan || 0)); if (x > 0) { const c = i.cat || "Outros"; m[c] = (m[c] || 0) + x; } });
+    return m;
+  }
+  function limitInfo(c, spent) {
+    const L = catLimits()[c]; if (!(L > 0)) return null;
+    const pc = spent / L * 100;
+    return { L, spent, pc, st: pc > 100 ? "bad" : pc >= 80 ? "warn" : "ok", t: pc > 100 ? `passou ${fmt(spent - L)} do limite de ${fmt(L)}` : `${Math.round(pc)}% do limite de ${fmt(L)} · ainda cabem ${fmt(L - spent)}` };
   }
   // categorias para escolher: as que você já usa e as mais comuns
   const BASE_CATS = ["Mercado", "Moradia", "Delivery e restaurantes", "Transporte", "Moto", "Saúde", "Educação", "Lazer", "Assinaturas", "Compras online", "Celular e internet", "Pets", "Beleza", "Presentes", "Roupas", "Outros"];
   const catOptions = () => [...new Set([...BASE_CATS, ...allItems().filter(i => i.kind !== "in" && i.cat && i.kind !== "invest").map(i => i.cat)])].sort((a, b) => a === "Outros" ? 1 : b === "Outros" ? -1 : a.localeCompare(b, "pt-BR"));
+  $("catsBox").addEventListener("click", async (e) => {
+    const sv = e.target.closest("[data-climsave],[data-climdel]"); if (!sv || !store) return;
+    const c = sv.dataset.climsave || sv.dataset.climdel, lim = { ...catLimits() };
+    if (sv.dataset.climdel != null) delete lim[c];
+    else { const inp = [...$("catsBox").querySelectorAll("[data-climv]")].find(x => x.dataset.climv === c), v = parseAmount(inp ? inp.value : ""); if (v > 0) lim[c] = v; else delete lim[c]; }
+    await store.putSettings({ ...state.settings, catLimits: lim }); toast(lim[c] ? `Limite de ${c}: ${fmt(lim[c])} por mês.` : `${c} ficou sem limite.`);
+  });
+  $("catsBox").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset.climv != null) { const b = [...$("catsBox").querySelectorAll("[data-climsave]")].find(x => x.dataset.climsave === e.target.dataset.climv); if (b) b.click(); } });
   $("catsBox").addEventListener("click", (e) => {
     const sb = e.target.closest("[data-csrc]"); if (sb) { state.catSrc = sb.dataset.csrc; renderCats(monthView(state.month)); return; }
     const t = e.target.closest("[data-cattoggle]"); if (!t) return;
@@ -3997,10 +4041,13 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
   function renderResGoal(total) {
     const g = state.settings.resGoal, box = $("resGoal");
     if (goalEdit) {
+      // mesma conta do diagnóstico: média do que sai por mês nos 3 meses a partir do atual
+      const rows = overview(shiftMonth(salaryMonthOf(today0()), 1)).slice(0, 3), emerg = rows.length ? Math.round(rows.reduce((a, r) => a + r.gasta, 0) / rows.length / 10000) * 10000 * 6 : 0; // média arredondada para R$ 100
       box.innerHTML = `<div class="rg-form"><span class="flabel">${g ? "Editar meta" : "Nova meta"}</span>
         <input class="lock-text" id="rgName" placeholder="Para quê? Ex.: Viagem, emergência" maxlength="30" value="${esc(g && g.name || "")}">
         <div class="two"><div class="field money"><b>R$</b><input id="rgVal" inputmode="decimal" placeholder="Valor da meta" autocomplete="off" value="${g ? toInput(g.v) : ""}"></div>
         <label class="field"><span class="flabel">Até quando (opcional)</span><input id="rgBy" type="month" value="${g && g.by || ""}"></label></div>
+        ${emerg ? `<button type="button" class="rg-sug" data-rg="emerg" data-ev="${emerg}"><b>Reserva de emergência: ${fmt(emerg)}</b><small>6 meses dos seus gastos (média de ${fmt(Math.round(emerg / 6))} por mês)</small></button>` : ""}
         <div class="row"><button class="btn small primary" type="button" data-rg="save">Salvar meta</button><button class="btn small" type="button" data-rg="cancel">Cancelar</button>${g ? `<button class="btn small danger" type="button" data-rg="del">Tirar meta</button>` : ""}</div></div>`;
       return;
     }
@@ -4022,6 +4069,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     const a = b.dataset.rg;
     if (a === "edit") { goalEdit = true; render(); setTimeout(() => $("rgVal") && $("rgVal").focus(), 30); return; }
     if (a === "cancel") { goalEdit = false; render(); return; }
+    if (a === "emerg") { $("rgVal").value = toInput(+b.dataset.ev); $("rgName").value = "Reserva de emergência"; $("rgVal").focus(); return; }
     if (a === "del") { if (!confirm("Tirar a meta da reserva?")) return; goalEdit = false; const st = { ...state.settings }; delete st.resGoal; await store.putSettings(st); toast("Meta removida."); return; }
     if (a === "save") {
       const v = parseAmount($("rgVal").value), by = $("rgBy").value || "", name = $("rgName").value.trim();
@@ -5859,6 +5907,13 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
   // limite de gastos do mês: o valor que você definir; sem valor, o salário menos o que quer guardar
   const spendLimit = (v) => state.settings.spendLimit || Math.max(0, v.totIn - (v.plan || 0));
   // fechamento do mês: nos primeiros dias depois que o mês vira, um resumo do mês que acabou (some ao tocar em Ok)
+  // "decidir amanhã": no dia seguinte, pergunta se ainda quer a compra
+  function wishCard(t0) {
+    const w = (state.settings.wishes || []).find(x => new Date(x.d + "T00:00") < t0); if (!w) return "";
+    const dd = days(new Date(w.d + "T00:00"), t0), quando = dd === 1 ? "Ontem" : `Há ${dd} dias`;
+    return `<section class="hm-wish"><span class="wi-k">Posso comprar?</span><p>${quando} você pensou em comprar <b>${esc(w.desc || "algo")}</b> (${fmt(w.v)}${w.n > 1 ? ` em ${w.n}x` : ""}). Ainda quer?</p>
+      <div class="wr-a"><button type="button" class="btn small" data-hgo="wishno" data-wid="${w.id}">Desisti</button><button type="button" class="btn small primary" data-hgo="wishyes" data-wid="${w.id}">Ainda quero</button></div></section>`;
+  }
   function wrapCard(t0, N0, v) {
     const F = shiftMonth(N0, -1);
     if (state.settings.wrapSeen === F || days(v.payday, t0) > 10) return "";
@@ -5892,11 +5947,15 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     const head = v.left < 0 ? `Passou ${fmt(-v.left)} do que tinha para o mês` : diff >= 0 ? `${fmt(diff)} abaixo do ritmo` : `${fmt(-diff)} acima do ritmo`;
     const tip = v.left < 0 ? "Daqui até o salário, o que sair do débito aumenta o vermelho." : diff >= 0 ? `Dá pra gastar até <b>${fmt(per)}</b> por dia até o salário (${ddmm(v.next)}).` : `Segura <b>${hold} ${hold === 1 ? "dia" : "dias"}</b> sem gastar no débito para voltar ao ritmo, ou gaste até <b>${fmt(per)}</b> por dia até o salário.`;
     const w = (x) => Math.max(0, Math.min(100, x / pool * 100)).toFixed(1);
+    // mesmo ponto do mês anterior (mesmo número de dias depois do salário): só comparação
+    let cmpP = ""; { const vp = monthView(shiftMonth(v.N, -1)); if (vp.income.length) { const cut = new Date(vp.payday); cut.setDate(cut.getDate() + el - 1);
+      const sp = vp.daily.filter(i => itemDate(i, vp.N) <= cut).reduce((a, i) => a + mine(i), 0);
+      if (sp > 0) { const d = spent - sp, pc = Math.round(Math.abs(d) / sp * 100); cmpP = `<p class="pc-cmp ${Math.abs(d) < 100 ? "" : d < 0 ? "dn" : "up"}">Mês passado, até ${ddmm(cut)}, foram <b class="num">${fmt(sp)}</b>. ${Math.abs(d) < 100 ? "Agora você está no mesmo ritmo." : `Agora são <b class="num">${fmt(Math.abs(d))}</b> ${d < 0 ? "a menos" : "a mais"} (${d < 0 ? "−" : "+"}${pc}%).`}</p>`; } } }
     return `<section class="hm-pace ${st}" data-hgo="dcats"><div class="h"><b>Ritmo do mês</b><span>dia ${el} de ${total}</span></div>
       <div class="pc-head">${head}</div>
       <div class="pc-bar" role="img" aria-label="Gastou ${fmt(spent)} de ${fmt(pool)}; o ritmo hoje é ${fmt(ideal)}"><i style="width:${w(spent)}%"></i><s style="left:${w(ideal)}%"></s></div>
       <div class="pc-leg"><span>gastou <b class="num">${fmt(spent)}</b></span><span>ritmo hoje <b class="num">${fmt(ideal)}</b></span><span>do mês <b class="num">${kfmt(pool)}</b></span></div>
-      <p class="hm-tip">${tip}</p></section>`;
+      <p class="hm-tip">${tip}</p>${cmpP}</section>`;
   }
   function renderHome() {
     if (!store) { $("viewHome").innerHTML = ""; return; }
@@ -5939,6 +5998,8 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
       }
     }
     if (link() && syncSum && syncSum.n) alerts.push(["sync", "warn", `${syncSum.n} ${syncSum.n === 1 ? "lançamento não bate" : "lançamentos não batem"} com o app de ${P()}`]);
+    { const sp = catSpent(v); Object.keys(catLimits()).map(c => [c, limitInfo(c, sp[c] || 0)]).filter(([, li]) => li && li.st !== "ok").sort((a, b) => b[1].pc - a[1].pc)
+      .forEach(([c, li]) => alerts.push(["dcats", li.st, li.st === "bad" ? `${c} passou do limite: ${fmt(li.spent)} de ${fmt(li.L)}` : `${c} em ${Math.round(li.pc)}% do limite · ainda cabem ${fmt(li.L - li.spent)}`])); }
     if (nRev) alerts.push(["review", "bad", `${nRev} ${nRev === 1 ? "lançamento" : "lançamentos"} para revisar`]);
     const nUc = uncatGroups().length; if (nUc) alerts.push(["cats", "warn", `${nUc} ${nUc === 1 ? "gasto sem categoria" : "gastos sem categoria"} · toque para escolher`]);
     const worst = (dg.out || []).find(o => o.st === "bad") || (dg.out || []).find(o => o.st === "warn"); if (worst) alerts.push(["plan", worst.st, worst.t]);
@@ -5956,6 +6017,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
       </section>
       <div class="hm-qa"><button type="button" data-hgo="add"><i>${ico("mais")}</i>Lançar</button><button type="button" data-hgo="buy"><i>${ico("busca")}</i>Posso comprar?</button><button type="button" data-hgo="plan"><i>${ico("conta")}</i>Planejamento</button><button type="button" data-hgo="recon"><i>${ico("fatura")}</i>Conferir fatura</button></div>
       ${wrapCard(t0, N0, v)}
+      ${wishCard(t0)}
       ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 4).map(([k, st, t]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span>${esc(t)}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
       ${paceCard(t0, v)}
       <section class="hm-week"><div class="h"><b>Esta semana</b><span><b class="num">${fmt(wk)}</b> de ${kfmt(perDay * 7)}</span></div>
@@ -5989,12 +6051,20 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     };
     const opts = [1, 3, 6, 10].map(n => [n, ans(n)]), best = opts.find(([, a]) => a.ok), cur = ans(buyN);
     $("buyOut").innerHTML = (buyN !== 1 ? `<div class="buy-ans ${opts[0][1].ok ? "y" : "n"}"><b>${opts[0][1].t}</b><small>${opts[0][1].d}</small></div>` : "") + `<div class="buy-ans ${cur.ok ? "y" : "n"}"><b>${cur.t}</b><small>${cur.d}</small></div>` +
-      `<div class="buy-opt"><span>Melhor opção</span><b>${best ? (best[0] === 1 ? "à vista" : `${best[0]}x`) : "esperar ou juntar antes"}</b></div><button type="button" class="buy-opt linkrow" id="buyPlan"><span>Análise completa</span><b>abrir em Planejar ›</b></button>`;
+      `<div class="buy-opt"><span>Melhor opção</span><b>${best ? (best[0] === 1 ? "à vista" : `${best[0]}x`) : "esperar ou juntar antes"}</b></div><button type="button" class="buy-opt linkrow" id="buyPlan"><span>Análise completa</span><b>abrir em Planejar ›</b></button>
+      <div class="buy-wait"><button type="button" class="btn" id="buyWait">Decidir amanhã</button><small>Amanhã o app pergunta de novo se você ainda quer.</small></div>`;
   }
-  function openBuy() { buyN = 1; $("buyVal").value = ""; renderBuy(); $("buyDlg").showModal(); setTimeout(() => $("buyVal").focus(), 60); }
+  function openBuy(pre) { buyN = pre && pre.n || 1; $("buyVal").value = pre ? toInput(pre.v) : ""; $("buyDesc").value = pre && pre.desc || ""; renderBuy(); $("buyDlg").showModal(); setTimeout(() => $("buyVal").focus(), 60); }
   $("buyVal").addEventListener("input", renderBuy);
   $("buyN").addEventListener("click", (e) => { const b = e.target.closest("[data-bn]"); if (!b) return; buyN = +b.dataset.bn; renderBuy(); });
   $("buyClose").addEventListener("click", () => $("buyDlg").close());
+  $("buyOut").addEventListener("click", async (e) => {
+    if (!e.target.closest("#buyWait") || !store) return;
+    const v = parseAmount($("buyVal").value); if (!(v > 0)) return;
+    const w = { id: newId(), desc: $("buyDesc").value.trim(), v, n: buyN, d: isoOf(today0()) };
+    await store.putSettings({ ...state.settings, wishes: [...(state.settings.wishes || []), w].slice(-10) });
+    $("buyDlg").close(); toast("Combinado. Amanhã eu te pergunto de novo.");
+  });
   $("buyOut").addEventListener("click", (e) => { if (!e.target.closest("#buyPlan")) return; const val = $("buyVal").value; $("buyDlg").close(); setView("plan"); setTimeout(() => { $("plPrice").value = val; if (buyN > 1) $("plMaxN").value = String(buyN); $("plDesc").focus(); }, 80); });
   $("viewHome").addEventListener("click", (e) => {
     const n = e.target.closest("[data-hnew]"); if (n) { form.kind = n.dataset.hnew; form.vault = null; openForm(); return; }
@@ -6014,6 +6084,12 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     if (k === "review") { renderReviewList(); return $("revDlg").showModal(); }
     if (k === "log") return openLog();
     if (k === "buy") return openBuy();
+    if (k === "wishyes" || k === "wishno") {
+      const ws = state.settings.wishes || [], w = ws.find(x => x.id === g.dataset.wid); if (!w || !store) return;
+      store.putSettings({ ...state.settings, wishes: ws.filter(x => x !== w) });
+      if (k === "wishyes") return openBuy(w);
+      return toast(`Boa! ${fmt(w.v)} continuam com você.`);
+    }
     if (k === "recon") return $("reconBtn").click();
     if (k === "partner") return $("tabPartner").click();
     if (k === "sync") { $("tabPartner").click(); return setTimeout(() => $("hSync").scrollIntoView({ behavior: "smooth", block: "start" }), 150); }

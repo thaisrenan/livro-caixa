@@ -2003,6 +2003,20 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
   html .lk-info + .lk-pin .lock-safe { grid-column: 1 / -1 !important; justify-self: center !important; margin: 4px 0 0 !important; }
 }
 :root[data-theme="dark"] .tick[aria-checked="true"]:not(.bankc .tick) { color: #06281b; }
+/* configurações: menu em lista */
+.set-menu { display: grid; gap: 18px; margin-top: 4px; }
+.sm-g { display: grid; background: var(--sheet-2); border-radius: 20px; overflow: hidden; }
+.sm-g h4 { margin: 0; padding: 12px 16px 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sm-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; transition: background .15s; }
+.sm-row + .sm-row { border-top: 1px solid var(--line); }
+.sm-row:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); } .sm-row:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.sm-row > i { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+.sm-row > i .i { width: 18px; height: 18px; }
+.sm-row > span { flex: 1; min-width: 0; display: grid; gap: 1px; } .sm-row b { font-weight: 700; font-size: var(--fs-md); }
+.sm-row small { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-row em { font-style: normal; color: var(--muted); font-size: 1.3rem; }
+#settings .set-sec[data-sp] { border-top: 0; padding-top: 4px; } #settings .set-sec[data-sp] > h3 { display: none; }
+#settings .panel-head { gap: 10px; } .sm-back { white-space: nowrap; flex: none; padding-inline: 12px !important; } #settings .panel-head h2 { flex: 1; min-width: 0; } #settings .panel-head:has(.sm-back:not([hidden])) h2 { font-size: 1.05rem; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #setClose { flex: none; }
 </style>
 </head>
 <body>
@@ -2353,9 +2367,13 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
 
 <dialog id="settings" class="box" aria-labelledby="setTitle">
   <div class="rep">
-    <div class="panel-head"><h2 id="setTitle">Configurações</h2><button class="icon-btn" id="setClose" type="button">Fechar</button></div>
-    <p class="where" id="vaultTag"></p>
-    <section class="set-sec"><h3>Aparência</h3>
+    <div class="panel-head"><button class="icon-btn sm-back" id="setBack" type="button" hidden>‹ Voltar</button><h2 id="setTitle">Configurações</h2><button class="icon-btn" id="setClose" type="button">Fechar</button></div>
+    <nav class="set-menu" id="setMenu" aria-label="Opções">
+      <div class="sm-g"><h4>Você</h4><button type="button" class="sm-row" id="pfOpen"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i><span><b>Meu perfil</b><small id=pfSummary>Salário, cartões e divisão</small></span><em aria-hidden="true">›</em></button><button type="button" class="sm-row" id="catOpen"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 12 20 3 11V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></i><span><b>Categorias</b><small>Renomear as categorias dos gastos</small></span><em aria-hidden="true">›</em></button></div>
+      <div class="sm-g"><h4>App</h4><button type="button" class="sm-row" data-go="ap"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/></svg></i><span><b>Aparência</b><small>Tema, cor do cartão e fundo</small></span><em aria-hidden="true">›</em></button><button type="button" class="sm-row" data-go="data"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></i><span><b>Dados e histórico</b><small>Revisar, histórico e backup</small></span><em aria-hidden="true">›</em></button><button type="button" class="sm-row" data-go="inst"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></i><span><b>Instalar no celular</b><small>Usar como aplicativo</small></span><em aria-hidden="true">›</em></button></div>
+      <div class="sm-g"><h4>Acesso</h4><button type="button" class="sm-row" data-go="dev"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></i><span><b>Conectar outro aparelho</b><small>Código QR, link e recuperação</small></span><em aria-hidden="true">›</em></button><button type="button" class="sm-row" data-go="acc"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2 2"/></svg></i><span><b>Entrar com nome e PIN</b><small>Seu nome para entrar em aparelho novo</small></span><em aria-hidden="true">›</em></button><button type="button" class="sm-row" data-go="sec"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></i><span><b>Segurança</b><small>Bloquear, trocar PIN e sincronizar</small></span><em aria-hidden="true">›</em></button></div>
+    </nav>
+    <section class="set-sec" data-sp="ap" hidden><h3>Aparência</h3>
       <div class="seg" id="themeSeg" role="group" aria-label="Tema"><button type="button" data-th="auto">Automático</button><button type="button" data-th="light">Claro</button><button type="button" data-th="dark">Escuro</button></div>
       <p class="hint">Automático segue o tema do celular.</p>
       <h4 class="ap-h">Cor do cartão</h4>
@@ -2364,40 +2382,33 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
       <div class="swatches pal bgs" id="bgSeg" role="group" aria-label="Fundo do app"><button type="button" data-bgc="padrao" style="--sw:#f4f3fa" aria-label="Padrão"><i></i><span>Padrão</span></button><button type="button" data-bgc="branco" style="--sw:#ffffff" aria-label="Branco"><i></i><span>Branco</span></button><button type="button" data-bgc="gelo" style="--sw:#f1f3f6" aria-label="Gelo"><i></i><span>Gelo</span></button><button type="button" data-bgc="areia" style="--sw:#f7f2ec" aria-label="Areia"><i></i><span>Areia</span></button><button type="button" data-bgc="salvia" style="--sw:#eff4f0" aria-label="Sálvia"><i></i><span>Sálvia</span></button><button type="button" data-bgc="rosa" style="--sw:#fbf1f5" aria-label="Rosa"><i></i><span>Rosa</span></button><button type="button" data-bgc="azul" style="--sw:#eef3fa" aria-label="Azul"><i></i><span>Azul</span></button><button type="button" data-bgc="lavanda" style="--sw:#f1edfc" aria-label="Lavanda"><i></i><span>Lavanda</span></button></div>
       <p class="hint">No tema escuro, o fundo vira um tom escuro da cor escolhida. Vale só neste aparelho e muda na hora.</p>
     </section>
-    <section class="set-sec">
-      <h3>Categorias</h3>
-      <p class="hint">Mude o nome das categorias dos gastos quando quiser.</p>
-      <div class="row"><button class="btn" id="catOpen" type="button">Renomear categorias</button></div>
-    </section>
-    <section class="set-sec">
-      <h3>Conectar outro aparelho</h3>
-      <p class="hint">No celular, aponte a câmera para o código. No computador, copie o link e abra no navegador. Quem tiver esse código ou link acessa seus dados, então não mande para ninguém.</p>
-      <div class="qr" id="qr"></div>
-      <div class="row"><button class="btn" id="copyLink" type="button">Copiar link</button><button class="btn" id="showRec" type="button">Ver código de recuperação</button></div>
-      <code class="recovery" id="recShow" hidden></code>
-    </section>
-    <section class="set-sec">
-      <h3>Entrar com nome e PIN</h3>
-      <p class="hint" id="accHint"></p>
-      <div class="row"><input id="accName" class="lock-text" style="flex:1" autocomplete="off" autocapitalize="none" placeholder="Ex.: thais" aria-label="Seu nome no app"><button class="btn" id="accSave" type="button">Salvar</button></div>
-    </section>
-    <section class="set-sec">
-      <h3>Instalar no celular</h3>
-      <p class="hint"><b>iPhone:</b> no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. <b>Android:</b> no Chrome, toque no menu ⋮ e depois em “Instalar app”.</p>
-    </section>
-    <section class="set-sec">
-      <h3>Backup</h3>
+    <section class="set-sec" data-sp="data" hidden>
+      <h3>Dados e histórico</h3>
+      <div class="row"><button class="btn" id="revOpen" type="button">Revisar lançamentos e datas</button><button class="btn" id="logOpen" type="button">Histórico de movimentações</button></div>
+      <h4 class="ap-h">Backup</h4>
       <p class="hint">Um arquivo com todos os lançamentos, sem criptografia. Guarde num lugar seguro.</p>
       <div class="row"><button class="btn" id="exportJson" type="button">Baixar backup</button><button class="btn" id="importJson" type="button">Restaurar backup</button></div>
       <input type="file" id="jsonInput" accept=".json,application/json">
       <div class="importbox" id="backupBox" hidden></div>
     </section>
-    <section class="set-sec">
-      <h3>Meu perfil</h3>
-      <p class="hint" id="pfSummary"></p>
-      <div class="row"><button class="btn" id="pfOpen" type="button">Editar salário, cartões e divisão</button><button class="btn" id="revOpen" type="button">Revisar lançamentos e datas</button><button class="btn" id="logOpen" type="button">Histórico de movimentações</button></div>
+    <section class="set-sec" data-sp="inst" hidden>
+      <h3>Instalar no celular</h3>
+      <p class="hint"><b>iPhone:</b> no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. <b>Android:</b> no Chrome, toque no menu ⋮ e depois em “Instalar app”.</p>
     </section>
-    <section class="set-sec">
+    <section class="set-sec" data-sp="dev" hidden>
+      <h3>Conectar aparelho</h3>
+      <p class="where" id="vaultTag"></p>
+      <p class="hint">No celular, aponte a câmera para o código. No computador, copie o link e abra no navegador. Quem tiver esse código ou link acessa seus dados, então não mande para ninguém.</p>
+      <div class="qr" id="qr"></div>
+      <div class="row"><button class="btn" id="copyLink" type="button">Copiar link</button><button class="btn" id="showRec" type="button">Ver código de recuperação</button></div>
+      <code class="recovery" id="recShow" hidden></code>
+    </section>
+    <section class="set-sec" data-sp="acc" hidden>
+      <h3>Entrar com nome e PIN</h3>
+      <p class="hint" id="accHint"></p>
+      <div class="row"><input id="accName" class="lock-text" style="flex:1" autocomplete="off" autocapitalize="none" placeholder="Ex.: thais" aria-label="Seu nome no app"><button class="btn" id="accSave" type="button">Salvar</button></div>
+    </section>
+    <section class="set-sec" data-sp="sec" hidden>
       <h3>Segurança</h3>
       <div class="row"><button class="btn" id="lockNow" type="button">Bloquear agora</button><button class="btn" id="changePin" type="button">Trocar PIN</button><button class="btn" id="syncNow" type="button">Sincronizar agora</button></div>
       <div class="row"><button class="btn danger" id="disconnect" type="button">Desconectar este aparelho</button></div>
@@ -5964,6 +5975,17 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     catch (e) { $("qr").hidden = true; }
   });
   $("setClose").addEventListener("click", () => $("settings").close());
+  // menu das configurações: lista curta; cada opção abre a própria tela, com Voltar
+  function setPage(k) {
+    $("setMenu").hidden = !!k; $("setBack").hidden = !k;
+    let t = "Configurações";
+    document.querySelectorAll("#settings [data-sp]").forEach(el => { const on = el.dataset.sp === k; el.hidden = !on; if (on) t = el.querySelector("h3").textContent; });
+    $("setTitle").textContent = t; $("appVersion").hidden = !!k;
+    const r = $("settings").querySelector(".rep"); if (r) r.scrollTop = 0;
+  }
+  $("setMenu").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) setPage(b.dataset.go); });
+  $("setBack").addEventListener("click", () => setPage(""));
+  $("settings").addEventListener("close", () => setPage(""));
   // ---------- meu perfil (também é o assistente da primeira vez) ----------
   const PF_COLORS = ["#ec7000", "#009ee3", "#8a05be", "#cc092f", "#00a868", "#f5b800", "#5f6a76"];
   const CARD_PAL = ["#ec7000", "#f5b800", "#cc092f", "#e0457b", "#8a05be", "#5b3df5", "#1d4ed8", "#009ee3", "#0e7490", "#00a868", "#4f7a63", "#9a5b3c", "#334155", "#18181b", "#9a7425", "#7a1f3d"];

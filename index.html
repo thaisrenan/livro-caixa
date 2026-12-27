@@ -7,7 +7,8 @@
 <script>
   // tema escolhido (auto, claro ou escuro), aplicado antes da página aparecer
   (function () { try { var t = JSON.parse(localStorage.getItem("lc:theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
-    var a = JSON.parse(localStorage.getItem("lc:accent")); if (a && a !== "roxo") document.documentElement.dataset.accent = a;
+    var a = JSON.parse(localStorage.getItem("lc:accent")); a = { verde: "esmeralda", azul: "marinho", laranja: "terracota" }[a] || a; if (a && a !== "roxo") document.documentElement.dataset.accent = a;
+    var g = JSON.parse(localStorage.getItem("lc:bg")); if (g && g !== "padrao") document.documentElement.dataset.bg = g;
     if (JSON.parse(localStorage.getItem("lc:privacy"))) document.documentElement.classList.add("privacy"); } catch (e) {} })();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1808,6 +1809,121 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
 .buy-ans.w { background: color-mix(in srgb, #f59e0b 14%, transparent); } .buy-ans.w b { color: #b45309; }
 :root[data-theme="dark"] .buy-ans.w b { color: #fbbf24; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .buy-ans.w b { color: #fbbf24; } }
 .buy-flags { margin: 10px 0 0; padding: 0 0 0 18px; display: grid; gap: 6px; font-size: var(--fs-sm); color: var(--muted); line-height: 1.45; } .buy-flags li::marker { color: #f59e0b; }
+/* ===== cores escolhidas pela pessoa: cor do cartão (topo e destaques) e fundo do app ===== */
+:root { --hero: linear-gradient(160deg,#5b3df5 0%,#4527d6 55%,#3a1fb8 100%); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.72); --hero-chip: rgba(255,255,255,.14); --hero-rule: rgba(255,255,255,.16); --hero-ring: #5ef0d0; --accent: #6d4bff; --grad: linear-gradient(135deg,#7c5cff,#4527d6); --on-grad: #fff; --ring-a: #5ef0d0; --ring-b: #6d4bff; --accent-soft: color-mix(in srgb, #6d4bff 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #a48bff; --accent-soft: color-mix(in srgb, #a48bff 16%, var(--sheet)); --hero: linear-gradient(160deg,#3d27b0,#24166f); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.7); --hero-chip: rgba(255,255,255,.1); --hero-rule: rgba(255,255,255,.14); --hero-ring: #a48bff; } } :root[data-theme="dark"] { --accent: #a48bff; --accent-soft: color-mix(in srgb, #a48bff 16%, var(--sheet)); --hero: linear-gradient(160deg,#3d27b0,#24166f); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.7); --hero-chip: rgba(255,255,255,.1); --hero-rule: rgba(255,255,255,.14); --hero-ring: #a48bff; }
+:root[data-accent="grafite"] { --hero: linear-gradient(160deg,#2c2a35,#15141b); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.72); --hero-chip: rgba(255,255,255,.14); --hero-rule: rgba(255,255,255,.16); --hero-ring: #e5e7eb; --accent: #27272a; --grad: linear-gradient(135deg,#3f3f46,#18181b); --on-grad: #fff; --ring-a: #e5e7eb; --ring-b: #27272a; --accent-soft: color-mix(in srgb, #27272a 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="grafite"]:not([data-theme="light"]) { --accent: #e4e4e7; --accent-soft: color-mix(in srgb, #e4e4e7 16%, var(--sheet)); } } :root[data-accent="grafite"][data-theme="dark"] { --accent: #e4e4e7; --accent-soft: color-mix(in srgb, #e4e4e7 16%, var(--sheet)); }
+:root[data-accent="branco"] { --hero: linear-gradient(170deg,#ffffff,#eeeef2); --hero-ink: #18181b; --hero-mut: color-mix(in srgb, #18181b 62%, transparent); --hero-chip: rgba(255,255,255,.75); --hero-rule: color-mix(in srgb, #18181b 12%, transparent); --hero-ring: #18181b; --accent: #18181b; --grad: linear-gradient(135deg,#27272a,#09090b); --on-grad: #fff; --ring-a: #18181b; --ring-b: #18181b; --accent-soft: color-mix(in srgb, #18181b 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="branco"]:not([data-theme="light"]) { --accent: #f4f4f5; --accent-soft: color-mix(in srgb, #f4f4f5 16%, var(--sheet)); --hero: linear-gradient(165deg,#24232b,#141318); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.7); --hero-chip: rgba(255,255,255,.1); --hero-rule: rgba(255,255,255,.14); --hero-ring: #f4f4f5; } } :root[data-accent="branco"][data-theme="dark"] { --accent: #f4f4f5; --accent-soft: color-mix(in srgb, #f4f4f5 16%, var(--sheet)); --hero: linear-gradient(165deg,#24232b,#141318); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.7); --hero-chip: rgba(255,255,255,.1); --hero-rule: rgba(255,255,255,.14); --hero-ring: #f4f4f5; }
+:root[data-accent="ardosia"] { --hero: linear-gradient(165deg,#3b4a60,#1e293b); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.72); --hero-chip: rgba(255,255,255,.14); --hero-rule: rgba(255,255,255,.16); --hero-ring: #cbd5e1; --accent: #334155; --grad: linear-gradient(135deg,#475569,#1e293b); --on-grad: #fff; --ring-a: #cbd5e1; --ring-b: #334155; --accent-soft: color-mix(in srgb, #334155 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="ardosia"]:not([data-theme="light"]) { --accent: #a5b4c8; --accent-soft: color-mix(in srgb, #a5b4c8 16%, var(--sheet)); } } :root[data-accent="ardosia"][data-theme="dark"] { --accent: #a5b4c8; --accent-soft: color-mix(in srgb, #a5b4c8 16%, var(--sheet)); }
+:root[data-accent="marinho"] { --hero: linear-gradient(160deg,#24418f,#142050); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.72); --hero-chip: rgba(255,255,255,.14); --hero-rule: rgba(255,255,255,.16); --hero-ring: #93c5fd; --accent: #1d4ed8; --grad: linear-gradient(135deg,#3b62d6,#1e3a8a); --on-grad: #fff; --ring-a: #93c5fd; --ring-b: #1d4ed8; --accent-soft: color-mix(in srgb, #1d4ed8 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="marinho"]:not([data-theme="light"]) { --accent: #93b4ff; --accent-soft: color-mix(in srgb, #93b4ff 16%, var(--sheet)); } } :root[data-accent="marinho"][data-theme="dark"] { --accent: #93b4ff; --accent-soft: color-mix(in srgb, #93b4ff 16%, var(--sheet)); }
+:root[data-accent="petroleo"] { --hero: linear-gradient(160deg,#0e6e8c,#0a4f66 60%,#073446); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.72); --hero-chip: rgba(255,255,255,.14); --hero-rule: rgba(255,255,255,.16); --hero-ring: #7dd3fc; --accent: #0e6e8c; --grad: linear-gradient(135deg,#1592b8,#0a4f66); --on-grad: #fff; --ring-a: #7dd3fc; --ring-b: #0e6e8c; --accent-soft: color-mix(in srgb, #0e6e8c 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="petroleo"]:not([data-theme="light"]) { --accent: #67c7e3; --accent-soft: color-mix(in srgb, #67c7e3 16%, var(--sheet)); } } :root[data-accent="petroleo"][data-theme="dark"] { --accent: #67c7e3; --accent-soft: color-mix(in srgb, #67c7e3 16%, var(--sheet)); }
+:root[data-accent="salvia"] { --hero: linear-gradient(170deg,#e9f0eb,#d8e5db); --hero-ink: #1f2d25; --hero-mut: color-mix(in srgb, #1f2d25 62%, transparent); --hero-chip: rgba(255,255,255,.75); --hero-rule: color-mix(in srgb, #1f2d25 12%, transparent); --hero-ring: #4f7a63; --accent: #4f7a63; --grad: linear-gradient(135deg,#5f8a72,#3f6652); --on-grad: #fff; --ring-a: #4f7a63; --ring-b: #4f7a63; --accent-soft: color-mix(in srgb, #4f7a63 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="salvia"]:not([data-theme="light"]) { --accent: #9cc7ae; --accent-soft: color-mix(in srgb, #9cc7ae 16%, var(--sheet)); --hero: linear-gradient(165deg,#25332c,#151d19); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.7); --hero-chip: rgba(255,255,255,.1); --hero-rule: rgba(255,255,255,.14); --hero-ring: #9cc7ae; } } :root[data-accent="salvia"][data-theme="dark"] { --accent: #9cc7ae; --accent-soft: color-mix(in srgb, #9cc7ae 16%, var(--sheet)); --hero: linear-gradient(165deg,#25332c,#151d19); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.7); --hero-chip: rgba(255,255,255,.1); --hero-rule: rgba(255,255,255,.14); --hero-ring: #9cc7ae; }
+:root[data-accent="esmeralda"] { --hero: linear-gradient(160deg,#0f9f6e,#0b7a55 60%,#06402e); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.72); --hero-chip: rgba(255,255,255,.14); --hero-rule: rgba(255,255,255,.16); --hero-ring: #a7f3d0; --accent: #047857; --grad: linear-gradient(135deg,#10b981,#0b7a55); --on-grad: #fff; --ring-a: #a7f3d0; --ring-b: #047857; --accent-soft: color-mix(in srgb, #047857 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="esmeralda"]:not([data-theme="light"]) { --accent: #34d399; --accent-soft: color-mix(in srgb, #34d399 16%, var(--sheet)); } } :root[data-accent="esmeralda"][data-theme="dark"] { --accent: #34d399; --accent-soft: color-mix(in srgb, #34d399 16%, var(--sheet)); }
+:root[data-accent="areia"] { --hero: linear-gradient(170deg,#f6efe6,#e8dccd); --hero-ink: #2b2420; --hero-mut: color-mix(in srgb, #2b2420 62%, transparent); --hero-chip: rgba(255,255,255,.75); --hero-rule: color-mix(in srgb, #2b2420 12%, transparent); --hero-ring: #9a5b3c; --accent: #9a5b3c; --grad: linear-gradient(135deg,#a8694a,#6e3f28); --on-grad: #fff; --ring-a: #9a5b3c; --ring-b: #9a5b3c; --accent-soft: color-mix(in srgb, #9a5b3c 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="areia"]:not([data-theme="light"]) { --accent: #e2b08f; --accent-soft: color-mix(in srgb, #e2b08f 16%, var(--sheet)); --hero: linear-gradient(165deg,#2e2620,#1b1612); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.7); --hero-chip: rgba(255,255,255,.1); --hero-rule: rgba(255,255,255,.14); --hero-ring: #e2b08f; } } :root[data-accent="areia"][data-theme="dark"] { --accent: #e2b08f; --accent-soft: color-mix(in srgb, #e2b08f 16%, var(--sheet)); --hero: linear-gradient(165deg,#2e2620,#1b1612); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.7); --hero-chip: rgba(255,255,255,.1); --hero-rule: rgba(255,255,255,.14); --hero-ring: #e2b08f; }
+:root[data-accent="terracota"] { --hero: linear-gradient(160deg,#b4583a,#7f3822); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.72); --hero-chip: rgba(255,255,255,.14); --hero-rule: rgba(255,255,255,.16); --hero-ring: #ffd2bf; --accent: #b0603f; --grad: linear-gradient(135deg,#c8704f,#8c3f27); --on-grad: #fff; --ring-a: #ffd2bf; --ring-b: #b0603f; --accent-soft: color-mix(in srgb, #b0603f 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="terracota"]:not([data-theme="light"]) { --accent: #f0a586; --accent-soft: color-mix(in srgb, #f0a586 16%, var(--sheet)); } } :root[data-accent="terracota"][data-theme="dark"] { --accent: #f0a586; --accent-soft: color-mix(in srgb, #f0a586 16%, var(--sheet)); }
+:root[data-accent="dourado"] { --hero: linear-gradient(160deg,#2e2820,#15120d); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.72); --hero-chip: rgba(255,255,255,.14); --hero-rule: rgba(255,255,255,.16); --hero-ring: #e6c36a; --accent: #9a7425; --grad: linear-gradient(135deg,#c9a24a,#8a6420); --on-grad: #fff; --ring-a: #e6c36a; --ring-b: #9a7425; --accent-soft: color-mix(in srgb, #9a7425 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="dourado"]:not([data-theme="light"]) { --accent: #e6c36a; --accent-soft: color-mix(in srgb, #e6c36a 16%, var(--sheet)); } } :root[data-accent="dourado"][data-theme="dark"] { --accent: #e6c36a; --accent-soft: color-mix(in srgb, #e6c36a 16%, var(--sheet)); }
+:root[data-accent="vinho"] { --hero: linear-gradient(160deg,#7a1f3d,#45102a); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.72); --hero-chip: rgba(255,255,255,.14); --hero-rule: rgba(255,255,255,.16); --hero-ring: #ffc2d6; --accent: #9f1d4b; --grad: linear-gradient(135deg,#a3284f,#5c1230); --on-grad: #fff; --ring-a: #ffc2d6; --ring-b: #9f1d4b; --accent-soft: color-mix(in srgb, #9f1d4b 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="vinho"]:not([data-theme="light"]) { --accent: #f08cb0; --accent-soft: color-mix(in srgb, #f08cb0 16%, var(--sheet)); } } :root[data-accent="vinho"][data-theme="dark"] { --accent: #f08cb0; --accent-soft: color-mix(in srgb, #f08cb0 16%, var(--sheet)); }
+:root[data-accent="rosa"] { --hero: linear-gradient(160deg,#e0729b,#b83a68); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.72); --hero-chip: rgba(255,255,255,.14); --hero-rule: rgba(255,255,255,.16); --hero-ring: #ffe0ec; --accent: #be185d; --grad: linear-gradient(135deg,#ec4899,#be185d); --on-grad: #fff; --ring-a: #ffe0ec; --ring-b: #be185d; --accent-soft: color-mix(in srgb, #be185d 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="rosa"]:not([data-theme="light"]) { --accent: #f472b6; --accent-soft: color-mix(in srgb, #f472b6 16%, var(--sheet)); } } :root[data-accent="rosa"][data-theme="dark"] { --accent: #f472b6; --accent-soft: color-mix(in srgb, #f472b6 16%, var(--sheet)); }
+:root[data-accent="lavanda"] { --hero: linear-gradient(170deg,#f0ebff,#dfd5fb); --hero-ink: #2a1f5c; --hero-mut: color-mix(in srgb, #2a1f5c 62%, transparent); --hero-chip: rgba(255,255,255,.75); --hero-rule: color-mix(in srgb, #2a1f5c 12%, transparent); --hero-ring: #6d4bff; --accent: #6d4bff; --grad: linear-gradient(135deg,#8b6cff,#6d4bff); --on-grad: #fff; --ring-a: #6d4bff; --ring-b: #6d4bff; --accent-soft: color-mix(in srgb, #6d4bff 11%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="lavanda"]:not([data-theme="light"]) { --accent: #b7a3ff; --accent-soft: color-mix(in srgb, #b7a3ff 16%, var(--sheet)); --hero: linear-gradient(165deg,#272048,#17122d); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.7); --hero-chip: rgba(255,255,255,.1); --hero-rule: rgba(255,255,255,.14); --hero-ring: #b7a3ff; } } :root[data-accent="lavanda"][data-theme="dark"] { --accent: #b7a3ff; --accent-soft: color-mix(in srgb, #b7a3ff 16%, var(--sheet)); --hero: linear-gradient(165deg,#272048,#17122d); --hero-ink: #fff; --hero-mut: rgba(255,255,255,.7); --hero-chip: rgba(255,255,255,.1); --hero-rule: rgba(255,255,255,.14); --hero-ring: #b7a3ff; }
+:root[data-bg="branco"] { --paper: #ffffff; } @media (prefers-color-scheme: dark) { :root[data-bg="branco"]:not([data-theme="light"]) { --paper: #0c0c0f; } } :root[data-theme="dark"][data-bg="branco"] { --paper: #0c0c0f; }
+:root[data-bg="gelo"] { --paper: #f1f3f6; } @media (prefers-color-scheme: dark) { :root[data-bg="gelo"]:not([data-theme="light"]) { --paper: #0d1014; } } :root[data-theme="dark"][data-bg="gelo"] { --paper: #0d1014; }
+:root[data-bg="areia"] { --paper: #f7f2ec; } @media (prefers-color-scheme: dark) { :root[data-bg="areia"]:not([data-theme="light"]) { --paper: #13100d; } } :root[data-theme="dark"][data-bg="areia"] { --paper: #13100d; }
+:root[data-bg="salvia"] { --paper: #eff4f0; } @media (prefers-color-scheme: dark) { :root[data-bg="salvia"]:not([data-theme="light"]) { --paper: #0c120f; } } :root[data-theme="dark"][data-bg="salvia"] { --paper: #0c120f; }
+:root[data-bg="rosa"] { --paper: #fbf1f5; } @media (prefers-color-scheme: dark) { :root[data-bg="rosa"]:not([data-theme="light"]) { --paper: #140c10; } } :root[data-theme="dark"][data-bg="rosa"] { --paper: #140c10; }
+:root[data-bg="azul"] { --paper: #eef3fa; } @media (prefers-color-scheme: dark) { :root[data-bg="azul"]:not([data-theme="light"]) { --paper: #0a0f17; } } :root[data-theme="dark"][data-bg="azul"] { --paper: #0a0f17; }
+:root[data-bg="lavanda"] { --paper: #f1edfc; } @media (prefers-color-scheme: dark) { :root[data-bg="lavanda"]:not([data-theme="light"]) { --paper: #0f0c1a; } } :root[data-theme="dark"][data-bg="lavanda"] { --paper: #0f0c1a; }
+:root[data-bg="branco"]:not([data-theme="dark"]) { --sheet-2: #f4f4f6; }
+/* ===== layout com cartão colorido no topo (Início em cartões, como a simulação aprovada) ===== */
+/* faixa do topo no celular: a cor escolhida, com cantos arredondados embaixo */
+body::before { background: var(--hero) !important; height: var(--band-h, 0px) !important; border-radius: 0 0 34px 34px !important; }
+.on-band { --ink: var(--hero-ink) !important; --muted: var(--hero-mut) !important; --rule: var(--hero-rule) !important; --line: var(--hero-rule) !important; --sheet: var(--hero-chip) !important; --sheet-2: var(--hero-chip) !important; --accent: var(--hero-ink) !important; --accent-soft: var(--hero-chip) !important; color: var(--hero-ink); }
+.on-band .iconbtn { background: var(--hero-chip) !important; border-color: transparent !important; color: var(--hero-ink) !important; border-radius: 13px; }
+.on-band .navbtn, .on-band #title { color: var(--hero-ink) !important; }
+@media (min-width: 1000px) { .on-band:is(.hm-band, #hero, .hero) { background: var(--hero) !important; border-radius: 28px !important; padding: 28px 32px !important; box-shadow: 0 18px 40px -24px rgba(20, 10, 60, .45); } }
+.hm-band .hm-ring circle:first-child { stroke: var(--hero-rule); } .hm-band .hm-ring circle:last-of-type { stroke: var(--hero-ring) !important; }
+.hm-band .hm-tt .lbl { color: var(--hero-mut) !important; } .hm-band .hm-tt b { color: var(--hero-ink); }
+/* atalhos: cartão branco flutuando sobre a faixa */
+.home .hm-qa { background: var(--sheet) !important; border-radius: 26px; padding: 16px 8px !important; margin: 6px 0 0 !important; box-shadow: 0 18px 40px -22px rgba(20, 10, 60, .4); position: relative; z-index: 2; gap: 4px !important; display: grid !important; grid-template-columns: repeat(4, 1fr) !important; }
+.home .hm-qa button { display: grid !important; justify-items: center !important; align-content: start; gap: 7px; background: none !important; border: 0 !important; padding: 0 !important; font-size: 11.5px !important; text-align: center !important; color: var(--ink); }
+.home .hm-qa i, .home .hm-qa button:first-child i { width: 48px !important; height: 48px !important; border-radius: 16px !important; background: var(--accent-soft) !important; color: var(--accent) !important; border: 0 !important; box-shadow: none !important; }
+/* duas fichas: contas e quanto pode gastar */
+.hm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.hm-tiles button { position: relative; overflow: hidden; display: grid; gap: 2px; text-align: left; border: 0; border-radius: 22px; padding: 15px; min-height: 104px; font: inherit; cursor: pointer; color: #fff; align-content: end; }
+.hm-tiles button::after { content: ""; position: absolute; right: -22px; bottom: -22px; width: 86px; height: 86px; border-radius: 50%; background: rgba(255, 255, 255, .08); }
+.hm-tiles .t-a { background: linear-gradient(150deg, #2b2938, #16151d); } .hm-tiles .t-a.warn { background: linear-gradient(150deg, #b45309, #8a3d06); }
+.hm-tiles .t-b { background: var(--hero); color: var(--hero-ink); }
+.hm-tiles em { position: absolute; top: 14px; left: 15px; width: 30px; height: 30px; border-radius: 10px; background: rgba(255, 255, 255, .16); display: grid; place-items: center; }
+.hm-tiles .t-b em { background: var(--hero-chip); } .hm-tiles em .i { width: 16px; height: 16px; }
+.hm-tiles span { font-size: 11.5px; opacity: .75; margin-top: 30px; } .hm-tiles b { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+/* avisos com ícone */
+.hm-alerts { display: grid !important; gap: 10px; background: transparent !important; border: 0 !important; margin-top: 16px !important; }
+.hm-alerts button { border: 0 !important; border-radius: 18px !important; padding: 12px 14px !important; background: color-mix(in srgb, var(--warn) 11%, var(--sheet)) !important; font-weight: 600; font-size: var(--fs-sm); line-height: 1.35; box-shadow: none !important; }
+.hm-alerts button.bad { background: color-mix(in srgb, var(--out) 10%, var(--sheet)) !important; } .hm-alerts button.ok { background: color-mix(in srgb, var(--in) 10%, var(--sheet)) !important; }
+.hm-alerts i { width: 34px !important; height: 34px !important; border-radius: 12px !important; display: grid !important; place-items: center; background: color-mix(in srgb, var(--warn) 20%, transparent) !important; box-shadow: none !important; }
+.hm-alerts .bad i { background: color-mix(in srgb, var(--out) 18%, transparent) !important; } .hm-alerts .ok i { background: color-mix(in srgb, var(--in) 18%, transparent) !important; }
+.hm-alerts i::after { content: "!"; font: 800 15px var(--font-body); font-style: normal; color: var(--warn); } .hm-alerts .bad i::after { color: var(--out); } .hm-alerts .ok i::after { content: "✓"; color: var(--in); }
+.hm-alerts .en-go { display: inline !important; color: var(--muted); }
+/* seções em cartões, em qualquer tela */
+.hm-pace, .hm-week, .hm-cats, .hm-last, .hm-wish, .hm-cc, .hm-wrap { background: var(--sheet) !important; border: 0 !important; border-radius: 24px !important; padding: 18px !important; margin-top: 16px !important; box-shadow: 0 10px 30px -22px rgba(30, 20, 80, .45) !important; }
+.hm-pace .h > b::before, .hm-week .h > b::before, .hm-cats .h > b::before, .hm-last .hm-sec h3::before { display: none !important; }
+.hm-pace .h > b, .hm-week .h > b, .hm-cats .h > b, .hm-cc .h > b, .hm-last .hm-sec h3 { font-size: 1.0625rem !important; font-weight: 800; }
+.hm-cc .h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; font-size: var(--fs-sm); color: var(--muted); } .hm-cc .h b { color: var(--ink); font-family: var(--font-display); }
+.hm-last { padding: 18px 8px 8px 18px !important; } .hm-list { margin: 0 !important; }
+/* semana: barras grossas */
+.hm-days { height: 120px !important; gap: 4px !important; } .hm-days i { width: 22px !important; border-radius: 8px !important; justify-self: center; }
+.hm-days i.on, .hm-days .today i { background: var(--grad) !important; }
+/* faturas como cartões */
+.cc-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -18px; padding: 0 18px 4px; scrollbar-width: none; } .cc-row::-webkit-scrollbar { display: none; }
+.cc-card { flex: none; width: min(250px, 78%); height: 142px; border: 0; border-radius: 22px; padding: 16px; color: #fff; text-align: left; font: inherit; cursor: pointer; position: relative; overflow: hidden; scroll-snap-align: start; display: grid; align-content: space-between;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--cc) 88%, #fff), color-mix(in srgb, var(--cc) 82%, #000)); }
+.cc-card::before { content: ""; position: absolute; width: 180px; height: 180px; border-radius: 50%; background: rgba(255, 255, 255, .1); right: -60px; top: -70px; }
+.cc-card small { font-size: 11.5px; opacity: .9; font-weight: 600; position: relative; } .cc-card b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; position: relative; font-family: var(--font-display); }
+.cc-f { display: flex; justify-content: space-between; font-size: 11px; opacity: .9; position: relative; }
+.cc-chip { position: absolute; right: 16px; top: 16px; width: 30px; height: 22px; border-radius: 5px; background: linear-gradient(135deg, #ffe7a8, #d9a940); }
+/* débito: rosca ao lado da lista */
+.hm-cats { display: grid !important; grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; align-items: center; }
+.hm-cats > .h { grid-column: 1 / -1; } .hm-cats .hc-bar { display: none !important; } .hc-donut { grid-row: span 8; width: 104px; height: 104px; transform: rotate(0deg); }
+.hm-cats .hc-row { grid-column: 2; } .hm-cats .hc-line { display: none !important; } .hm-cats .hc-row { padding: 5px 0 !important; border: 0 !important; }
+/* ferramentas em grade */
+.hm-tools { display: grid !important; grid-auto-flow: row !important; grid-auto-columns: auto !important; grid-template-columns: repeat(3, 1fr) !important; gap: 10px; border: 0 !important; margin: 16px 0 0 !important; background: none !important; }
+.hm-tools button { background: var(--sheet) !important; border: 0 !important; border-radius: 18px !important; padding: 14px 6px !important; box-shadow: 0 8px 24px -20px rgba(30, 20, 80, .5); }
+.hm-tools .i { color: var(--accent) !important; }
+@media (min-width: 1000px) { .hm-tools { grid-template-columns: repeat(5, 1fr) !important; } .hm-cc { grid-column: 1 !important; } .home .hm-qa { grid-column: 1 !important; margin-top: 16px !important; } .hm-tiles { grid-column: 2 !important; margin-top: 16px; align-self: stretch; } .hm-last { grid-row: span 5 !important; } }
+@media (min-width: 700px) and (max-width: 999px) { .hm-cc, .hm-tiles { grid-column: 1 / -1 !important; } }
+/* barra de baixo flutuante */
+@media (max-width: 999px) {
+  .tabbar { left: 12px !important; right: 12px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; border-radius: 26px !important; background: var(--sheet) !important; border: 0 !important; box-shadow: 0 14px 34px -14px rgba(20, 10, 60, .4) !important; padding-bottom: 6px !important; }
+  .tabbar::before, .tabbar::after { display: none !important; }
+  .fab { border-radius: 50% !important; box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 0 6px var(--paper) !important; }
+}
+/* ajustes: escolha de cores com nome */
+.swatches.pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px; margin: 8px 0 4px; }
+.swatches.pal button { width: auto; height: auto; border-radius: 14px; background: none; box-shadow: none; display: grid; justify-items: center; gap: 6px; padding: 4px 2px; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.swatches.pal i { width: 46px; height: 46px; border-radius: 15px; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+.swatches.pal button[aria-pressed="true"] { transform: none; box-shadow: none; } .swatches.pal button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--ink); }
+.swatches.pal span { text-align: center; line-height: 1.2; }
+.ap-h { margin: 16px 0 0; font-size: var(--fs-sm); font-weight: 700; }
+@media (max-width: 999px) { .on-band:is(#hero, .hero) { padding-bottom: 26px !important; } }
+.home .hm-qa > button { justify-self: stretch !important; justify-items: center !important; text-align: center !important; }
+.ct-h { margin: 14px 0 2px; font-size: var(--fs-md); font-weight: 800; }
+.ct-list { display: grid; margin: 6px 0 8px; }
+.ct-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.ct-item > span { flex: 1; min-width: 0; display: grid; } .ct-item small { color: var(--muted); font-size: var(--fs-xs, 12px); }
+.ct-item.ed input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--sheet); color: var(--ink); }
+.iconbtn.sm { width: 34px; height: 34px; } .iconbtn.sm .i { width: 16px; height: 16px; }
 </style>
 </head>
 <body>
@@ -2163,13 +2279,16 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     <section class="set-sec"><h3>Aparência</h3>
       <div class="seg" id="themeSeg" role="group" aria-label="Tema"><button type="button" data-th="auto">Automático</button><button type="button" data-th="light">Claro</button><button type="button" data-th="dark">Escuro</button></div>
       <p class="hint">Automático segue o tema do celular.</p>
-      <div class="swatches" id="accentSeg" role="group" aria-label="Cor de destaque">
-        <button type="button" data-ac="roxo" style="--sw:linear-gradient(135deg,#8b5cf6,#6366f1)" aria-label="Roxo"></button>
-        <button type="button" data-ac="verde" style="--sw:linear-gradient(135deg,#10b981,#0d9488)" aria-label="Verde"></button>
-        <button type="button" data-ac="rosa" style="--sw:linear-gradient(135deg,#ec4899,#a855f7)" aria-label="Rosa"></button>
-        <button type="button" data-ac="azul" style="--sw:linear-gradient(135deg,#3b82f6,#4f46e5)" aria-label="Azul"></button>
-        <button type="button" data-ac="laranja" style="--sw:linear-gradient(135deg,#f97316,#e11d48)" aria-label="Laranja"></button>
-      </div>
+      <h4 class="ap-h">Cor do cartão</h4>
+      <div class="swatches pal" id="accentSeg" role="group" aria-label="Cor do cartão"><button type="button" data-ac="roxo" style="--sw:linear-gradient(160deg,#5b3df5 0%,#4527d6 55%,#3a1fb8 100%)" aria-label="Roxo"><i></i><span>Roxo</span></button><button type="button" data-ac="grafite" style="--sw:linear-gradient(160deg,#2c2a35,#15141b)" aria-label="Grafite"><i></i><span>Grafite</span></button><button type="button" data-ac="branco" style="--sw:linear-gradient(170deg,#ffffff,#eeeef2)" aria-label="Branco"><i></i><span>Branco</span></button><button type="button" data-ac="ardosia" style="--sw:linear-gradient(165deg,#3b4a60,#1e293b)" aria-label="Ardósia"><i></i><span>Ardósia</span></button><button type="button" data-ac="marinho" style="--sw:linear-gradient(160deg,#24418f,#142050)" aria-label="Azul-marinho"><i></i><span>Azul-marinho</span></button><button type="button" data-ac="petroleo" style="--sw:linear-gradient(160deg,#0e6e8c,#0a4f66 60%,#073446)" aria-label="Petróleo"><i></i><span>Petróleo</span></button><button type="button" data-ac="salvia" style="--sw:linear-gradient(170deg,#e9f0eb,#d8e5db)" aria-label="Sálvia"><i></i><span>Sálvia</span></button><button type="button" data-ac="esmeralda" style="--sw:linear-gradient(160deg,#0f9f6e,#0b7a55 60%,#06402e)" aria-label="Esmeralda"><i></i><span>Esmeralda</span></button><button type="button" data-ac="areia" style="--sw:linear-gradient(170deg,#f6efe6,#e8dccd)" aria-label="Areia"><i></i><span>Areia</span></button><button type="button" data-ac="terracota" style="--sw:linear-gradient(160deg,#b4583a,#7f3822)" aria-label="Terracota"><i></i><span>Terracota</span></button><button type="button" data-ac="dourado" style="--sw:linear-gradient(160deg,#2e2820,#15120d)" aria-label="Grafite e dourado"><i></i><span>Grafite e dourado</span></button><button type="button" data-ac="vinho" style="--sw:linear-gradient(160deg,#7a1f3d,#45102a)" aria-label="Vinho"><i></i><span>Vinho</span></button><button type="button" data-ac="rosa" style="--sw:linear-gradient(160deg,#e0729b,#b83a68)" aria-label="Rosa"><i></i><span>Rosa</span></button><button type="button" data-ac="lavanda" style="--sw:linear-gradient(170deg,#f0ebff,#dfd5fb)" aria-label="Lavanda"><i></i><span>Lavanda</span></button></div>
+      <h4 class="ap-h">Fundo do app</h4>
+      <div class="swatches pal bgs" id="bgSeg" role="group" aria-label="Fundo do app"><button type="button" data-bgc="padrao" style="--sw:#f4f3fa" aria-label="Padrão"><i></i><span>Padrão</span></button><button type="button" data-bgc="branco" style="--sw:#ffffff" aria-label="Branco"><i></i><span>Branco</span></button><button type="button" data-bgc="gelo" style="--sw:#f1f3f6" aria-label="Gelo"><i></i><span>Gelo</span></button><button type="button" data-bgc="areia" style="--sw:#f7f2ec" aria-label="Areia"><i></i><span>Areia</span></button><button type="button" data-bgc="salvia" style="--sw:#eff4f0" aria-label="Sálvia"><i></i><span>Sálvia</span></button><button type="button" data-bgc="rosa" style="--sw:#fbf1f5" aria-label="Rosa"><i></i><span>Rosa</span></button><button type="button" data-bgc="azul" style="--sw:#eef3fa" aria-label="Azul"><i></i><span>Azul</span></button><button type="button" data-bgc="lavanda" style="--sw:#f1edfc" aria-label="Lavanda"><i></i><span>Lavanda</span></button></div>
+      <p class="hint">Vale só neste aparelho. Muda na hora, e você pode trocar quando quiser.</p>
+    </section>
+    <section class="set-sec">
+      <h3>Categorias</h3>
+      <p class="hint">Mude o nome das categorias dos gastos quando quiser.</p>
+      <div class="row"><button class="btn" id="catOpen" type="button">Renomear categorias</button></div>
     </section>
     <section class="set-sec">
       <h3>Conectar outro aparelho</h3>
@@ -2261,7 +2380,11 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
 
 <dialog id="catDlg" class="box" aria-labelledby="ctTitle">
   <div class="rep">
-    <div class="panel-head"><h2 id="ctTitle">Categorizar gastos</h2><button class="icon-btn" id="ctClose" type="button">Fechar</button></div>
+    <div class="panel-head"><h2 id="ctTitle">Categorias</h2><button class="icon-btn" id="ctClose" type="button">Fechar</button></div>
+    <h3 class="ct-h">Suas categorias</h3>
+    <p class="hint">Toque no lápis para renomear. O novo nome vale para todos os lançamentos, limites e sugestões. Se usar um nome que já existe, as duas viram uma só.</p>
+    <div id="ctList" class="ct-list"></div>
+    <h3 class="ct-h">Sem categoria</h3>
     <p class="hint" id="ctHint"></p>
     <div id="ctOut"></div>
   </div>
@@ -2358,7 +2481,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
   }
   // assinatura: categoria Assinaturas, nome de serviço conhecido ou conta fixa no cartão que se repete
   const SUB_RE = /spotify|netflix|icloud|apple\.com|apple ?one|xbox|game ?pass|microsoft|office 365|amazon ?prime|prime ?video|disney|hbo|\bmax\b|globoplay|deezer|youtube|google ?one|google storage|totalpass|wellhub|gympass|smart ?fit|anthropic|claude|chatgpt|openai|paramount|crunchyroll|star\+|clube livelo|livelo|e-?mail corporativo|escavador|canva|adobe|dropbox|notion|ifood ?club|uber ?one|mubi|apple tv|audible|kindle/i;
-  const isSub = (i) => !instOf(i) && (/assinatura/i.test(i.cat || "") || SUB_RE.test(i.desc || "") || (i.kind === "fixed" && isCard(i) && !!i.group));
+  const isSub = (i) => !instOf(i) && (/assinatura/i.test(i.cat || "") || (!!i.cat && i.cat === catMap("Assinaturas")) || SUB_RE.test(i.desc || "") || (i.kind === "fixed" && isCard(i) && !!i.group));
   // texto da parcela para as listas (só exibição; não muda o lançamento)
   // também reconhece "Fone 2/5" no fim do nome (sem parênteses), mas só para mostrar: os cálculos continuam usando instOf
   const instShow = (i) => { const ip = instOf(i); if (ip) return ip; const m = /\s(\d{1,2})\s*\/\s*(\d{1,2})\s*$/.exec(i.desc || ""); return m && +m[1] >= 1 && +m[2] >= 2 && +m[1] <= +m[2] && +m[2] <= 48 ? [+m[1], +m[2]] : null; };
@@ -3558,7 +3681,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
       const novos = idx.map(k => {
         const l = recon.lines[k], d = lineDate(l), ym = ymOf(d), ip = instOf({ desc: l.desc });
         const desc = cleanInstDesc(l.desc.replace(/^[A-Z0-9]{2,5}\s?\*\s?/, "")) || l.desc;
-        return { id: newId(), kind: "var", desc, amount: l.amount, method: recon.card.method, renan: 0, paid: false, inst: ip ? `${ip[0]}/${ip[1]}` : null, day: d.getDate(), pm: ym !== M ? ym : null, cat: SUB_RE.test(desc) ? "Assinaturas" : window.LivroCaixaImport ? LivroCaixaImport.guessCat(desc) : "Outros" };
+        return { id: newId(), kind: "var", desc, amount: l.amount, method: recon.card.method, renan: 0, paid: false, inst: ip ? `${ip[0]}/${ip[1]}` : null, day: d.getDate(), pm: ym !== M ? ym : null, cat: SUB_RE.test(desc) ? catMap("Assinaturas") : guessC(desc) };
       });
       // parcelada (ex.: 3 de 10): lança esta e as próximas, uma por fatura, na mesma série
       const snap = {}, keepSnap = (ym) => { if (!(ym in snap)) snap[ym] = itemsOf(ym); };
@@ -3923,7 +4046,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     // categorias com limite e sem gasto ainda também aparecem, para mostrar que o limite está livre
     if (src === "all") Object.keys(catLimits()).forEach(c => { if (!by[c] && catLimits()[c] > 0) { cats.push([c, 0]); members[c] = []; } });
     const limRow = (c) => { const li = limitInfo(c, spentMine[c] || 0); return li ? `<span class="cl-lim ${li.st}"><span class="cl-lbar"><i style="width:${Math.min(100, li.pc).toFixed(1)}%"></i></span><small>${li.t}${mine ? "" : " (sua parte)"}</small></span>` : ""; };
-    const limEdit = (c) => { const L = catLimits()[c]; return `<div class="cl-set"><span>Limite por mês</span><div class="field money"><b>R$</b><input inputmode="decimal" placeholder="sem limite" data-climv="${esc(c)}" value="${L ? toInput(L) : ""}" aria-label="Limite por mês para ${esc(c)}"></div><button type="button" class="btn small primary" data-climsave="${esc(c)}">Salvar</button>${L ? `<button type="button" class="linkbtn" data-climdel="${esc(c)}">tirar</button>` : ""}</div>`; };
+    const limEdit = (c) => { const L = catLimits()[c]; return `<div class="cl-set"><span>Limite por mês</span><div class="field money"><b>R$</b><input inputmode="decimal" placeholder="sem limite" data-climv="${esc(c)}" value="${L ? toInput(L) : ""}" aria-label="Limite por mês para ${esc(c)}"></div><button type="button" class="btn small primary" data-climsave="${esc(c)}">Salvar</button>${L ? `<button type="button" class="linkbtn" data-climdel="${esc(c)}">tirar</button>` : ""}${c !== "Outros" ? `<button type="button" class="linkbtn cl-ren" data-catren="${esc(c)}">Renomear</button>` : ""}</div>`; };
     const fixed = all.filter(i => i.kind === "fixed").reduce((a, i) => a + val(i), 0), varb = total - fixed;
     $("catsBox").innerHTML = srcBar + `<div class="fv">
         <div class="fv-bar" role="img" aria-label="Fixos ${pc(fixed)}%, variáveis ${pc(varb)}%"><i style="width:${fixed / total * 100}%"></i><i style="width:${varb / total * 100}%"></i></div>
@@ -3947,7 +4070,21 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
   }
   // categorias para escolher: as que você já usa e as mais comuns
   const BASE_CATS = ["Mercado", "Moradia", "Delivery e restaurantes", "Transporte", "Moto", "Saúde", "Educação", "Lazer", "Assinaturas", "Compras online", "Celular e internet", "Pets", "Beleza", "Presentes", "Roupas", "Outros"];
-  const catOptions = () => [...new Set([...BASE_CATS, ...allItems().filter(i => i.kind !== "in" && i.cat && i.kind !== "invest").map(i => i.cat)])].sort((a, b) => a === "Outros" ? 1 : b === "Outros" ? -1 : a.localeCompare(b, "pt-BR"));
+  // nomes que a pessoa deu às categorias (vale também para as sugestões automáticas)
+  function catMap(c) { const m = (state.settings && state.settings.catRename) || {}; let n = 0; while (c && m[c] && m[c] !== c && n++ < 10) c = m[c]; return c; }
+  const guessC = (d) => catMap(window.LivroCaixaImport ? LivroCaixaImport.guessCat(d) : "Outros");
+  async function renameCat(from, to) {
+    if (!store || !from || !to || from === to) return;
+    for (const ym of Object.keys(state.months)) {
+      const l = itemsOf(ym); if (!l.some(i => i.cat === from)) continue;
+      await save(ym, l.map(i => i.cat === from ? { ...i, cat: to } : i));
+    }
+    const ren = { ...(state.settings.catRename || {}) }; for (const k of Object.keys(ren)) if (ren[k] === from) ren[k] = to; ren[from] = to; delete ren[to];
+    const lim = { ...catLimits() }; if (lim[from] != null) { if (!(lim[to] > 0)) lim[to] = lim[from]; delete lim[from]; }
+    await store.putSettings({ ...state.settings, catRename: ren, catLimits: lim });
+  }
+  const catOptions = () => [...new Set([...BASE_CATS.map(catMap), ...allItems().filter(i => i.kind !== "in" && i.cat && i.kind !== "invest").map(i => i.cat)])].sort((a, b) => a === "Outros" ? 1 : b === "Outros" ? -1 : a.localeCompare(b, "pt-BR"));
+  $("catsBox").addEventListener("click", (e) => { const r = e.target.closest("[data-catren]"); if (r) openCatDlg(r.dataset.catren); });
   $("catsBox").addEventListener("click", async (e) => {
     const sv = e.target.closest("[data-climsave],[data-climdel]"); if (!sv || !store) return;
     const c = sv.dataset.climsave || sv.dataset.climdel, lim = { ...catLimits() };
@@ -3997,7 +4134,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     try {
       const known = {};
       for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) if ((i.kind === "var" || i.kind === "fixed") && i.cat && i.cat !== "Outros") { const k = catKey(i); known[k] = known[k] || {}; known[k][i.cat] = (known[k][i.cat] || 0) + 1; }
-      const pick = (i) => { const m = known[catKey(i)]; if (m) return Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]; const g = window.LivroCaixaImport ? LivroCaixaImport.guessCat(i.desc) : "Outros"; return g && g !== "Outros" ? g : null; };
+      const pick = (i) => { const m = known[catKey(i)]; if (m) return Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]; const g = guessC(i.desc); return g && g !== "Outros" ? g : null; };
       let n = 0;
       for (const ym of Object.keys(state.months)) {
         const l = itemsOf(ym); let ch = false;
@@ -4014,8 +4151,27 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     $("ctOut").innerHTML = gs.map(g => `<div class="ct-row"><div><b>${esc(g.desc)}</b><small>${g.list.length} ${g.list.length === 1 ? "lançamento" : "lançamentos"} · ${fmt(g.tot)}</small></div>
       <select class="catsel" data-ctk="${esc(g.k)}" aria-label="Categoria de ${esc(g.desc)}"><option value="">Escolher…</option>${opts.map(o => `<option>${esc(o)}</option>`).join("")}<option value="Outros">Deixar em Outros</option><option value="__new">+ Nova categoria…</option></select></div>`).join("");
   }
-  function openCatDlg() { renderCatDlg(); $("catDlg").showModal(); }
+  function renderCatList(edit) {
+    const cnt = {}; allItems().forEach(i => { if (i.kind !== "in" && i.kind !== "invest" && i.cat) cnt[i.cat] = (cnt[i.cat] || 0) + 1; });
+    $("ctList").innerHTML = catOptions().filter(c => c !== "Outros").map(c => c === edit
+      ? `<form class="ct-item ed" data-ctren="${esc(c)}"><input value="${esc(c)}" maxlength="40" aria-label="Novo nome para ${esc(c)}" required><button class="btn small primary" type="submit">Salvar</button><button class="linkbtn" type="button" data-ctcancel>cancelar</button></form>`
+      : `<div class="ct-item"><span><b>${esc(c)}</b><small>${cnt[c] ? `${cnt[c]} ${cnt[c] === 1 ? "lançamento" : "lançamentos"}` : "sem lançamentos"}</small></span><button type="button" class="iconbtn sm" data-ctedit="${esc(c)}" aria-label="Renomear ${esc(c)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>`).join("");
+    const inp = $("ctList").querySelector("input"); if (inp) { inp.focus(); inp.select(); }
+  }
+  $("ctList").addEventListener("click", (e) => { const b = e.target.closest("[data-ctedit]"); if (b) renderCatList(b.dataset.ctedit); else if (e.target.closest("[data-ctcancel]")) renderCatList(); });
+  $("ctList").addEventListener("submit", async (e) => {
+    e.preventDefault(); const f = e.target.closest("[data-ctren]"), from = f.dataset.ctren;
+    let to = f.querySelector("input").value.trim().replace(/\s+/g, " "); if (!to) return; to = to[0].toUpperCase() + to.slice(1);
+    if (to === from) return renderCatList();
+    const ex = catOptions().find(c => c.toLowerCase() === to.toLowerCase()); if (ex) to = ex;
+    if (ex && !confirm(`"${ex}" já existe. Juntar "${from}" com "${ex}"?`)) return;
+    f.querySelectorAll("input,button").forEach(x => x.disabled = true);
+    await renameCat(from, to); toast(ex ? `"${from}" agora faz parte de "${to}".` : `Categoria renomeada para "${to}".`);
+    renderCatList(); renderCatDlg();
+  });
+  function openCatDlg(edit) { renderCatDlg(); renderCatList(edit); $("catDlg").showModal(); }
   $("ctClose").addEventListener("click", () => $("catDlg").close());
+  $("catOpen").addEventListener("click", () => openCatDlg());
   $("ctOut").addEventListener("change", async (e) => {
     const sel = e.target.closest("[data-ctk]"); if (!sel || !sel.value) return;
     let cat = sel.value;
@@ -5163,7 +5319,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
       const dsc = $("fDesc").value.trim();
       if (!form.catTouched) {
         const prevC = dsc && allItems().filter(i => i.desc.trim().toLowerCase() === dsc.toLowerCase() && i.cat && i.kind !== "in").pop();
-        const g = prevC ? prevC.cat : dsc && window.LivroCaixaImport ? LivroCaixaImport.guessCat(dsc) : null;
+        const g = prevC ? prevC.cat : dsc && window.LivroCaixaImport ? guessC(dsc) : null;
         form.cat = g && g !== "Outros" ? g : null;
       }
       const opts = catOptions(), full = form.cat && !opts.includes(form.cat) ? [form.cat, ...opts] : opts;
@@ -5508,7 +5664,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
         }
         toast([more ? `alterada em mais ${more} ${more === 1 ? "mês" : "meses"}` : "", added ? `lançada em mais ${added} ${added === 1 ? "mês" : "meses"}` : ""].filter(Boolean).join(" e ").replace(/^./, c => c.toUpperCase()) || "Alteração salva.");
       } else {
-        base.cat = kind === "in" ? "Salário" : form.cat || (window.LivroCaixaImport ? LivroCaixaImport.guessCat(desc) : "Outros");
+        base.cat = kind === "in" ? "Salário" : form.cat || guessC(desc);
         const n = onCard && kind === "var" ? Math.max(1, Math.min(48, parseInt($("fInst").value, 10) || 1)) : 1;
         // conta: repete o mesmo valor nos meses seguintes, sem virar parcela
         const reps = kind === "fixed" || kind === "in" || (kind === "var" && !onCard) ? Math.max(1, Math.min(60, parseInt($("fRepeat").value, 10) || 1)) : 1;
@@ -5596,12 +5752,20 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
   const lsSet = (k, v) => { try { localStorage.setItem("lc:" + k, JSON.stringify(v)); } catch (e) {} };
   function applyAccent(a) {
     if (a) lsSet("accent", a);
-    const cur = lsGet("accent", "roxo");
+    let cur = lsGet("accent", "roxo"); cur = { verde: "esmeralda", azul: "marinho", laranja: "terracota" }[cur] || cur;
     if (cur === "roxo") delete document.documentElement.dataset.accent; else document.documentElement.dataset.accent = cur;
     document.querySelectorAll("#accentSeg [data-ac]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ac === cur)));
   }
-  $("accentSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-ac]"); if (b) applyAccent(b.dataset.ac); });
+  $("accentSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-ac]"); if (b) { applyAccent(b.dataset.ac); band(); } });
   applyAccent();
+  function applyBg(g) {
+    if (g) lsSet("bg", g);
+    const cur = lsGet("bg", "padrao");
+    if (cur === "padrao") delete document.documentElement.dataset.bg; else document.documentElement.dataset.bg = cur;
+    document.querySelectorAll("#bgSeg [data-bgc]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.bgc === cur)));
+  }
+  $("bgSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-bgc]"); if (b) applyBg(b.dataset.bgc); });
+  applyBg();
   function applyPrivacy(on) {
     if (on != null) lsSet("privacy", on);
     const v = !!lsGet("privacy", false);
@@ -5880,9 +6044,9 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
       document.querySelector(".top").classList.add("on-band"); $("syncState").classList.add("on-band");
       // na aba Anos, os botões do ano e a retrospectiva também ficam sobre a faixa
       if (hero && hero.parentElement === v) for (const c of v.children) { if (c === hero) break; c.classList.add("on-band"); }
-      const quick = state.view === "home" && v.querySelector(".hm-quick"); if (quick) quick.classList.add("on-band");
-      const last = quick || hero || $("syncState");
-      bottom = last.getBoundingClientRect().bottom + scrollY + (hero || quick ? 2 : 12);
+      const qa = state.view === "home" && v.querySelector(".hm-qa");
+      const last = hero || $("syncState");
+      bottom = qa ? qa.getBoundingClientRect().top + scrollY + qa.offsetHeight * 0.5 : last.getBoundingClientRect().bottom + scrollY + (hero ? 0 : 12);
     }
     document.body.style.setProperty("--band-h", Math.round(bottom) + "px");
   }
@@ -5908,6 +6072,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     casa: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
     bag: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
     work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    ok: '<path d="M20 6 9 17l-5-5"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
     calc: '<rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M8.5 7h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5v2.5M8.5 19h.01M12 19h.01"/>'
@@ -5923,6 +6088,19 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
   const spendLimit = (v) => state.settings.spendLimit || Math.max(0, v.totIn - (v.plan || 0));
   // fechamento do mês: nos primeiros dias depois que o mês vira, um resumo do mês que acabou (some ao tocar em Ok)
   // "decidir amanhã": no dia seguinte, pergunta se ainda quer a compra
+  // faturas que ainda vão fechar, como cartões (mesma conta do aviso de fechamento e da aba Cartões)
+  function ccCards(t0) {
+    const mine = (i) => i.amount - (i.renan || 0), out = [];
+    for (const c of cardsList()) {
+      if (!c.closing || c.partner) continue;
+      let cd = new Date(t0.getFullYear(), t0.getMonth(), c.closing); if (cd < t0) cd = new Date(t0.getFullYear(), t0.getMonth() + 1, c.closing);
+      const fN = shiftMonth(`${cd.getFullYear()}-${pad(cd.getMonth() + 1)}`, 1), fv = monthView(fN);
+      const tot = Object.keys(fv.cards).filter(m => cardOf(m) === c).reduce((t, m) => t + fv.cards[m].reduce((a, i) => a + mine(i), 0), 0);
+      const u = cardUse(c), dc = days(t0, cd);
+      out.push(`<button type="button" class="cc-card" data-hgo="close:${fN}" style="--cc:${esc(c.color || "#3f3f46")}"><span class="cc-chip"></span><small>${esc(c.name.replace(/^(fatura|cartão)\s+/i, ""))} · fecha ${dc === 0 ? "hoje" : dc === 1 ? "amanhã" : `dia ${c.closing}`}</small><b class="num">${fmt(tot)}</b><span class="cc-f"><span>${c.due ? `vence dia ${c.due}` : ""}</span><span>${u.limit ? `limite ${Math.round(u.used / u.limit * 100)}%` : ""}</span></span></button>`);
+    }
+    return out.length ? `<section class="hm-cc"><div class="h"><b>Faturas abertas</b><span>${out.length} ${out.length === 1 ? "cartão" : "cartões"}</span></div><div class="cc-row">${out.join("")}</div></section>` : "";
+  }
   function wishCard(t0) {
     const w = (state.settings.wishes || []).find(x => new Date(x.d + "T00:00") < t0); if (!w) return "";
     const dd = days(new Date(w.d + "T00:00"), t0), quando = dd === 1 ? "Ontem" : `Há ${dd} dias`;
@@ -6028,9 +6206,9 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     $("viewHome").innerHTML = `<section class="hm-band${v.left < 0 ? " neg" : ""}">
         <button type="button" class="hm-top" data-hgo="month"><svg class="hm-ring" viewBox="0 0 92 92" aria-hidden="true"><defs><linearGradient id="hmg"><stop offset="0" stop-color="#8b6cff"/><stop offset="1" stop-color="#38d0e0"/></linearGradient></defs><circle cx="46" cy="46" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle cx="46" cy="46" r="${R}" fill="none" stroke="${pct >= 100 ? "#ff6b7a" : "url(#hmg)"}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - rp / 100)).toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="45" text-anchor="middle">${pct}%</text><text x="46" y="60" text-anchor="middle" class="s">gasto</text></svg>
           <span class="hm-tt"><small class="lbl">${v.left >= 0 ? "Sobra até o salário" : "No vermelho até o salário"}</small><b class="num">${v.left >= 0 ? fmt(v.left) : "−" + fmt(-v.left)}</b><small>salário de ${ddmm(v.next)} · ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"}</small></span></button>
-        <div class="hm-kp"><button type="button" data-hgo="bills" class="${open ? "warn" : ""}"><span>Contas de ${ddmm(v.payday)}</span><b class="num">${open ? `${open} · ${kfmt(unpaid)}` : "pagas ✓"}</b></button><button type="button" data-hgo="month"><span>Pode gastar por dia</span><b class="num">${fmt(perDay)}</b></button></div>
       </section>
       <div class="hm-qa"><button type="button" data-hgo="add"><i>${ico("mais")}</i>Lançar</button><button type="button" data-hgo="buy"><i>${ico("busca")}</i>Posso comprar?</button><button type="button" data-hgo="plan"><i>${ico("conta")}</i>Planejamento</button><button type="button" data-hgo="recon"><i>${ico("fatura")}</i>Conferir fatura</button></div>
+      <div class="hm-tiles"><button type="button" data-hgo="bills" class="t-a${open ? " warn" : ""}"><em>${ico(open ? "fatura" : "ok")}</em><span>Contas de ${ddmm(v.payday)}</span><b class="num">${open ? `${open} · ${kfmt(unpaid)}` : "pagas"}</b></button><button type="button" data-hgo="month" class="t-b"><em>${ico("clock")}</em><span>Pode gastar por dia</span><b class="num">${fmt(perDay)}</b></button></div>
       ${wrapCard(t0, N0, v)}
       ${wishCard(t0)}
       ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 4).map(([k, st, t]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span>${esc(t)}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
@@ -6039,11 +6217,13 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
         <div class="hm-days">${perWd.map((x, k) => `<div class="${k === todayIx ? "today" : k > todayIx ? "fut" : ""}"><i class="${x ? "on" : ""}" style="height:${k > todayIx && !x ? 62 : x ? Math.max(6, x / wmax * 62) : 4}px"></i>${wdn[k]}</div>`).join("")}</div>
         <p class="hm-tip">${[cmp != null && wk ? `${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da sua média (${kfmt(Math.round(avg))} por semana)` : "", top ? `mais gasto em <b>${esc(top[0])}</b>` : "nenhum gasto nesta semana ainda", `dá pra gastar <b>${fmt(leftWeek)}</b> até ${days(t0, sun) + 1 > daysLeft ? `o salário (${ddmm(v.next)})` : "domingo"}`].filter(Boolean).join(" · ")}</p>
       </section>
+      ${ccCards(t0)}
       ${(() => { const by = {}; v.daily.forEach(i => { const m = mine(i); if (m > 0) { const c = i.cat || "Outros"; by[c] = (by[c] || 0) + m; } });
         const cs = Object.entries(by).sort((a, b) => b[1] - a[1]), tot = cs.reduce((a, [, x]) => a + x, 0); if (!tot) return "";
         const top = cs.slice(0, 5), rest = cs.slice(5).reduce((a, [, x]) => a + x, 0); if (rest) top.push(["Outras", rest]);
         return `<section class="hm-cats" data-hgo="dcats"><div class="h"><b>Onde vai o débito</b><span><b class="num">${fmt(tot)}</b> desde ${ddmm(v.payday)}</span></div>
           <div class="hc-bar">${top.map(([, x], k) => `<i style="width:${(x / tot * 100).toFixed(1)}%;background:${CAT_COLORS[k % 6]}"></i>`).join("")}</div>
+          <svg class="hc-donut" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--sheet-2)" stroke-width="6"/>${(() => { let acc = 0; return top.map(([, x], k) => { const pc = x / tot * 100, d = `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${CAT_COLORS[k % 6]}" stroke-width="6" stroke-dasharray="${Math.max(0, pc - 0.6).toFixed(2)} ${(100 - pc + 0.6).toFixed(2)}" stroke-dashoffset="${(25 - acc).toFixed(2)}"/>`; acc += pc; return d; }).join(""); })()}</svg>
           ${top.map(([c, x], k) => `<div class="hc-row"><span><b class="dot" style="background:${CAT_COLORS[k % 6]}"></b>${esc(c)}</span><span class="hc-v"><b class="num">${fmt(x)}</b><small>${Math.round(x / tot * 100)}%</small></span><span class="hc-line"><i style="width:${(x / top[0][1] * 100).toFixed(1)}%;background:${CAT_COLORS[k % 6]}"></i></span></div>`).join("")}</section>`; })()}
       <section class="hm-last"><div class="hm-sec"><h3>Últimos</h3><button type="button" class="linkbtn" data-hgo="search">pesquisar</button></div>
       <div class="hm-list hm-scroll">${recent.slice(0, 60).map(({ i, ym, d }) => { const [sc, st] = status(i); return `<button type="button" data-edit="${ym}|${i.id}"><span class="hm-ic">${ico(catIco(i))}</span><span class="hm-tx"><b>${esc(instName(i))}</b><small>${[i.kind === "owe" ? `devo a ${P()}` : i.method ? (cardOf(i.method) ? cardOf(i.method).name : i.method) : "", instLbl(i), +d === +t0 ? "hoje" : days(d, t0) === 1 ? "ontem" : ddmm(d)].filter(Boolean).map(esc).join(" · ")}</small></span><span class="hm-v"><span class="num ${i.kind === "in" ? "pos" : ""}">${i.kind === "in" ? "+" : "−"}${fmt(i.kind === "in" || !mine(i) ? i.amount : mine(i)).replace("R$", "").trim()}</span><em class="${sc}">${st}</em></span></button>`; }).join("") || `<p class="hint" style="padding:8px 16px 14px">Nada lançado ainda.</p>`}</div></section>

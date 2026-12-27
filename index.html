@@ -1986,6 +1986,11 @@ html .lk-info + .lk-pin .lk-quick svg { background: var(--accent) !important; co
 @media (max-width: 359px) { :root[data-accent="aurora"] .hm-band .hm-top { padding: 12px; gap: 10px; } .hm-tt b { font-size: 1.4rem !important; } .hm-ring { width: 64px !important; height: 64px !important; } }
 :root[data-accent="aurora"] .hm-band { padding-bottom: 18px !important; }
 :root[data-accent="aurora"] .home .hm-qa { margin-top: 18px !important; }
+/* anotar gasto pela tela do PIN: formulário na folha escura */
+html .lock-body:has(.lk-qf:not([hidden])) { background: #18171c; display: block; padding: max(26px, env(safe-area-inset-top)) max(22px, calc((100% - 440px) / 2)) max(26px, env(safe-area-inset-bottom)) !important; }
+html .lock:has(.lk-qf:not([hidden])) { background: #18171c !important; }
+html .lock .lk-qf .lk-qh { color: var(--muted); }
+@media (min-width: 700px) { html .lock-body:has(.lk-qf:not([hidden])) { border-radius: 40px; padding: 32px 32px !important; } }
 </style>
 </head>
 <body>

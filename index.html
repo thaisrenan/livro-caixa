@@ -1611,6 +1611,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
 #viewPlan .plan-form .lock-text:focus, #viewPlan .lim-in input:focus { border-bottom-color: var(--accent); }
 #viewPlan #plDesc { font-size: 1.25rem; font-weight: 700; }
 #viewPlan .money { background: transparent; border: 0; border-radius: 0; }
+#viewPlan .plan-form .money b { left: 0; } #viewPlan .plan-form .money .lock-text { padding-left: 28px; }
 .pl-dots { gap: 6px; } .pl-dots i { flex: none; width: 6px; height: 6px; transition: width .3s var(--ease), background .3s; } .pl-dots i.on { width: 22px; }
 #plNeed, .seg#plNeed { background: transparent; border: 0; padding: 0; gap: 18px; justify-content: flex-start; display: flex; }
 #plNeed button { flex: none; background: transparent !important; box-shadow: none !important; border-radius: 0; padding: 6px 0; position: relative; color: var(--muted); }
@@ -3661,6 +3662,14 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
   $("plGo").addEventListener("click", () => runPlan(true));
   // formulário em 3 passos: o que é, quanto custa, como paga
   const PL_T = ["O que você quer comprar?", "Quanto custa?", "Como vai pagar?"];
+  // depois de salvar, o formulário volta em branco para um plano novo (as regras do conselho ficam como estão)
+  const planOutEmpty = $("planOut").innerHTML;
+  function clearPlanForm() {
+    ["plDesc", "plPrice", "plTotal", "plMaxN", "plSplit"].forEach(id => { $(id).value = ""; });
+    $("plNeed").querySelectorAll("[data-need]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.need === "0")));
+    plan.editing = null; plan.last = null; plan.prio = null;
+    $("planOut").innerHTML = planOutEmpty; $("planRes").hidden = true; setPlStep(1);
+  }
   function setPlStep(n) {
     plan.step = n;
     document.querySelectorAll("#viewPlan .pl-step").forEach(el => { el.hidden = +el.dataset.st !== n; });
@@ -3684,7 +3693,7 @@ section[data-mt] .row > .btn, #reconBtn, #cardPdfBtn, #debPdfBtn { background: t
     if (!e.target.closest("#plSave") || !plan.last) return;
     const item = { ...plan.last, prio: plan.prio || "later", id: plan.editing || newId(), at: plan.editing ? (myPlans().find(x => x.id === plan.editing) || {}).at || Date.now() : Date.now() };
     const list = plan.editing ? myPlans().map(x => x.id === plan.editing ? item : x) : [...myPlans(), item];
-    await savePlans(list); plan.editing = item.id;
+    await savePlans(list); clearPlanForm();
     renderMyPlans(); toast(`${item.desc} salvo nos seus planos.`); $("hMyPlans").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   function renderMyPlans() {

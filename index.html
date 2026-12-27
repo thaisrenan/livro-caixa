@@ -1954,7 +1954,7 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
 @media (max-width: 999px) { :root[data-accent="aurora"] .fab { color: #15151a !important; } }
 @media (min-width: 1000px) { :root[data-accent="aurora"] .fab svg.i { color: #15151a; } }
 :root[data-accent="aurora"] .hm-days i.on, :root[data-accent="aurora"] .hm-days .today i { background: linear-gradient(180deg, #e3eaa4, #c4c0ee) !important; }
-:root[data-accent="aurora"][data-theme="dark"] { --paper: #0e0e11; --sheet: #18171c; --sheet-2: #23222a; }
+:root[data-accent="aurora"][data-theme="dark"]:not([data-bg]) { --paper: #0e0e11; } :root[data-accent="aurora"][data-theme="dark"] { --sheet: #18171c; --sheet-2: #23222a; }
 /* ===== tela de entrada: topo em degradê pastel e folha escura embaixo ===== */
 html .lock, html .lock:has(.lk-info) { --paper: #18171c !important; --sheet: rgba(255,255,255,.06) !important; --sheet-2: rgba(255,255,255,.09) !important; --ink: #f4f4f5 !important; --muted: rgba(244,244,245,.58) !important; --rule: rgba(255,255,255,.13) !important; --line: rgba(255,255,255,.08) !important; --accent: #d4e49a !important; --accent-soft: rgba(212,228,154,.14) !important; --lkkey: rgba(255,255,255,.06) !important; --lkkey-b: rgba(255,255,255,.08) !important; --lkkey-a: rgba(212,228,154,.22) !important; color: var(--ink); color-scheme: dark;
   background: linear-gradient(160deg, #e9efb0 0%, #d6e6c8 30%, #cfd3ef 62%, #c4c0ee 100%) !important; display: flex !important; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 !important; }
@@ -1991,6 +1991,18 @@ html .lock-body:has(.lk-qf:not([hidden])) { background: #18171c; display: block;
 html .lock:has(.lk-qf:not([hidden])) { background: #18171c !important; }
 html .lock .lk-qf .lk-qh { color: var(--muted); }
 @media (min-width: 700px) { html .lock-body:has(.lk-qf:not([hidden])) { border-radius: 40px; padding: 32px 32px !important; } }
+/* Aurora: o destaque é claro (pastel/limão), então o texto por cima dele é escuro */
+:root[data-accent="aurora"] :is(.cl-keys .eq, .sn, .ychips button[aria-pressed="true"], .btn.primary, .mp-grid button.on, .nn-ic) { color: #15151a !important; }
+:root[data-accent="aurora"][data-theme="dark"] .mtabs button[aria-selected="true"] em { color: #15151a; }
+:root[data-accent="aurora"][data-theme="dark"] .check input[type="checkbox"]:checked { background: var(--accent); }
+:root[data-accent="aurora"][data-theme="dark"] .check input[type="checkbox"]:checked::after { background: #15151a; }
+#viewPlan .lim-in b { left: 0; } #viewPlan .lim-in input { padding-left: 26px; }
+@media (min-width: 900px) {
+  html .lock-body:has(.lk-info) { width: min(900px, calc(100% - 64px)) !important; grid-template-columns: minmax(0, 1fr) 420px; gap: 72px !important; align-items: center; }
+  html .lk-info + .lk-pin .lock-links { white-space: nowrap; grid-column: 1 / -1; justify-self: center; margin-top: 18px; }
+  html .lk-info + .lk-pin .lock-safe { grid-column: 1 / -1 !important; justify-self: center !important; margin: 4px 0 0 !important; }
+}
+:root[data-theme="dark"] .tick[aria-checked="true"]:not(.bankc .tick) { color: #06281b; }
 </style>
 </head>
 <body>
@@ -2350,7 +2362,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
       <div class="swatches pal" id="accentSeg" role="group" aria-label="Cor do cartão"><button type="button" data-ac="roxo" style="--sw:linear-gradient(160deg,#5b3df5 0%,#4527d6 55%,#3a1fb8 100%)" aria-label="Roxo"><i></i><span>Roxo</span></button><button type="button" data-ac="grafite" style="--sw:linear-gradient(160deg,#2c2a35,#15141b)" aria-label="Grafite"><i></i><span>Grafite</span></button><button type="button" data-ac="branco" style="--sw:linear-gradient(170deg,#ffffff,#eeeef2)" aria-label="Branco"><i></i><span>Branco</span></button><button type="button" data-ac="ardosia" style="--sw:linear-gradient(165deg,#3b4a60,#1e293b)" aria-label="Ardósia"><i></i><span>Ardósia</span></button><button type="button" data-ac="marinho" style="--sw:linear-gradient(160deg,#24418f,#142050)" aria-label="Azul-marinho"><i></i><span>Azul-marinho</span></button><button type="button" data-ac="petroleo" style="--sw:linear-gradient(160deg,#0e6e8c,#0a4f66 60%,#073446)" aria-label="Petróleo"><i></i><span>Petróleo</span></button><button type="button" data-ac="salvia" style="--sw:linear-gradient(170deg,#e9f0eb,#d8e5db)" aria-label="Sálvia"><i></i><span>Sálvia</span></button><button type="button" data-ac="esmeralda" style="--sw:linear-gradient(160deg,#0f9f6e,#0b7a55 60%,#06402e)" aria-label="Esmeralda"><i></i><span>Esmeralda</span></button><button type="button" data-ac="areia" style="--sw:linear-gradient(170deg,#f6efe6,#e8dccd)" aria-label="Areia"><i></i><span>Areia</span></button><button type="button" data-ac="terracota" style="--sw:linear-gradient(160deg,#b4583a,#7f3822)" aria-label="Terracota"><i></i><span>Terracota</span></button><button type="button" data-ac="dourado" style="--sw:linear-gradient(160deg,#2e2820,#15120d)" aria-label="Grafite e dourado"><i></i><span>Grafite e dourado</span></button><button type="button" data-ac="vinho" style="--sw:linear-gradient(160deg,#7a1f3d,#45102a)" aria-label="Vinho"><i></i><span>Vinho</span></button><button type="button" data-ac="rosa" style="--sw:linear-gradient(160deg,#e0729b,#b83a68)" aria-label="Rosa"><i></i><span>Rosa</span></button><button type="button" data-ac="lavanda" style="--sw:linear-gradient(170deg,#f0ebff,#dfd5fb)" aria-label="Lavanda"><i></i><span>Lavanda</span></button><button type="button" data-ac="aurora" style="--sw:linear-gradient(135deg,#e9efb0,#c4c0ee)" aria-label="Aurora"><i></i><span>Aurora</span></button></div>
       <h4 class="ap-h">Fundo do app</h4>
       <div class="swatches pal bgs" id="bgSeg" role="group" aria-label="Fundo do app"><button type="button" data-bgc="padrao" style="--sw:#f4f3fa" aria-label="Padrão"><i></i><span>Padrão</span></button><button type="button" data-bgc="branco" style="--sw:#ffffff" aria-label="Branco"><i></i><span>Branco</span></button><button type="button" data-bgc="gelo" style="--sw:#f1f3f6" aria-label="Gelo"><i></i><span>Gelo</span></button><button type="button" data-bgc="areia" style="--sw:#f7f2ec" aria-label="Areia"><i></i><span>Areia</span></button><button type="button" data-bgc="salvia" style="--sw:#eff4f0" aria-label="Sálvia"><i></i><span>Sálvia</span></button><button type="button" data-bgc="rosa" style="--sw:#fbf1f5" aria-label="Rosa"><i></i><span>Rosa</span></button><button type="button" data-bgc="azul" style="--sw:#eef3fa" aria-label="Azul"><i></i><span>Azul</span></button><button type="button" data-bgc="lavanda" style="--sw:#f1edfc" aria-label="Lavanda"><i></i><span>Lavanda</span></button></div>
-      <p class="hint">Vale só neste aparelho. Muda na hora, e você pode trocar quando quiser.</p>
+      <p class="hint">No tema escuro, o fundo vira um tom escuro da cor escolhida. Vale só neste aparelho e muda na hora.</p>
     </section>
     <section class="set-sec">
       <h3>Categorias</h3>

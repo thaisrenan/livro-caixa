@@ -1984,6 +1984,8 @@ html .lk-info + .lk-pin .lk-quick svg { background: var(--accent) !important; co
 }
 .hm-band .hm-top { min-width: 0; max-width: 100%; box-sizing: border-box; } .hm-tt { min-width: 0; }
 @media (max-width: 359px) { :root[data-accent="aurora"] .hm-band .hm-top { padding: 12px; gap: 10px; } .hm-tt b { font-size: 1.4rem !important; } .hm-ring { width: 64px !important; height: 64px !important; } }
+:root[data-accent="aurora"] .hm-band { padding-bottom: 18px !important; }
+:root[data-accent="aurora"] .home .hm-qa { margin-top: 18px !important; }
 </style>
 </head>
 <body>
@@ -6117,7 +6119,7 @@ html .lk-info + .lk-pin .lk-quick svg { background: var(--accent) !important; co
       document.querySelector(".top").classList.add("on-band"); $("syncState").classList.add("on-band");
       // na aba Anos, os botões do ano e a retrospectiva também ficam sobre a faixa
       if (hero && hero.parentElement === v) for (const c of v.children) { if (c === hero) break; c.classList.add("on-band"); }
-      const qa = state.view === "home" && v.querySelector(".hm-qa");
+      const qa = state.view === "home" && document.documentElement.dataset.accent !== "aurora" && v.querySelector(".hm-qa");
       const last = hero || $("syncState");
       bottom = qa ? qa.getBoundingClientRect().top + scrollY + qa.offsetHeight * 0.5 : last.getBoundingClientRect().bottom + scrollY + (hero ? 0 : 12);
     }

@@ -4930,13 +4930,16 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
   }
   // contas fixas do mês atual (do mês, adiantadas e no cartão) que faltam nos meses seguintes
   function missingFixed(N0) {
-    const base = monthView(N0), key = (i) => i.desc.trim().toLowerCase();
-    const rec = [...base.bills, ...Object.values(base.cards).flat().filter(i => i.kind === "fixed").map(i => [i, base.M])].filter(([i]) => !i.inst);
+    // confere pelo que aparece em cada mês da previsão (contas, faturas e débito), não pelo mês em que a conta foi guardada:
+    // a mesma conta pode estar no mês do salário ou no anterior (paga adiantado), e o cartão cai na fatura do mês seguinte
+    const base = monthView(N0), key = (i) => i.desc.trim().toLowerCase(), no = state.settings.noRepeat || [];
+    const where = (it) => Object.keys(state.months).find(ym => itemsOf(ym).some(x => x.id === it.id)) || base.M;
+    const rec = [...base.bills, ...Object.values(base.cards).flat().filter(i => i.kind === "fixed").map(i => [i, where(i)])].filter(([i]) => !i.inst && !no.includes(key(i))).filter(([i], n, arr) => arr.findIndex(([x]) => key(x) === key(i)) === n);
     const out = [];
-    for (let k = 1; k < 12; k++) for (const [i, ym0] of rec) {
-      const ym = shiftMonth(ym0, k);
-      if ((state.settings.noRepeat || []).includes(key(i))) continue;
-      if (!itemsOf(ym).some(x => x.kind === i.kind && !x.inst && key(x) === key(i))) out.push({ i, ym });
+    for (let k = 1; k < 12; k++) {
+      const v = monthView(shiftMonth(N0, k));
+      const has = new Set([...v.bills.map(([x]) => x), ...Object.values(v.cards).flat(), ...v.daily].map(key));
+      for (const [i, ym0] of rec) if (!has.has(key(i))) out.push({ i, ym: shiftMonth(ym0, k) });
     }
     return out;
   }

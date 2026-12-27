@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#15132a" id="themeColor">
 <script>
   // tema escolhido (auto, claro ou escuro), aplicado antes da página aparecer
-  (function () { try { var t = JSON.parse(localStorage.getItem("lc:theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
-    var a = JSON.parse(localStorage.getItem("lc:accent")); a = { verde: "esmeralda", azul: "marinho", laranja: "terracota" }[a] || a; if (a && a !== "roxo") document.documentElement.dataset.accent = a;
+  (function () { try { var t = JSON.parse(localStorage.getItem("lc:theme")) || "dark"; if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    var a = JSON.parse(localStorage.getItem("lc:accent")) || "aurora"; a = { verde: "esmeralda", azul: "marinho", laranja: "terracota" }[a] || a; if (a && a !== "roxo") document.documentElement.dataset.accent = a;
     var g = JSON.parse(localStorage.getItem("lc:bg")); if (g && g !== "padrao") document.documentElement.dataset.bg = g;
     if (JSON.parse(localStorage.getItem("lc:privacy"))) document.documentElement.classList.add("privacy"); } catch (e) {} })();
 </script>
@@ -1288,7 +1288,7 @@ html:has(.demo-bar) .top { margin-top: 30px; }
 /* Início responsivo: celulares pequenos e tablets */
 .hm-tools button { min-width: 0; } .hm-tools button > span, .hm-tools button > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 370px) {
-  .hm-top { gap: 12px; } .hm-ring { width: 82px; height: 82px; } .hm-tt b { font-size: 1.8rem; }
+  .hm-top { gap: 12px; } .hm-ring { width: 82px; height: 82px; } .hm-tt b { font-size: 1.8rem; } @media (max-width: 359px) { .hm-tt b { font-size: 1.55rem; } .hm-ring { width: 72px; height: 72px; } }
   .hm-qa i { width: 46px; height: 46px; border-radius: 15px; } .hm-qa button { font-size: 0.6875rem; }
   .hm-tools button { padding: 14px 2px; } .hm-tools button > span { display: none; } .hm-tools .i { width: 22px; height: 22px; } .hm-tools em { top: 6px; right: 8px; }
   .hc-row { font-size: var(--fs-sm); }
@@ -1892,6 +1892,8 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
 .cc-card::before { content: ""; position: absolute; width: 180px; height: 180px; border-radius: 50%; background: rgba(255, 255, 255, .1); right: -60px; top: -70px; }
 .cc-card small { font-size: 11.5px; opacity: .9; font-weight: 600; position: relative; } .cc-card b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; position: relative; font-family: var(--font-display); }
 .cc-f { display: flex; justify-content: space-between; font-size: 11px; opacity: .9; position: relative; }
+.cc-card em { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.18); }
+.cc-card .cc-soon { background: #fff; color: #b45309; }
 .cc-chip { position: absolute; right: 16px; top: 16px; width: 30px; height: 22px; border-radius: 5px; background: linear-gradient(135deg, #ffe7a8, #d9a940); }
 /* débito: rosca ao lado da lista */
 .hm-cats { display: grid !important; grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; align-items: center; }
@@ -1905,7 +1907,7 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
 @media (min-width: 700px) and (max-width: 999px) { .hm-cc, .hm-tiles { grid-column: 1 / -1 !important; } }
 /* barra de baixo flutuante */
 @media (max-width: 999px) {
-  .tabbar { left: 12px !important; right: 12px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; border-radius: 26px !important; background: var(--sheet) !important; border: 0 !important; box-shadow: 0 14px 34px -14px rgba(20, 10, 60, .4) !important; padding-bottom: 6px !important; }
+  .tabbar { bottom: calc(10px + env(safe-area-inset-bottom)) !important; border-radius: 26px !important; background: var(--sheet) !important; border: 0 !important; box-shadow: 0 14px 34px -14px rgba(20, 10, 60, .4) !important; padding-bottom: 6px !important; }
   .tabbar::before, .tabbar::after { display: none !important; }
   .fab { border-radius: 50% !important; box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 0 6px var(--paper) !important; }
 }
@@ -1924,6 +1926,64 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
 .ct-item > span { flex: 1; min-width: 0; display: grid; } .ct-item small { color: var(--muted); font-size: var(--fs-xs, 12px); }
 .ct-item.ed input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--sheet); color: var(--ink); }
 .iconbtn.sm { width: 34px; height: 34px; } .iconbtn.sm .i { width: 16px; height: 16px; }
+.pf-col { border: 0; cursor: pointer; font: inherit; color: #fff; box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3px var(--rule); }
+.pf-pal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0 2px; }
+.pf-pal button { width: 30px; height: 30px; border-radius: 10px; border: 0; cursor: pointer; }
+.pf-pal button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--ink); }
+#planRes .block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hm-tiles button { min-width: 0; } .hm-tiles b, .hm-tiles span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-f { align-items: center; gap: 6px; } .cc-f > span { white-space: nowrap; }
+@media (max-width: 359px) { .hm-tiles { gap: 8px; } .hm-tiles button { padding: 13px 12px; } .hm-tiles b { font-size: 16px; } }
+@media (max-width: 699px) { .tabbar { left: 12px !important; right: 12px !important; } }
+.home > * { min-width: 0; } .hm-cc { overflow: hidden; } .cc-f { overflow: hidden; }
+:root[data-accent="aurora"] { --hero: linear-gradient(135deg, #e9efb0 0%, #d6e6c8 35%, #cfd3ef 75%, #c4c0ee 100%); --hero-ink: #15151a; --hero-mut: rgba(21,21,26,.62); --hero-chip: rgba(21,21,26,.86); --hero-rule: rgba(21,21,26,.12); --hero-ring: #15151a; --accent: #5b55c9; --grad: linear-gradient(135deg, #dfe9a6, #c4c0ee); --on-grad: #15151a; --ring-a: #b9d36a; --ring-b: #a9a3ee; --accent-soft: color-mix(in srgb, #a9a3ee 22%, var(--sheet)); }
+@media (prefers-color-scheme: dark) { :root[data-accent="aurora"]:not([data-theme="light"]) { --accent: #d4e49a; --accent-soft: color-mix(in srgb, #d4e49a 14%, var(--sheet)); } } :root[data-accent="aurora"][data-theme="dark"] { --accent: #d4e49a; --accent-soft: color-mix(in srgb, #d4e49a 14%, var(--sheet)); }
+/* Aurora: botões do topo e o saldo em cápsulas escuras, como no exemplo */
+:root[data-accent="aurora"] .on-band .iconbtn { color: #f4f4f5 !important; }
+:root[data-accent="aurora"] .hm-band .hm-top { background: #15151a; color: #f4f4f5; border-radius: 22px; padding: 14px 16px; box-shadow: 0 14px 30px -18px rgba(0,0,0,.6); }
+:root[data-accent="aurora"] .hm-band .hm-tt b, :root[data-accent="aurora"] .hm-band .hm-top { --hero-ink: #f4f4f5; } :root[data-accent="aurora"] .hm-band .hm-tt .lbl, :root[data-accent="aurora"] .hm-band .hm-tt small { color: rgba(244,244,245,.6) !important; }
+:root[data-accent="aurora"] .hm-band .hm-ring circle:first-child { stroke: rgba(255,255,255,.14); } :root[data-accent="aurora"] .hm-band .hm-ring circle:last-of-type { stroke: #d4e49a !important; } :root[data-accent="aurora"] .hm-band .hm-ring text, :root[data-accent="aurora"] .hm-band .hm-ring + * { color: #f4f4f5; }
+:root[data-accent="aurora"] .hm-tiles .t-b em { background: rgba(21,21,26,.1); }
+/* ===== Aurora (padrão): atalhos em blocos escuros, como no exemplo ===== */
+:root[data-accent="aurora"] .home .hm-qa { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; gap: 8px !important; }
+:root[data-accent="aurora"] .home .hm-qa > button { background: #1c1b22 !important; color: #f4f4f5 !important; border-radius: 20px !important; padding: 12px 11px !important; min-height: 92px; justify-items: start !important; align-content: space-between; text-align: left !important; font-size: 11.5px !important; line-height: 1.2; box-shadow: 0 12px 26px -18px rgba(0,0,0,.6) !important; }
+:root[data-accent="aurora"] .home .hm-qa i, :root[data-accent="aurora"] .home .hm-qa button:first-child i { width: 30px !important; height: 30px !important; border-radius: 50% !important; background: transparent !important; border: 1.5px solid rgba(255,255,255,.45) !important; color: #f4f4f5 !important; justify-self: end; }
+:root[data-accent="aurora"] .home .hm-qa .i { width: 15px; height: 15px; }
+:root[data-accent="aurora"][data-theme="dark"] .home .hm-qa > button { background: #222129 !important; }
+:root[data-accent="aurora"] .hm-tiles .t-a { background: linear-gradient(150deg, #2a2930, #18171d); }
+@media (max-width: 999px) { :root[data-accent="aurora"] .fab { color: #15151a !important; } }
+@media (min-width: 1000px) { :root[data-accent="aurora"] .fab svg.i { color: #15151a; } }
+:root[data-accent="aurora"] .hm-days i.on, :root[data-accent="aurora"] .hm-days .today i { background: linear-gradient(180deg, #e3eaa4, #c4c0ee) !important; }
+:root[data-accent="aurora"][data-theme="dark"] { --paper: #0e0e11; --sheet: #18171c; --sheet-2: #23222a; }
+/* ===== tela de entrada: topo em degradê pastel e folha escura embaixo ===== */
+html .lock, html .lock:has(.lk-info) { --paper: #18171c !important; --sheet: rgba(255,255,255,.06) !important; --sheet-2: rgba(255,255,255,.09) !important; --ink: #f4f4f5 !important; --muted: rgba(244,244,245,.58) !important; --rule: rgba(255,255,255,.13) !important; --line: rgba(255,255,255,.08) !important; --accent: #d4e49a !important; --accent-soft: rgba(212,228,154,.14) !important; --lkkey: rgba(255,255,255,.06) !important; --lkkey-b: rgba(255,255,255,.08) !important; --lkkey-a: rgba(212,228,154,.22) !important; color: var(--ink); color-scheme: dark;
+  background: linear-gradient(160deg, #e9efb0 0%, #d6e6c8 30%, #cfd3ef 62%, #c4c0ee 100%) !important; display: flex !important; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 !important; }
+html .lock[hidden] { display: none !important; }
+html .lock::before { content: "Finance"; flex: 1 0 150px; width: 100%; display: grid; place-items: center; padding-top: env(safe-area-inset-top); font-family: var(--font-display); font-size: 2rem; font-weight: 800; letter-spacing: -.04em; color: #15151a; }
+html .lock .lk-brand { display: none; }
+html .lock-body { width: 100% !important; background: #18171c; border-radius: 48px 48px 0 0; padding: 40px max(26px, calc((100% - 420px) / 2)) max(28px, env(safe-area-inset-bottom)) !important; min-height: 64vh; align-content: start; box-shadow: 0 -24px 50px -30px rgba(0,0,0,.45); }
+html .lock-body > .lock-text, html .lock-body > input:not([type=checkbox]) { background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--rule) !important; border-radius: 0 !important; padding: 12px 2px !important; box-shadow: none !important; color: var(--ink); width: 100%; }
+html .lock-body > .lock-text:focus, html .lock-body > input:focus { border-bottom-color: var(--accent) !important; outline: none; }
+html .lock .btn.primary { background: #f3eef0 !important; color: #15151a !important; border: 0 !important; border-radius: 16px !important; box-shadow: none !important; font-weight: 700; }
+html .lock .btn:not(.primary) { background: rgba(255,255,255,.07) !important; color: var(--ink) !important; border: 0 !important; border-radius: 16px !important; }
+html .lock .lk-brand .lock-icon { display: none; } html .lock .lk-feats li { border-color: var(--rule); }
+/* tela do PIN: relógio no degradê, teclado na folha escura */
+html .lock:has(.lk-info)::before { display: none; }
+html .lock-body:has(.lk-info) { background: none; box-shadow: none; border-radius: 0; padding: 0 !important; min-height: 100%; display: grid; grid-template-rows: auto 1fr; gap: 0; }
+html .lock-body:has(.lk-info) .lk-info { padding: max(22px, env(safe-area-inset-top)) 26px 26px; margin: 0; --ink: #15151a; --muted: rgba(21,21,26,.62); color: #15151a; }
+html .lock-body:has(.lk-info) .lk-info .lk-t { color: #15151a; }
+html .lk-info + .lk-pin { background: #18171c; border-radius: 48px 48px 0 0; padding: 6px max(26px, calc((100% - 420px) / 2)) max(22px, env(safe-area-inset-bottom)); box-shadow: 0 -24px 50px -30px rgba(0,0,0,.45); }
+html .lk-info + .lk-pin .pin-dots i.on { background: var(--accent); border-color: var(--accent); }
+html .lk-info + .lk-pin .lk-quick svg { background: var(--accent) !important; color: #15151a !important; }
+@media (min-width: 700px) {
+  html .lock { justify-content: center; } html .lock::before { flex: 0 0 120px; }
+  html .lock-body { width: min(460px, calc(100% - 48px)) !important; border-radius: 40px; min-height: 0; padding: 40px 36px !important; margin-bottom: 8vh; }
+  html .lock-body:has(.lk-info) { width: min(460px, calc(100% - 48px)) !important; min-height: 0; padding: 0 !important; margin: 0; gap: 0; }
+  html .lock-body:has(.lk-info) .lk-info { padding: 0 6px 24px; }
+  html .lk-info + .lk-pin { border-radius: 40px; padding: 8px 32px 26px; }
+}
+.hm-band .hm-top { min-width: 0; max-width: 100%; box-sizing: border-box; } .hm-tt { min-width: 0; }
+@media (max-width: 359px) { :root[data-accent="aurora"] .hm-band .hm-top { padding: 12px; gap: 10px; } .hm-tt b { font-size: 1.4rem !important; } .hm-ring { width: 64px !important; height: 64px !important; } }
 </style>
 </head>
 <body>
@@ -2043,7 +2103,7 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
       </div>
     </section>
     <section class="block pl-res" aria-labelledby="hPlanRes" id="planRes" hidden>
-      <div class="block-head"><h2 id="hPlanRes">Recomendação</h2></div>
+      <div class="block-head"><h2 id="hPlanRes">Recomendação</h2><button class="btn small" id="plClose" type="button">Fechar análise</button></div>
       <div id="planOut"><div class="mp-empty"><p>Preencha o que você quer comprar e toque em <b>Analisar</b>. A recomendação aparece aqui, com entrada, parcelas e o que evitar.</p></div></div>
     </section>
     <section class="block myplans pl-plans" aria-labelledby="hMyPlans">
@@ -2280,7 +2340,7 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
       <div class="seg" id="themeSeg" role="group" aria-label="Tema"><button type="button" data-th="auto">Automático</button><button type="button" data-th="light">Claro</button><button type="button" data-th="dark">Escuro</button></div>
       <p class="hint">Automático segue o tema do celular.</p>
       <h4 class="ap-h">Cor do cartão</h4>
-      <div class="swatches pal" id="accentSeg" role="group" aria-label="Cor do cartão"><button type="button" data-ac="roxo" style="--sw:linear-gradient(160deg,#5b3df5 0%,#4527d6 55%,#3a1fb8 100%)" aria-label="Roxo"><i></i><span>Roxo</span></button><button type="button" data-ac="grafite" style="--sw:linear-gradient(160deg,#2c2a35,#15141b)" aria-label="Grafite"><i></i><span>Grafite</span></button><button type="button" data-ac="branco" style="--sw:linear-gradient(170deg,#ffffff,#eeeef2)" aria-label="Branco"><i></i><span>Branco</span></button><button type="button" data-ac="ardosia" style="--sw:linear-gradient(165deg,#3b4a60,#1e293b)" aria-label="Ardósia"><i></i><span>Ardósia</span></button><button type="button" data-ac="marinho" style="--sw:linear-gradient(160deg,#24418f,#142050)" aria-label="Azul-marinho"><i></i><span>Azul-marinho</span></button><button type="button" data-ac="petroleo" style="--sw:linear-gradient(160deg,#0e6e8c,#0a4f66 60%,#073446)" aria-label="Petróleo"><i></i><span>Petróleo</span></button><button type="button" data-ac="salvia" style="--sw:linear-gradient(170deg,#e9f0eb,#d8e5db)" aria-label="Sálvia"><i></i><span>Sálvia</span></button><button type="button" data-ac="esmeralda" style="--sw:linear-gradient(160deg,#0f9f6e,#0b7a55 60%,#06402e)" aria-label="Esmeralda"><i></i><span>Esmeralda</span></button><button type="button" data-ac="areia" style="--sw:linear-gradient(170deg,#f6efe6,#e8dccd)" aria-label="Areia"><i></i><span>Areia</span></button><button type="button" data-ac="terracota" style="--sw:linear-gradient(160deg,#b4583a,#7f3822)" aria-label="Terracota"><i></i><span>Terracota</span></button><button type="button" data-ac="dourado" style="--sw:linear-gradient(160deg,#2e2820,#15120d)" aria-label="Grafite e dourado"><i></i><span>Grafite e dourado</span></button><button type="button" data-ac="vinho" style="--sw:linear-gradient(160deg,#7a1f3d,#45102a)" aria-label="Vinho"><i></i><span>Vinho</span></button><button type="button" data-ac="rosa" style="--sw:linear-gradient(160deg,#e0729b,#b83a68)" aria-label="Rosa"><i></i><span>Rosa</span></button><button type="button" data-ac="lavanda" style="--sw:linear-gradient(170deg,#f0ebff,#dfd5fb)" aria-label="Lavanda"><i></i><span>Lavanda</span></button></div>
+      <div class="swatches pal" id="accentSeg" role="group" aria-label="Cor do cartão"><button type="button" data-ac="roxo" style="--sw:linear-gradient(160deg,#5b3df5 0%,#4527d6 55%,#3a1fb8 100%)" aria-label="Roxo"><i></i><span>Roxo</span></button><button type="button" data-ac="grafite" style="--sw:linear-gradient(160deg,#2c2a35,#15141b)" aria-label="Grafite"><i></i><span>Grafite</span></button><button type="button" data-ac="branco" style="--sw:linear-gradient(170deg,#ffffff,#eeeef2)" aria-label="Branco"><i></i><span>Branco</span></button><button type="button" data-ac="ardosia" style="--sw:linear-gradient(165deg,#3b4a60,#1e293b)" aria-label="Ardósia"><i></i><span>Ardósia</span></button><button type="button" data-ac="marinho" style="--sw:linear-gradient(160deg,#24418f,#142050)" aria-label="Azul-marinho"><i></i><span>Azul-marinho</span></button><button type="button" data-ac="petroleo" style="--sw:linear-gradient(160deg,#0e6e8c,#0a4f66 60%,#073446)" aria-label="Petróleo"><i></i><span>Petróleo</span></button><button type="button" data-ac="salvia" style="--sw:linear-gradient(170deg,#e9f0eb,#d8e5db)" aria-label="Sálvia"><i></i><span>Sálvia</span></button><button type="button" data-ac="esmeralda" style="--sw:linear-gradient(160deg,#0f9f6e,#0b7a55 60%,#06402e)" aria-label="Esmeralda"><i></i><span>Esmeralda</span></button><button type="button" data-ac="areia" style="--sw:linear-gradient(170deg,#f6efe6,#e8dccd)" aria-label="Areia"><i></i><span>Areia</span></button><button type="button" data-ac="terracota" style="--sw:linear-gradient(160deg,#b4583a,#7f3822)" aria-label="Terracota"><i></i><span>Terracota</span></button><button type="button" data-ac="dourado" style="--sw:linear-gradient(160deg,#2e2820,#15120d)" aria-label="Grafite e dourado"><i></i><span>Grafite e dourado</span></button><button type="button" data-ac="vinho" style="--sw:linear-gradient(160deg,#7a1f3d,#45102a)" aria-label="Vinho"><i></i><span>Vinho</span></button><button type="button" data-ac="rosa" style="--sw:linear-gradient(160deg,#e0729b,#b83a68)" aria-label="Rosa"><i></i><span>Rosa</span></button><button type="button" data-ac="lavanda" style="--sw:linear-gradient(170deg,#f0ebff,#dfd5fb)" aria-label="Lavanda"><i></i><span>Lavanda</span></button><button type="button" data-ac="aurora" style="--sw:linear-gradient(135deg,#e9efb0,#c4c0ee)" aria-label="Aurora"><i></i><span>Aurora</span></button></div>
       <h4 class="ap-h">Fundo do app</h4>
       <div class="swatches pal bgs" id="bgSeg" role="group" aria-label="Fundo do app"><button type="button" data-bgc="padrao" style="--sw:#f4f3fa" aria-label="Padrão"><i></i><span>Padrão</span></button><button type="button" data-bgc="branco" style="--sw:#ffffff" aria-label="Branco"><i></i><span>Branco</span></button><button type="button" data-bgc="gelo" style="--sw:#f1f3f6" aria-label="Gelo"><i></i><span>Gelo</span></button><button type="button" data-bgc="areia" style="--sw:#f7f2ec" aria-label="Areia"><i></i><span>Areia</span></button><button type="button" data-bgc="salvia" style="--sw:#eff4f0" aria-label="Sálvia"><i></i><span>Sálvia</span></button><button type="button" data-bgc="rosa" style="--sw:#fbf1f5" aria-label="Rosa"><i></i><span>Rosa</span></button><button type="button" data-bgc="azul" style="--sw:#eef3fa" aria-label="Azul"><i></i><span>Azul</span></button><button type="button" data-bgc="lavanda" style="--sw:#f1edfc" aria-label="Lavanda"><i></i><span>Lavanda</span></button></div>
       <p class="hint">Vale só neste aparelho. Muda na hora, e você pode trocar quando quiser.</p>
@@ -2436,7 +2496,7 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
       <div class="seg" id="pfSplit" role="group"><button type="button" data-ps="no">Não</button><button type="button" data-ps="yes">Sim</button></div>
       <input id="pfPartner" class="lock-text" placeholder="Nome da pessoa" aria-label="Nome da pessoa com quem divide" hidden>
     </div>
-    <div class="field"><span>Cartões de crédito</span>
+    <div class="field"><span>Cartões de crédito <small class="pf-tip">· toque na bolinha para mudar a cor</small></span>
       <div id="pfCards" class="pf-cards"></div>
       <div class="row"><button class="btn small" id="pfAddCard" type="button">+ Adicionar cartão</button></div>
       <small class="hint">Fecha: compras depois desse dia vão para a fatura seguinte. Vence: dia de pagar a fatura (se deixar em branco, ela é paga no dia do salário).</small>
@@ -3014,7 +3074,8 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
     return bal + reserveBalance.earned;
   }
   // categorias que mais gastam e fixos x variáveis: tudo o que sai no ciclo (faturas, contas e gastos do mês)
-  const CAT_COLORS = ["#8b5cf6", "#22d3ee", "#34d399", "#f0b73a", "#f472b6", "#60a5fa"];
+  const CAT_BASE = ["#8b5cf6", "#22d3ee", "#34d399", "#f0b73a", "#f472b6", "#60a5fa"], CAT_PASTEL = ["#f2b8d4", "#c6e3a4", "#e6ea98", "#b9bdf0", "#9fd6cf", "#f4c9a4"];
+  const CAT_COLORS = [...CAT_BASE];
   // ---------- blocos do mosaico ----------
   const kfmt = (c) => fmt(c).replace(/,\d\d$/, "");
   function renderTiles(v) {
@@ -3787,6 +3848,7 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
   function planCfg() { const p = state.settings.planRules || {}; return { pct: p.pct ?? 30, months: p.months ?? 3 }; }
   $("tabPlan").addEventListener("click", () => { const c = planCfg(); $("plPct").value = c.pct; $("plMonths").value = c.months; $("plSplitRow").hidden = !hasPartner(); $("plSplitLbl").textContent = `Parte de ${P()} (%)`; });
   $("plGo").addEventListener("click", () => runPlan(true));
+  $("plClose").addEventListener("click", () => { const ed = plan.editing; clearPlanForm(); const t = ed && $("myPlans").querySelector(`[data-plan="${ed}"]`); (t || $("viewPlan")).scrollIntoView({ behavior: "smooth", block: "center" }); });
   // formulário em 3 passos: o que é, quanto custa, como paga
   const PL_T = ["O que você quer comprar?", "Quanto custa?", "Como vai pagar?"];
   // depois de salvar, o formulário volta em branco para um plano novo (as regras do conselho ficam como estão)
@@ -5730,7 +5792,7 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
 
   // ---------- tema ----------
   const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
-  const themePref = () => { try { return JSON.parse(localStorage.getItem("lc:theme")) || "auto"; } catch (e) { return "auto"; } };
+  const themePref = () => { try { return JSON.parse(localStorage.getItem("lc:theme")) || "dark"; } catch (e) { return "dark"; } };
   const isDark = () => { const t = themePref(); return t === "dark" || (t === "auto" && mqDark.matches); };
   function applyTheme(t) {
     if (t) { try { localStorage.setItem("lc:theme", JSON.stringify(t)); } catch (e) {} }
@@ -5752,11 +5814,12 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
   const lsSet = (k, v) => { try { localStorage.setItem("lc:" + k, JSON.stringify(v)); } catch (e) {} };
   function applyAccent(a) {
     if (a) lsSet("accent", a);
-    let cur = lsGet("accent", "roxo"); cur = { verde: "esmeralda", azul: "marinho", laranja: "terracota" }[cur] || cur;
+    let cur = lsGet("accent", "aurora"); cur = { verde: "esmeralda", azul: "marinho", laranja: "terracota" }[cur] || cur;
     if (cur === "roxo") delete document.documentElement.dataset.accent; else document.documentElement.dataset.accent = cur;
     document.querySelectorAll("#accentSeg [data-ac]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ac === cur)));
+    CAT_COLORS.splice(0, 6, ...(cur === "aurora" ? CAT_PASTEL : CAT_BASE));
   }
-  $("accentSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-ac]"); if (b) { applyAccent(b.dataset.ac); band(); } });
+  $("accentSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-ac]"); if (b) { applyAccent(b.dataset.ac); render(); band(); } });
   applyAccent();
   function applyBg(g) {
     if (g) lsSet("bg", g);
@@ -5879,6 +5942,9 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
   $("setClose").addEventListener("click", () => $("settings").close());
   // ---------- meu perfil (também é o assistente da primeira vez) ----------
   const PF_COLORS = ["#ec7000", "#009ee3", "#8a05be", "#cc092f", "#00a868", "#f5b800", "#5f6a76"];
+  const CARD_PAL = ["#ec7000", "#f5b800", "#cc092f", "#e0457b", "#8a05be", "#5b3df5", "#1d4ed8", "#009ee3", "#0e7490", "#00a868", "#4f7a63", "#9a5b3c", "#334155", "#18181b", "#9a7425", "#7a1f3d"];
+  let pfPal = "";
+  const palRow = (key, cur) => pfPal !== key ? "" : `<div class="pf-pal" role="group" aria-label="Cor do cartão">${CARD_PAL.map(c => `<button type="button" data-pcol="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${String((cur || "").toLowerCase() === c)}"></button>`).join("")}</div>`;
   let pf = null, pfWelcome = false;
   function profileSummary() {
     const p = profile(), pd = p.payday || { type: "lastBiz" };
@@ -5886,7 +5952,7 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
     const cards = cardsList().filter(c => !c.partner || p.partner).map(c => c.partner ? cardLabel(c) : c.name);
     return `${p.name ? p.name + ": " : ""}${pay} · ${cards.length ? cards.join(", ") : "sem cartão de crédito"} · ${p.partner ? "divide com " + p.partner : "não divide gastos"}.`;
   }
-  function openProfile(welcome) {
+  function openProfile(welcome) { pfPal = "";
     pfWelcome = !!welcome;
     const base = welcome && !state.settings.profile ? { name: "", payday: { type: "lastBiz" }, partner: "", debit: "Débito", cards: [], debits: [] } : profile();
     pf = JSON.parse(JSON.stringify(base)); pf.debits = pf.debits || [];
@@ -5909,18 +5975,20 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
     $("pfPayHint").textContent = !day ? "As faturas e contas do mês são pagas nesse dia, e o que sobra é o dinheiro do mês seguinte." : d >= 1 && d <= 31 ? (d <= 15 ? `O salário do dia ${d} paga o próprio mês (o de ${d}/11 é o dinheiro de novembro).` : `O salário do dia ${d} paga o mês seguinte (o de ${d}/10 é o dinheiro de novembro).`) : "Digite o dia em que o salário cai.";
     const who = ($("pfPartner").value || "").trim() || "a outra pessoa";
     $("pfCards").innerHTML = pf.cards.length ? pf.cards.map((c, n) => `<div class="pf-card" data-n="${n}">
-        <span class="bk" style="background:${esc(c.color)}">${esc(c.tag || (c.name || "?").slice(0, 2).toLowerCase())}</span>
+        <button type="button" class="bk pf-col" data-pal="c${n}" style="background:${esc(c.color)}" aria-label="Mudar a cor do cartão" title="Mudar a cor">${esc(c.tag || (c.name || "?").slice(0, 2).toLowerCase())}</button>
         <input class="lock-text" data-f="name" value="${esc(c.name)}" placeholder="Nome, ex.: Nubank" aria-label="Nome do cartão">
         <label>fecha${c.closeBefore ? `<input data-f="closeBefore" inputmode="numeric" maxlength="2" value="${esc(c.closeBefore)}" aria-label="Quantos dias antes do vencimento a fatura fecha"><small>dias antes</small>` : `<input data-f="closing" inputmode="numeric" maxlength="2" value="${esc(c.closing || "")}" aria-label="Dia em que a fatura fecha">`}</label>
         <label>vence<input data-f="due" inputmode="numeric" maxlength="2" value="${esc(c.due || "")}" placeholder="—" aria-label="Dia em que a fatura vence"></label>
         <button type="button" class="pf-x" data-del aria-label="Remover cartão">×</button>
+        ${palRow(`c${n}`, c.color)}
         <label class="check pf-own"><input type="checkbox" data-f="relClose" ${c.closeBefore ? "checked" : ""}> fecha sempre alguns dias antes do vencimento (não num dia fixo)</label>
         ${split ? `<label class="check pf-own"><input type="checkbox" data-f="partner" ${c.partner ? "checked" : ""}> é de ${esc(who)} (você manda o dinheiro e a pessoa paga)</label>` : ""}
       </div>`).join("") : `<p class="hint">Nenhum cartão. Se você não usa cartão de crédito, pode deixar assim.</p>`;
     $("pfDebits").innerHTML = pf.debits.length ? pf.debits.map((c, n) => `<div class="pf-card pf-deb" data-n="${n}">
-        <span class="bk" style="background:${esc(c.color)}">${esc(c.tag || (c.name || "?").slice(0, 2).toLowerCase())}</span>
+        <button type="button" class="bk pf-col" data-pal="d${n}" style="background:${esc(c.color)}" aria-label="Mudar a cor do cartão" title="Mudar a cor">${esc(c.tag || (c.name || "?").slice(0, 2).toLowerCase())}</button>
         <input class="lock-text" data-f="name" value="${esc(c.name)}" placeholder="Banco, ex.: Nubank" aria-label="Nome do cartão de débito">
         <button type="button" class="pf-x" data-del aria-label="Remover cartão de débito">×</button>
+        ${palRow(`d${n}`, c.color)}
       </div>`).join("") : `<p class="hint">Nenhum. Os gastos no débito ficam como "Débito ou PIX".</p>`;
   }
   $("pfAddDebit").addEventListener("click", () => { pf.debits.push({ id: "", name: "", color: PF_COLORS[(pf.cards.length + pf.debits.length) % PF_COLORS.length] }); pfSync(); const ins = $("pfDebits").querySelectorAll('[data-f="name"]'); ins[ins.length - 1].focus(); });
@@ -5944,6 +6012,11 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
   $("pfCards").addEventListener("change", (e) => {
     if (e.target.dataset.f === "relClose") { const c = pf.cards[+e.target.closest("[data-n]").dataset.n]; if (e.target.checked) { c.closeBefore = c.closeBefore || 8; c.due = c.due || 1; delete c.fixedClose; } else { delete c.closeBefore; if (/ita[uú]/i.test(c.name)) c.fixedClose = true; } pfSync(); return; }
     if (e.target.dataset.f === "partner") { pf.cards[+e.target.closest("[data-n]").dataset.n].partner = e.target.checked; } });
+  for (const id of ["pfCards", "pfDebits"]) $(id).addEventListener("click", (e) => {
+    const t = e.target.closest("[data-pal]"); if (t) { e.stopPropagation(); pfPal = pfPal === t.dataset.pal ? "" : t.dataset.pal; pfSync(); return; }
+    const col = e.target.closest("[data-pcol]"); if (!col) return; e.stopPropagation();
+    const list = pfPal[0] === "c" ? pf.cards : pf.debits, c = list[+pfPal.slice(1)]; if (c) c.color = col.dataset.pcol; pfPal = ""; pfSync();
+  }, true);
   $("pfCards").addEventListener("click", (e) => { const x = e.target.closest("[data-del]"); if (!x) return; pf.cards.splice(+x.closest("[data-n]").dataset.n, 1); pfSync(); });
   $("pfClose").addEventListener("click", () => $("profileDlg").close());
   $("profileDlg").addEventListener("cancel", (e) => { if (pfWelcome) e.preventDefault(); });
@@ -6097,7 +6170,7 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
       const fN = shiftMonth(`${cd.getFullYear()}-${pad(cd.getMonth() + 1)}`, 1), fv = monthView(fN);
       const tot = Object.keys(fv.cards).filter(m => cardOf(m) === c).reduce((t, m) => t + fv.cards[m].reduce((a, i) => a + mine(i), 0), 0);
       const u = cardUse(c), dc = days(t0, cd);
-      out.push(`<button type="button" class="cc-card" data-hgo="close:${fN}" style="--cc:${esc(c.color || "#3f3f46")}"><span class="cc-chip"></span><small>${esc(c.name.replace(/^(fatura|cartão)\s+/i, ""))} · fecha ${dc === 0 ? "hoje" : dc === 1 ? "amanhã" : `dia ${c.closing}`}</small><b class="num">${fmt(tot)}</b><span class="cc-f"><span>${c.due ? `vence dia ${c.due}` : ""}</span><span>${u.limit ? `limite ${Math.round(u.used / u.limit * 100)}%` : ""}</span></span></button>`);
+      out.push(`<button type="button" class="cc-card" data-hgo="close:${fN}" style="--cc:${esc(c.color || "#3f3f46")}"><span class="cc-chip"></span><small>${esc(c.name.replace(/^(fatura|cartão)\s+/i, ""))}</small><b class="num">${fmt(tot)}</b><span class="cc-f"><span>${dc <= 3 ? `<em class="cc-soon">fecha ${dc === 0 ? "hoje" : dc === 1 ? "amanhã" : `em ${dc} dias`}</em>` : `fecha dia ${c.closing}`}${c.due ? ` · vence ${c.due}` : ""}</span><span>${u.limit ? `limite ${Math.round(u.used / u.limit * 100)}%` : ""}</span></span></button>`);
     }
     return out.length ? `<section class="hm-cc"><div class="h"><b>Faturas abertas</b><span>${out.length} ${out.length === 1 ? "cartão" : "cartões"}</span></div><div class="cc-row">${out.join("")}</div></section>` : "";
   }
@@ -6203,21 +6276,22 @@ body::before { background: var(--hero) !important; height: var(--band-h, 0px) !i
     const unpaid = Object.values(v.cards).flat().filter(i => !i.paid).reduce((t, i) => t + mine(i), 0) + v.bills.filter(([i]) => !i.paid).reduce((t, [i]) => t + mine(i), 0) + v.owe.filter(i => !i.owePaid).reduce((t, i) => t + i.amount, 0);
     const R = 38, C = 2 * Math.PI * R, rp = Math.min(100, pct);
     const keepScroll = ($("viewHome").querySelector(".hm-scroll") || {}).scrollTop || 0;
+    const alertsH = alerts.filter(([k]) => !String(k).startsWith("close:"));
     $("viewHome").innerHTML = `<section class="hm-band${v.left < 0 ? " neg" : ""}">
         <button type="button" class="hm-top" data-hgo="month"><svg class="hm-ring" viewBox="0 0 92 92" aria-hidden="true"><defs><linearGradient id="hmg"><stop offset="0" stop-color="#8b6cff"/><stop offset="1" stop-color="#38d0e0"/></linearGradient></defs><circle cx="46" cy="46" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle cx="46" cy="46" r="${R}" fill="none" stroke="${pct >= 100 ? "#ff6b7a" : "url(#hmg)"}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - rp / 100)).toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="45" text-anchor="middle">${pct}%</text><text x="46" y="60" text-anchor="middle" class="s">gasto</text></svg>
           <span class="hm-tt"><small class="lbl">${v.left >= 0 ? "Sobra até o salário" : "No vermelho até o salário"}</small><b class="num">${v.left >= 0 ? fmt(v.left) : "−" + fmt(-v.left)}</b><small>salário de ${ddmm(v.next)} · ${daysLeft} ${daysLeft === 1 ? "dia" : "dias"}</small></span></button>
       </section>
       <div class="hm-qa"><button type="button" data-hgo="add"><i>${ico("mais")}</i>Lançar</button><button type="button" data-hgo="buy"><i>${ico("busca")}</i>Posso comprar?</button><button type="button" data-hgo="plan"><i>${ico("conta")}</i>Planejamento</button><button type="button" data-hgo="recon"><i>${ico("fatura")}</i>Conferir fatura</button></div>
       <div class="hm-tiles"><button type="button" data-hgo="bills" class="t-a${open ? " warn" : ""}"><em>${ico(open ? "fatura" : "ok")}</em><span>Contas de ${ddmm(v.payday)}</span><b class="num">${open ? `${open} · ${kfmt(unpaid)}` : "pagas"}</b></button><button type="button" data-hgo="month" class="t-b"><em>${ico("clock")}</em><span>Pode gastar por dia</span><b class="num">${fmt(perDay)}</b></button></div>
+      ${alertsH.length ? `<div class="hm-alerts">${alertsH.slice(0, 4).map(([k, st, t]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span>${esc(t)}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
       ${wrapCard(t0, N0, v)}
       ${wishCard(t0)}
-      ${alerts.length ? `<div class="hm-alerts">${alerts.slice(0, 4).map(([k, st, t]) => `<button type="button" data-hgo="${k}" class="${st}"><i></i><span>${esc(t)}</span><span class="en-go">›</span></button>`).join("")}</div>` : ""}
+      ${ccCards(t0)}
       ${paceCard(t0, v)}
       <section class="hm-week"><div class="h"><b>Esta semana</b><span><b class="num">${fmt(wk)}</b> de ${kfmt(perDay * 7)}</span></div>
         <div class="hm-days">${perWd.map((x, k) => `<div class="${k === todayIx ? "today" : k > todayIx ? "fut" : ""}"><i class="${x ? "on" : ""}" style="height:${k > todayIx && !x ? 62 : x ? Math.max(6, x / wmax * 62) : 4}px"></i>${wdn[k]}</div>`).join("")}</div>
         <p class="hm-tip">${[cmp != null && wk ? `${Math.abs(cmp)}% ${cmp > 0 ? "acima" : "abaixo"} da sua média (${kfmt(Math.round(avg))} por semana)` : "", top ? `mais gasto em <b>${esc(top[0])}</b>` : "nenhum gasto nesta semana ainda", `dá pra gastar <b>${fmt(leftWeek)}</b> até ${days(t0, sun) + 1 > daysLeft ? `o salário (${ddmm(v.next)})` : "domingo"}`].filter(Boolean).join(" · ")}</p>
       </section>
-      ${ccCards(t0)}
       ${(() => { const by = {}; v.daily.forEach(i => { const m = mine(i); if (m > 0) { const c = i.cat || "Outros"; by[c] = (by[c] || 0) + m; } });
         const cs = Object.entries(by).sort((a, b) => b[1] - a[1]), tot = cs.reduce((a, [, x]) => a + x, 0); if (!tot) return "";
         const top = cs.slice(0, 5), rest = cs.slice(5).reduce((a, [, x]) => a + x, 0); if (rest) top.push(["Outras", rest]);

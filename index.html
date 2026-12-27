@@ -5099,10 +5099,11 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
       $("yFixSumT").textContent = parts.join(" e ") + " na previsão"; $("yFixBody").hidden = !state.open.yFix; $("yFixSumGo").textContent = state.open.yFix ? "Fechar" : "Ajustar ›"; }
     if (mf.length) {
       const names = [...new Set(mf.map(x => x.i.desc))];
-      const byName = {}; mf.forEach(x => { const k = x.i.desc.trim().toLowerCase(); (byName[k] = byName[k] || { i: x.i, n: 0 }).n++; });
+      const byName = {}; mf.forEach(x => { const k = x.i.desc.trim().toLowerCase(); const o = (byName[k] = byName[k] || { i: x.i, n: 0, ms: [] }); o.n++; o.ms.push(x.ym); });
+      const msTxt = (ms) => { ms = [...new Set(ms)].sort(); const y0 = ms[0].slice(0, 4), lbl = (ym) => monthOnly(ym).slice(0, 3).toLowerCase() + (ms.some(m => m.slice(0, 4) !== y0) ? "/" + ym.slice(2, 4) : ""); return ms.length > 4 ? `${lbl(ms[0])} a ${lbl(ms[ms.length - 1])}` : ms.map(lbl).join(", "); };
       const list = Object.entries(byName);
       $("yFix2Text").textContent = `${list.length === 1 ? "Uma conta fixa deste mês falta" : `${list.length} contas fixas deste mês faltam`} nos próximos meses. Sem elas, a sobra desses meses aparece maior do que vai ser. Quer incluir?`;
-      $("yFix2List").innerHTML = list.map(([k, { i, n }]) => `<div class="fixrow"><span><b>${esc(i.desc)}</b><small>${fmt(i.amount)} · falta em ${n} ${n === 1 ? "mês" : "meses"}</small></span>
+      $("yFix2List").innerHTML = list.map(([k, { i, n }]) => `<div class="fixrow"><span><b>${esc(i.desc)}</b><small>${fmt(i.amount)} · falta em ${msTxt(byName[k].ms)}</small></span>
         <span class="row"><button class="btn small primary" type="button" data-fix-yes="${esc(k)}">Incluir</button><button class="btn small" type="button" data-fix-no="${esc(k)}">Não</button></span></div>`).join("");
     }
     $("yNote").textContent = `Os valores são os mesmos da aba Mês: só o que está lançado. "Entra" é o que entrou para você e "Gasta" é só a sua parte das contas e dos gastos; o que é de ${P()} fica no acerto. Em "Guardei", em cima está o que você guardou de verdade (botão Guardar da Reserva) e embaixo o previsto pela sugestão de ${pct}% da sobra; o número com → embaixo da sobra é quanto fica se você guardar a sugestão. Para os meses futuros ficarem completos, use "Repetir por quantos meses" nas contas e entradas.`;
@@ -5113,10 +5114,11 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     if (!store || (!yes && !no)) return;
     const k = (yes || no).dataset.fixYes || (yes || no).dataset.fixNo;
     if (no) { await store.putSettings({ ...state.settings, noRepeat: [...new Set([...(state.settings.noRepeat || []), k])] }); toast("Certo, não vou mais perguntar sobre essa conta.", () => store.putSettings({ ...state.settings, noRepeat: (state.settings.noRepeat || []).filter(x => x !== k) })); return; }
-    const mf = missingFixed(shiftMonth(salaryMonthOf(today0()), 1)).filter(x => x.i.desc.trim().toLowerCase() === k), by = {};
+    const mf = missingFixed(shiftMonth(salaryMonthOf(today0()), 2)).filter(x => x.i.desc.trim().toLowerCase() === k), by = {};
     mf.forEach(({ i, ym }) => { const { pm, ...copy } = i; (by[ym] = by[ym] || []).push({ ...copy, id: newId(), paid: false, renanPaid: false }); });
     for (const [ym, list] of Object.entries(by)) await save(ym, itemsOf(ym).concat(list));
-    toast(`${mf[0] ? mf[0].i.desc : "Conta"} incluída em mais ${mf.length} ${mf.length === 1 ? "mês" : "meses"}.`);
+    if (!mf.length) return toast("Essa conta já está em todos os meses.");
+    toast(`${mf[0].i.desc} incluída em ${mf.length} ${mf.length === 1 ? "mês" : "meses"}.`);
   });
   $("yFixBtn").addEventListener("click", async () => {
     const N0 = shiftMonth(salaryMonthOf(today0()), 2), sal = lastSalary(N0);

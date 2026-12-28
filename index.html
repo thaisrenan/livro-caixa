@@ -2781,7 +2781,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     if (state.view === "arch") renderArch();
     if (state.view === "home") renderHome();
     requestAnimationFrame(band);
-    if (state.view === "plan") { renderDiag(); renderLimits(); renderMyPlans(); if (plan.last) runPlan(false); }
+    if (state.view === "plan") { if ($("plMonths").value === "" || $("plPct").value === "") { const c = planCfg(); $("plPct").value = c.pct; $("plMonths").value = c.months; } renderDiag(); renderLimits(); renderMyPlans(); if (plan.last) runPlan(false); }
 
     // sobra
     const living = t0 >= v.payday && t0 < v.next, future = t0 < v.payday;
@@ -3940,7 +3940,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     const card = (x) => {
       const r = runPlan(false, x, true) || {}, b = r.best, m = r.m || 1;
       const st = b ? "ok" : r.mesesJuntar != null && r.mesesJuntar <= 12 ? "wait" : "far";
-      const how = b ? (b.fromSobra ? `Dá para pagar à vista com a sobra` : `${b.ent ? `${kfmt(Math.round(b.ent / m))} de entrada + ` : ""}${b.n}x de ${kfmt(Math.ceil(b.parc / m))} no ${esc(b.c.name)}`)
+      const how = b ? (b.fromSobra ? `Dá para pagar à vista com a sobra` : b.fromRes ? `Dá para pagar à vista com a reserva` : `${b.ent ? `${kfmt(Math.round(b.ent / m))} de entrada + ` : ""}${b.n}x de ${kfmt(Math.ceil(b.parc / m))} no ${esc(b.c.name)}`)
         : r.mesesJuntar != null && r.mesesJuntar > 0 ? `Junte por ${r.mesesJuntar} ${r.mesesJuntar === 1 ? "mês" : "meses"} (${mName(shiftMonth(r.N0, r.mesesJuntar))})` : "Ainda fora do alcance: comece guardando um pouco por mês";
       return `<div class="mp-card ${x.prio} ${st}" data-plan="${x.id}">
         <div class="mp-top"><div><b>${esc(x.desc)}</b><span class="mp-meta">${fmt(x.price)}${x.total ? ` · parcelado ${fmt(x.total)}` : ""}${x.split ? ` · ${x.split}% de ${esc(P())}` : ""} · ${x.need ? "necessidade" : "desejo"}</span></div>
@@ -3982,7 +3982,8 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     if (fromForm) {
       const price = parseAmount($("plPrice").value), tot = $("plTotal").value.trim() ? parseAmount($("plTotal").value) : null;
       if (!(price > 0)) { toast("Digite o preço."); $("plPrice").focus(); return; }
-      const pct = Math.max(5, Math.min(80, parseInt($("plPct").value, 10) || 30)), months = Math.max(0, Math.min(24, parseInt($("plMonths").value, 10) || 0));
+      const cfg0 = planCfg(), pv = $("plPct").value.trim(), mv = $("plMonths").value.trim();
+      const pct = pv === "" ? cfg0.pct : Math.max(5, Math.min(80, parseInt(pv, 10) || 30)), months = mv === "" ? cfg0.months : Math.max(0, Math.min(24, parseInt(mv, 10) || 0));
       if (store && (pct !== planCfg().pct || months !== planCfg().months)) store.putSettings({ ...state.settings, planRules: { pct, months } });
       const need = $("plNeed").querySelector('[aria-pressed="true"]').dataset.need === "1", maxN = Math.max(1, Math.min(24, parseInt($("plMaxN").value, 10) || 10));
       const split = hasPartner() ? Math.max(0, Math.min(95, parseInt($("plSplit").value, 10) || 0)) : 0;
@@ -4016,6 +4017,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
       }
     }
     const aVistaReserva = PR <= entradaMax;
+    if (!best && aVistaReserva) best = { c: null, n: 0, ent: PR, parc: 0, fin_total: 0, fromRes: true };
     // opiniões de "mestre": juros do parcelado x rendimento da reserva, desejo x necessidade e momento da compra
     const master = [], yieldNet = Math.pow(1 + yearRate(), 1 / 12) - 1, ynet = yieldNet * (1 - 0.175);
     const nLoja = Math.max(2, P0.maxN || 10), rLoja = impliedRate(PR, TOT, nLoja);
@@ -4033,7 +4035,16 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     if (quiet) return { best, m, PR, mesesJuntar, aVistaReserva, N0 };
     let h = `<div class="plan-ctx"><div><span>Sobra livre média</span><b class="num">${kfmt(sobra)}/mês</b></div><div><span>Parcela máxima</span><b class="num">${kfmt(parcMax)}</b></div><div><span>Pode sair da reserva</span><b class="num">${kfmt(entradaMax)}</b></div></div>
       <p class="hint">Sobra livre é o que fica depois das contas, do que você costuma gastar no mês (média de ${kfmt(BR.E)}) e de uma margem de ${kfmt(BR.cushion)}. Reserva hoje ${kfmt(res)} · mínimo de segurança ${kfmt(resMin)} (${P0.months} ${P0.months === 1 ? "mês" : "meses"} de gastos de ${kfmt(gastoMes)}).</p>`;
-    if (best) {
+    if (best && best.fromRes) {
+      h += `<div class="plan-best"><span class="tk">Recomendado para ${esc(P0.desc)}</span>
+        <b>Pague à vista com a reserva (${fmt(PR)})</b>
+        <ul>
+          <li>${sobra > 0 ? `A parcela não cabe nos ${P0.pct}% da sua sobra livre (${kfmt(sobra)}/mês)` : "Os próximos meses não têm sobra livre para uma parcela"}: parcelar apertaria o dia a dia.</li>
+          <li>A reserva fica em ${kfmt(res - PR)}, ${resMin ? `acima do mínimo de segurança de ${kfmt(resMin)}` : "mas o seu mínimo de segurança está em 0 meses"}.</li>
+          ${!P0.months ? `<li>Com 0 meses de reserva mínima, o app aceita usar a reserva inteira. O recomendado é pelo menos 3 meses (em Regras do conselho).</li>` : ""}
+          ${master.map(t => `<li>${t}</li>`).join("")}
+        </ul></div>`;
+    } else if (best) {
       h += `<div class="plan-best"><span class="tk">Recomendado para ${esc(P0.desc)}</span>
         <b>${best.fromSobra ? `Pague à vista com a sobra do mês (${fmt(PR)})` : `${best.ent ? `${fmt(Math.round(best.ent / m))} de entrada + ` : ""}${best.n === 1 ? `${fmt(Math.round(best.fin_total / m))} no ${esc(best.c.name)} (1x)` : `${best.n}x de ${fmt(Math.ceil(best.parc / m))} no ${esc(best.c.name)}`}`}</b>
         ${P0.split ? `<span class="hint">Dividido com ${esc(P())} (${P0.split}% dele): ${best.fromSobra ? `a sua parte é ${fmt(PR)}` : `a sua parte é ${best.ent ? `${fmt(best.ent)} de entrada e ` : ""}${best.n}x de ${fmt(best.parc)}; ${esc(P())} te passa ${best.ent ? `${fmt(Math.round(best.ent / m) - best.ent)} da entrada e ` : ""}${fmt(Math.ceil(best.parc / m) - best.parc)} por mês`}.</span>` : ""}
@@ -4050,12 +4061,13 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
       if (!cards.some(x => x.u.limit)) h += `<p class="hint">Dica: preencha o limite dos cartões aqui embaixo para o app considerar parcelar.</p>`;
     }
     // quando comprar: mês a mês (próximos 12), com a sobra prevista de cada mês e as mesmas regras do conselho
-    const est = Array.from({ length: 24 }, (_, j) => rows[j] && !rows[j].noIncome ? Math.max(0, rows[j].sobra) : sobra);
+    const est = Array.from({ length: 24 }, (_, j) => rows[j] && !rows[j].noIncome && BR.free[j] != null ? Math.max(0, BR.free[j] - BR.cushion) : sobra);
     const NM2 = Math.min(12, P0.maxN || 12), ent0 = Math.min(entradaMax, r10(PR * 0.3)), lim = (j) => Math.floor(est[j] * P0.pct / 100);
     const when = Array.from({ length: 12 }, (_, k) => {
       const saved = entradaMax + Array.from({ length: k }, (_, j) => lim(j)).reduce((a, x) => a + x, 0);
-      if (k === 0 ? (PR <= parcMax || aVistaReserva) : PR <= saved) return { k, t: "c", saved };
-      if (k === 0 && best) return { k, t: "p", n: best.n, pc: best.parc, ent: best.ent }; // agora: o mesmo do "Recomendado"
+      // agora: exatamente o "Recomendado" (à vista com a sobra ou a reserva, parcelado, ou não cabe)
+      if (k === 0) return !best ? { k, t: "x" } : best.n === 0 ? { k, t: "c", saved } : { k, t: "p", n: best.n, pc: best.parc, ent: best.ent };
+      if (PR <= saved) return { k, t: "c", saved };
       for (let n = 2; n <= NM2; n++) {
         const tot = Math.round((PR - ent0) * fin), pc = Math.ceil(tot / n);
         if (Array.from({ length: n }, (_, j) => lim(k + j)).every(x => pc <= x) && cards.some(x => x.u.limit && tot / Math.max(0.01, m) <= x.u.free)) return { k, t: "p", n, pc, ent: ent0 };
@@ -4066,7 +4078,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     const tol = (P0.need ? 1 : 4) + (TOT && rLoja > ynet ? 2 : 0);
     const pick = kc && (!kp || kc.k <= kp.k + tol) ? kc : kp, alt = pick && pick !== kp && kp ? kp : pick && pick.t === "p" && kc ? kc : null;
     const wm = (w) => mName(rows[w.k] ? rows[w.k].N : shiftMonth(N0, w.k)), cap = (x) => x.replace(/^./, c => c.toUpperCase());
-    const why = (w) => w.t === "c" ? (w.k === 0 ? (PR <= parcMax ? "cabe à vista na sobra deste mês" : "dá à vista com a reserva, sem passar do mínimo de segurança")
+    const why = (w) => w.t === "c" ? (w.k === 0 ? (best && best.fromSobra ? "cabe à vista na folga deste mês" : "dá à vista com a reserva, sem passar do mínimo de segurança")
         : `guardando cerca de ${kfmt(Math.round((w.saved - entradaMax) / w.k))} por mês até lá, dá para pagar à vista, sem juros e sem parcela`)
       : `${w.ent ? `${fmt(Math.round(w.ent / m))} de entrada + ` : ""}${w.n}x de ${fmt(Math.ceil(w.pc / m))}: a parcela cabe na sobra de todos os meses em que ela vai cair`;
     const endBefore = pick && ends.find(e => e.last < (rows[pick.k] ? rows[pick.k].N : "9999") && pick.k > 0);

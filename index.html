@@ -3984,7 +3984,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
       if (!(price > 0)) { toast("Digite o preço."); $("plPrice").focus(); return; }
       const cfg0 = planCfg(), pv = $("plPct").value.trim(), mv = $("plMonths").value.trim();
       const pct = pv === "" ? cfg0.pct : Math.max(5, Math.min(80, parseInt(pv, 10) || 30)), months = mv === "" ? cfg0.months : Math.max(0, Math.min(24, parseInt(mv, 10) || 0));
-      if (store && (pct !== planCfg().pct || months !== planCfg().months)) store.putSettings({ ...state.settings, planRules: { pct, months } });
+      if (store && (pct !== planCfg().pct || months !== planCfg().months)) store.putSettings({ ...state.settings, planRules: { pct, months }, resMinFix: true });
       const need = $("plNeed").querySelector('[aria-pressed="true"]').dataset.need === "1", maxN = Math.max(1, Math.min(24, parseInt($("plMaxN").value, 10) || 10));
       const split = hasPartner() ? Math.max(0, Math.min(95, parseInt($("plSplit").value, 10) || 0)) : 0;
       plan.last = { desc: $("plDesc").value.trim() || "a compra", price: Math.round(price), total: tot > price ? Math.round(tot) : null, pct, months, need, maxN, split };
@@ -6490,7 +6490,15 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
   });
   const onData = (months) => { state.months = months; render(); linkSoon(); setTimeout(autoCategorize, 800); };
   let settingsLoaded = false;
-  const onSettings = (s) => { state.settings = s || {}; settingsLoaded = true; baseCache.clear(); render(); setTimeout(autoCategorize, 800); };
+  // uma vez por conta: a reserva mínima que ficou em 0 sem querer (campo vazio) volta para o padrão de 3 meses
+  let resFixBusy = false;
+  async function fixResMin() {
+    const r = state.settings.planRules;
+    if (resFixBusy || !store || !settingsLoaded || state.settings.resMinFix || !r || r.months !== 0) return;
+    resFixBusy = true;
+    try { await store.putSettings({ ...state.settings, planRules: { ...r, months: 3 }, resMinFix: true }); } finally { resFixBusy = false; }
+  }
+  const onSettings = (s) => { state.settings = s || {}; settingsLoaded = true; baseCache.clear(); render(); setTimeout(autoCategorize, 800); setTimeout(fixResMin, 900); };
   render();
   LCVault.boot({ onData, onSettings, onStatus: setSync, onQuick: () => processQuick() }).then((s) => {
     store = s;

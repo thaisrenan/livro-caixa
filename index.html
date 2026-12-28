@@ -3995,7 +3995,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     // sobra média só dos meses que já têm salário lançado (meses vazios puxariam a média para baixo)
     const N0 = shiftMonth(salaryMonthOf(today0()), 1), rows = overview(N0), withInc = rows.slice(0, 6).filter(r => !r.noIncome), next6 = withInc.length ? withInc : rows.slice(0, 1);
     // sobra livre: o que sobra depois do dia a dia de sempre e da margem de segurança (mesma regra do "Posso comprar?")
-    const BR = buyRoom(), free6 = rows.slice(0, 6).map((r, k) => [r, BR.free[k]]).filter(([r, x]) => !r.noIncome && x != null).slice(1);
+    const BR = buyRoom(), free6 = rows.map((r, k) => [r, BR.free[k]]).filter(([r, x]) => !r.noIncome && x != null).slice(1);
     const sobra = free6.length ? Math.max(0, Math.round(free6.reduce((a, [, x]) => a + Math.max(0, x - BR.cushion), 0) / free6.length)) : 0;
     const gastoMes = Math.round(rows.slice(0, 3).reduce((a, r) => a + r.gasta, 0) / 3);
     const res = totalSaved(), resMin = gastoMes * P0.months, entradaMax = Math.max(0, res - resMin);
@@ -4035,7 +4035,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     const ends = endingInstallments(N0);
     if (quiet) return { best, m, PR, mesesJuntar, aVistaReserva, N0 };
     let h = `<div class="plan-ctx"><div><span>Sobra livre média</span><b class="num">${kfmt(sobra)}/mês</b></div><div><span>Parcela máxima</span><b class="num">${kfmt(parcMax)}</b></div><div><span>Pode sair da reserva</span><b class="num">${kfmt(entradaMax)}</b></div></div>
-      <p class="hint">Sobra livre é o que fica depois das contas, do seu gasto típico por mês (${kfmt(BR.E)} nos últimos ${BR.nPast} meses, sem deixar um mês fora do normal, como o do 13º, distorcer) e de uma margem de ${kfmt(BR.cushion)}. Reserva hoje ${kfmt(res)} · mínimo de segurança ${kfmt(resMin)} (${P0.months} ${P0.months === 1 ? "mês" : "meses"} de gastos de ${kfmt(gastoMes)}).</p>`;
+      <p class="hint">Sobra livre é o que fica depois das contas, do seu dia a dia típico (${kfmt(BR.D)} por mês em débito e compras à vista no cartão, nos últimos ${BR.nPast} meses, sem deixar um mês fora do normal distorcer; contas e parcelas já estão na previsão) e de uma margem de ${kfmt(BR.cushion)}. Reserva hoje ${kfmt(res)} · mínimo de segurança ${kfmt(resMin)} (${P0.months} ${P0.months === 1 ? "mês" : "meses"} de gastos de ${kfmt(gastoMes)}).</p>`;
     if (best && best.fromDay) {
       h += `<div class="plan-best"><span class="tk">Recomendado para ${esc(P0.desc)}</span>
         <b>Pode comprar: é uma compra pequena (${fmt(PR)})</b>
@@ -6406,6 +6406,9 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     const past = [1, 2, 3, 4, 5, 6].map(k => monthView(shiftMonth(N0, -k))).filter(p => p.income.length && p.myBills + p.mySpent > 0);
     const avg = (f) => { if (!past.length) return 0; const a = past.map(f).sort((x, y) => x - y), h = a.length >> 1; if (a.length === 2 && a[1] > a[0] * 1.5) return a[0]; return Math.round(a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2); };
     const E = avg(p => p.myBills + p.mySpent), dayAvg = avg(p => p.mySpent), inAvg = avg(p => p.totIn + p.renan) || v.totIn + v.renan;
+    // dia a dia: débito e compras novas no cartão (à vista). Contas fixas e parcelas já estão na previsão de cada mês
+    const dayOf = (p) => p.mySpent + Object.values(p.cards).flat().filter(i => i.kind === "var" && !i.inst).reduce((a, i) => a + i.amount - (i.renan || 0), 0);
+    const D = avg(dayOf);
     // compra pequena: até 2% da renda típica (no mínimo R$ 50) cabe no dia a dia, trocando por outro gasto
     const small = Math.max(5000, Math.round(inAvg * 0.02 / 100) * 100);
     const total = Math.max(1, days(v.payday, v.next)), daysLeft = Math.max(1, days(t0, v.next));
@@ -6413,12 +6416,12 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     const extraNow = Math.round(dayAvg * daysLeft / total);
     const cushion = Math.max(10000, Math.round(inAvg * 0.1 / 100) * 100);
     // meses seguintes: se o que já está lançado for menor que a média, o resto do dia a dia ainda vai aparecer
-    const free = rows.map(r => r.noIncome ? null : r.sobra - Math.max(0, E - r.gasta));
+    const free = rows.map(r => r.noIncome ? null : r.sobra - Math.max(0, D - dayOf(monthView(r.N))));
     const nowFree = v.left - extraNow - cushion, nextNeed = free[1] == null ? 0 : Math.max(0, cushion - free[1]);
     const avail = nowFree - nextNeed;
     const sp = catSpent(v), over = Object.keys(catLimits()).map(c => [c, limitInfo(c, sp[c] || 0)]).filter(([, li]) => li && li.st === "bad");
     const res = totalSaved(), mesesRes = E ? res / E : null;
-    return { N0, v, rows, E, dayAvg, extraNow, cushion, free, nowFree, nextNeed, avail, over, mesesRes, daysLeft, hasPast: past.length > 0, nPast: past.length, small };
+    return { N0, v, rows, E, D, dayAvg, extraNow, cushion, free, nowFree, nextNeed, avail, over, mesesRes, daysLeft, hasPast: past.length > 0, nPast: past.length, small };
   }
   function renderBuy() {
     const val = parseAmount($("buyVal").value) || 0, R = buyRoom(), { N0, v, rows, daysLeft } = R, lim = spendLimit(v);
@@ -6447,7 +6450,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
       if (k0 < 0) return R.avail < 0 ? { k: "w", t: `Em ${n}x de ${fmt(parc)} cabe, mas com cuidado`, d: `As parcelas cabem na sobra livre dos próximos meses, mas este mês já está sem folga. Se puder, espere o salário de ${ddmm(v.next)}.` }
         : { k: "y", t: `Em ${n}x de ${fmt(parc)} pode`, d: `A parcela fica dentro de ${Math.round(pct * 100)}% da sobra livre de cada mês (${ms.map(r => monthOnly(r.N).slice(0, 3)).join(", ")}), já contando o dia a dia.` };
       const r = ms[k0], x = fr[k0];
-      return { k: parc <= x ? "w" : "n", t: `Em ${n}x de ${fmt(parc)} ${parc <= x ? "aperta" : "não cabe"}`, d: x <= 0 ? `Em ${monthOnly(r.N)}, contando o dia a dia de sempre (${fmt(R.E)} no mês), não sobra nada livre.` : `Em ${monthOnly(r.N)} sobram livres cerca de ${fmt(x)} depois do dia a dia; a parcela ${parc <= x ? `levaria ${Math.round(parc / x * 100)}% disso` : "é maior que isso"}.` };
+      return { k: parc <= x ? "w" : "n", t: `Em ${n}x de ${fmt(parc)} ${parc <= x ? "aperta" : "não cabe"}`, d: x <= 0 ? `Em ${monthOnly(r.N)}, contando o dia a dia de sempre (${fmt(R.D)} no mês), não sobra nada livre.` : `Em ${monthOnly(r.N)} sobram livres cerca de ${fmt(x)} depois do dia a dia; a parcela ${parc <= x ? `levaria ${Math.round(parc / x * 100)}% disso` : "é maior que isso"}.` };
     };
     const opts = [1, 3, 6, 10].map(n => [n, ans(n)]), best = opts.find(([, a]) => a.k === "y"), cur = ans(buyN);
     const flags = [...R.over.map(([c, li]) => `${c} já passou ${fmt(li.spent - li.L)} do limite. Segure essa categoria antes de compras novas.`),

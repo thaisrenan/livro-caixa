@@ -4016,6 +4016,10 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
       let n = Math.max(1, Math.ceil((PR - ent) * fin / Math.max(1, parcMax)));
       const NM = Math.min(12, P0.maxN || 12);
       if (n > NM) { ent = Math.min(entradaMax, r10(PR - parcMax * NM / fin)); n = Math.ceil((PR - ent) * fin / Math.max(1, parcMax)); }
+      // a parcela cai nas faturas dos próximos salários: precisa caber em CADA um desses meses, não só na média
+      const limJ = (j) => rows[j] && !rows[j].noIncome && BR.free[j] != null ? Math.floor(Math.max(0, BR.free[j] - BR.cushion) * P0.pct / 100) : 0;
+      const fitsN = (k) => Array.from({ length: k }, (_, j) => limJ(j + 1)).every(x => Math.ceil((PR - ent) * fin / k) <= x);
+      while (n <= NM && !fitsN(n)) n++;
       if (n <= NM && parcMax > 0) {
         const fin_total = Math.round((PR - ent) * fin), card = cards.find(x => x.u.limit && fin_total / Math.max(0.01, m) <= x.u.free);
         if (card) best = { c: card.c, n, ent, parc: Math.ceil(fin_total / n), fin_total };
@@ -4041,7 +4045,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     let h = `<div class="plan-ctx"><div><span>Sobra livre média</span><b class="num">${kfmt(sobra)}/mês</b></div><div><span>Parcela máxima</span><b class="num">${kfmt(parcMax)}</b></div><div><span>Pode sair da reserva</span><b class="num">${kfmt(entradaMax)}</b></div></div>
       <p class="hint">Sobra livre é o que fica depois das contas, do seu dia a dia (${kfmt(BR.D)} por mês em débito e compras à vista no cartão, ${BR.dayRule ? "o valor que você definiu nas regras" : `o típico dos últimos ${BR.nPast} meses, sem deixar um mês fora do normal distorcer`}; contas e parcelas já estão na previsão) e de uma margem de ${kfmt(BR.cushion)}. Reserva hoje ${kfmt(res)} · mínimo de segurança ${kfmt(resMin)} (${P0.months} ${P0.months === 1 ? "mês" : "meses"} de gastos de ${kfmt(gastoMes)}).</p>`;
     // como fica cada mês depois da compra: falta, apertado (menos que a margem), tranquilo ou muito confortável (2 margens ou mais)
-    const hit = (k) => best && (best.fromSobra || best.fromDay) && k === 0 ? PR : best && k < best.n ? best.parc : 0;
+    const hit = (k) => best && (best.fromSobra || best.fromDay) && k === 0 ? PR : best && k >= 1 && k <= best.n ? best.parc : 0;
     const lvl = (x) => x < 0 ? "f" : x < BR.cushion ? "a" : x < BR.cushion * 2 ? "t" : "c";
     const cm = rows.map((r, k) => BR.free[k] == null ? null : { k, r, x: BR.free[k] - hit(k), l: lvl(BR.free[k] - hit(k)) }).filter(Boolean);
     const comfort = (() => {
@@ -4102,7 +4106,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
       if (PR <= saved) return { k, t: "c", saved };
       for (let n = 2; n <= NM2; n++) {
         const tot = Math.round((PR - ent0) * fin), pc = Math.ceil(tot / n);
-        if (Array.from({ length: n }, (_, j) => lim(k + j)).every(x => pc <= x) && cards.some(x => x.u.limit && tot / Math.max(0.01, m) <= x.u.free)) return { k, t: "p", n, pc, ent: ent0 };
+        if (Array.from({ length: n }, (_, j) => lim(k + 1 + j)).every(x => pc <= x) && cards.some(x => x.u.limit && tot / Math.max(0.01, m) <= x.u.free)) return { k, t: "p", n, pc, ent: ent0 };
       }
       return { k, t: "x" };
     });
@@ -4128,7 +4132,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     if (worst) h += worst;
     h += `</div>`;
     // sobra mês a mês com a compra
-    const impact = rows.map((r, k) => { const base = BR.free[k] == null ? 0 : BR.free[k]; return { r, base, after: base - (best && (best.fromSobra || best.fromDay) && k === 0 ? PR : best && k < best.n ? best.parc : 0) }; });
+    const impact = rows.map((r, k) => { const base = BR.free[k] == null ? 0 : BR.free[k]; return { r, base, after: base - (best && (best.fromSobra || best.fromDay) && k === 0 ? PR : best && k >= 1 && k <= best.n ? best.parc : 0) }; });
     const mx = Math.max(1, ...impact.map(x => Math.abs(x.base)), ...impact.map(x => Math.abs(x.after)));
     h += `<div class="rc-sec"><h3>Sua sobra livre com a compra</h3><div class="plan-chart">${impact.map(({ r, base, after }) => `<div class="pc-col" title="${monthOnly(r.N)}: ${fmt(after)}"><span class="pc-bar" style="height:${Math.max(3, Math.abs(base) / mx * 70)}px"></span><span class="pc-bar now lv-${lvl(after)}" style="height:${Math.max(3, Math.abs(after) / mx * 70)}px"></span><small>${monthOnly(r.N).slice(0, 3)}</small></div>`).join("")}</div>
       <p class="hint"><b class="dot" style="background:var(--neutral)"></b> sem a compra &nbsp;com a compra: <b class="dot" style="background:var(--in)"></b> confortável <b class="dot" style="background:var(--accent)"></b> tranquilo <b class="dot" style="background:var(--warn)"></b> apertado <b class="dot" style="background:var(--out)"></b> falta · já descontando o dia a dia</p></div>`;

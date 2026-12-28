@@ -3204,8 +3204,9 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
       const ip = instOf(i), m = ip && [null, ip[0], ip[1]]; if (!m || +m[1] !== +m[2] || i.kind === "in") continue;
       const last = viewMonthOf(i, ym), free = shiftMonth(last, 1);
       if (last < from || free > shiftMonth(from, 12)) continue;
-      const e = (ev[last] = ev[last] || { last, free, items: [], total: 0 }), mine = i.amount - (i.renan || 0);
-      e.items.push({ desc: cleanInstDesc(i.desc), mine, n: m[2] }); e.total += mine;
+      let e = null; const mine = i.kind === "owe" ? i.amount : i.amount - (i.renan || 0);
+      if (mine <= 0) continue; e = (ev[last] = ev[last] || { last, free, items: [], total: 0 }); // tudo da outra pessoa: quando acaba, não muda nada na sua sobra
+      e.items.push({ desc: cleanInstDesc(i.desc), mine, n: m[2], split: i.kind !== "owe" && i.renan > 0 }); e.total += mine;
     }
     return Object.values(ev).filter(e => e.total > 0).sort((a, b) => a.last < b.last ? -1 : 1);
   }
@@ -3344,7 +3345,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     $("endsBlock").hidden = !list.length; if (!list.length) return;
     $("endsTot").textContent = `+ ${kfmt(list.reduce((a, e) => a + e.total, 0))}/mês`;
     $("endsList").innerHTML = list.map(e => `<div class="line nocheck"><div><div class="name">${esc(mName(e.last).replace(/^./, c => c.toUpperCase()))}: ${e.items.length} ${e.items.length === 1 ? "parcela acaba" : "parcelas acabam"}</div>
-      <div class="meta">${e.items.map(x => `${esc(x.desc)} (${x.n}x)`).join(", ")}</div></div><span class="val num" style="color:var(--in)">+ ${kfmt(e.total)}</span></div>`).join("") +
+      <div class="meta">${e.items.map(x => `${esc(x.desc)} (${x.n}x${x.split ? `, sua parte ${kfmt(x.mine)}` : ""})`).join(", ")}</div></div><span class="val num" style="color:var(--in)">+ ${kfmt(e.total)}</span></div>`).join("") +
       `<p class="hint" style="padding:6px 0 12px">A partir do mês seguinte à última parcela, esse valor deixa de sair e a sua sobra aumenta. Só a sua parte.</p>`;
   }
 

@@ -2095,6 +2095,24 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   .res-v2 > #resMain { break-after: avoid; }
   .res-v2 > #resMain .rv-h { margin-top: 0; }
 }
+/* gráfico de evolução */
+.rv-eh { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.rv-pill { padding: 4px 9px; border-radius: 99px; font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
+.rv-pill.up { color: var(--in); background: color-mix(in srgb, var(--in) 14%, transparent); } .rv-pill.down { color: var(--out); background: color-mix(in srgb, var(--out) 14%, transparent); }
+.rv-plot { position: relative; margin: 14px 4px 0; }
+.rv-plot .rv-svg { height: 104px; }
+.rv-grid line { stroke: var(--rule); stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.rv-plot svg { clip-path: inset(0 100% 0 0); animation: rv-draw 1s var(--ease) .1s forwards; } .rv-ln { filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--accent) 45%, transparent)); }
+@keyframes rv-draw { to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .rv-plot svg { animation: none; clip-path: none; } }
+.rv-pt { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--sheet-solid, var(--paper)); border: 2px solid var(--accent); cursor: default; outline: none; }
+.rv-pt::before { content: ""; position: absolute; inset: -10px; }
+.rv-pt.last { width: 12px; height: 12px; margin: -6px 0 0 -6px; background: var(--accent); border-color: var(--paper); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
+.rv-pt em { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translate(-50%, 4px); padding: 3px 8px; border-radius: 8px; font-style: normal; font-size: 11px; font-weight: 700; white-space: nowrap; background: var(--ink); color: var(--paper); opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; }
+.rv-pt:hover em, .rv-pt:focus em, .rv-pt.last em { opacity: 1; transform: translate(-50%, 0); }
+.rv-plot:has(.rv-pt:not(.last):hover) .rv-pt.last em, .rv-plot:has(.rv-pt:not(.last):focus) .rv-pt.last em { opacity: 0; }
+.rv-pt.last em { left: auto; right: -4px; transform: none; }
+.rv-xl { margin: 6px 4px 0; } .rv-xl span:last-child { color: var(--ink); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -4467,13 +4485,17 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const ends = Array.from({ length: 6 }, (_, k) => new Date(t0.getFullYear(), t0.getMonth() - 5 + k + 1, 0)).concat([t0]);
     const pts = ends.map(e => tot - mv.filter(x => x.d > e).reduce((a, x) => a + x.v, 0));
     const yr = t0.getFullYear(), inY = mv.filter(x => x.d.getFullYear() === yr), gIn = inY.filter(x => x.v > 0).reduce((a, x) => a + x.v, 0), gOut = -inY.filter(x => x.v < 0).reduce((a, x) => a + x.v, 0);
-    const W = 300, H = 92, mn = Math.min(...pts) * 0.92, mx = Math.max(...pts, mn + 1), X = (k) => 6 + k * (W - 12) / (pts.length - 1), Y = (v) => H - 10 - (v - mn) / (mx - mn) * (H - 26);
+    const W = 300, H = 100, mn = Math.min(...pts) * 0.92, mx = Math.max(...pts, mn + 1), X = (k) => 6 + k * (W - 12) / (pts.length - 1), Y = (v) => H - 10 - (v - mn) / (mx - mn) * (H - 26);
     if (!mv.some(x => x.d > ends[0])) { box.innerHTML = `<div class="rv-evo"><div class="rv-eh"><div><span class="flabel">Evolução</span><small style="display:block;margin-top:6px">Quando você guardar ou retirar, o gráfico dos últimos 6 meses aparece aqui.</small></div></div></div>`; return; }
-    const line = pts.map((v, k) => `${k ? "L" : "M"}${X(k).toFixed(1)} ${Y(v).toFixed(1)}`).join(" "), d6 = pts[pts.length - 1] - pts[0];
+    // curva suave (Catmull-Rom → Bézier) com área em degradê, linhas de grade e pontos com o saldo de cada mês
+    const P = pts.map((v, k) => [X(k), Y(v)]), cr = (a, b, c, d) => [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6];
+    const line = P.reduce((acc, p, k) => { if (!k) return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}`; const q = cr(P[k - 2] || P[k - 1], P[k - 1], p, P[k + 1] || p); return acc + ` C${q.map(x => x.toFixed(1)).join(" ")} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`; }, ""), d6 = pts[pts.length - 1] - pts[0];
     const lab = ends.map((e, k) => k === ends.length - 1 ? "hoje" : MES3[e.getMonth()]);
-    box.innerHTML = `<div class="rv-evo"><div class="rv-eh"><div><span class="flabel">Evolução</span><b class="num">${d6 >= 0 ? "+" : "−"} ${kfmt(Math.abs(d6))}</b><small>nos últimos 6 meses</small></div></div>
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="rv-svg" aria-hidden="true"><defs><linearGradient id="rvG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-        <path d="${line} L${X(pts.length - 1).toFixed(1)} ${H} L${X(0).toFixed(1)} ${H} Z" fill="url(#rvG)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+    const grid = [0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${W}" y1="${(16 + f * (H - 26)).toFixed(1)}" y2="${(16 + f * (H - 26)).toFixed(1)}"/>`).join("");
+    box.innerHTML = `<div class="rv-evo"><div class="rv-eh"><div><span class="flabel">Evolução</span><b class="num">${d6 >= 0 ? "+" : "−"} ${kfmt(Math.abs(d6))}</b><small>nos últimos 6 meses</small></div>${pts[0] > 0 ? `<span class="rv-pill ${d6 >= 0 ? "up" : "down"}">${d6 >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(d6 / pts[0] * 100))}%</span>` : ""}</div>
+      <div class="rv-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="rv-svg" aria-hidden="true"><defs><linearGradient id="rvG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".38"/><stop offset=".7" stop-color="var(--accent)" stop-opacity=".06"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+        <g class="rv-grid">${grid}</g><path d="${line} L${P[P.length - 1][0].toFixed(1)} ${H} L${P[0][0].toFixed(1)} ${H} Z" fill="url(#rvG)"/><path class="rv-ln" d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+        ${P.map((p, k) => `<span class="rv-pt${k === P.length - 1 ? " last" : ""}" tabindex="0" style="left:${(p[0] / W * 100).toFixed(2)}%;top:${(p[1] / H * 100).toFixed(2)}%"><em class="num">${kfmt(pts[k])}</em></span>`).join("")}</div>
       <div class="rv-xl">${lab.map(x => `<span>${x}</span>`).join("")}</div>
       <div class="rv-tiles"><div><span>Guardou em ${yr}</span><b class="num">${kfmt(gIn)}</b></div><div><span>Retirou em ${yr}</span><b class="num">${kfmt(gOut)}</b></div><div><span>Em 12 meses</span><b class="num">${kfmt(tot + yM * 12)}</b><small>só com o rendimento</small></div></div></div>`;
   }

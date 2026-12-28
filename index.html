@@ -2078,6 +2078,23 @@ html:not([data-accent="aurora"]) .lock, html:not([data-accent="aurora"]) .lock:h
 html:not([data-accent="aurora"]) .lock::before { color: var(--hero-ink); }
 html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info { --ink: var(--hero-ink); --muted: var(--hero-mut); color: var(--hero-ink); }
 html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color: var(--hero-ink); }
+/* reserva mais compacta; no computador, ocupa a largura toda em duas colunas */
+.res-v2 .rv-hero { padding: 16px 16px 14px; gap: 8px; border-radius: 20px; }
+.res-v2 .rv-hero .owed.res { font-size: 1.8rem !important; }
+.res-v2 .rv-cov { padding: 10px 12px; gap: 5px; border-radius: 14px; } .rv-ct b { font-size: 1rem; }
+.rv-act .btn { padding: 9px 0; border-radius: 12px; }
+.res-v2 .rv-evo, .res-v2 .rv-dist { padding: 14px 14px 12px; gap: 8px; border-radius: 18px; }
+.rv-eh b { font-size: 1.2rem; margin-top: 2px; } .rv-svg { height: 70px; }
+.rv-tiles > div { padding: 8px 10px; border-radius: 12px; } .rv-tiles b { font-size: .92rem; }
+.res-v2 #resGoal:not(:empty) { padding: 12px 14px; border-radius: 16px; }
+#details .rs-pane .res-v2 .res-main, #details .rs-pane .res-v2 .vt-row:not(.res-main) { padding: 12px 14px; border-radius: 16px; }
+@media (min-width: 760px) {
+  #details > section[aria-labelledby="hPlanM"], #details > section[aria-labelledby="hRes"] { grid-column: 1 / -1; }
+  #details .rs-pane .renan-box.res-v2 { display: block; columns: 2; column-gap: 14px; }
+  .res-v2 > * { break-inside: avoid; margin: 0 0 12px; } .res-v2 > *:empty, .res-v2 > [hidden] { display: none; }
+  .res-v2 > #resMain { break-after: avoid; }
+  .res-v2 > #resMain .rv-h { margin-top: 0; }
+}
 </style>
 </head>
 <body>

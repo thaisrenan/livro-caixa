@@ -2058,6 +2058,20 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
 .res-v2 .vt-row .vt-act { gap: 6px; margin-top: 6px; }
 .res-v2 .vt-row .vt-act .btn { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 600; }
 .res-v2 .vt-new { justify-self: start; padding: 10px 2px; }
+.res-v2 .rv-evo, .res-v2 .rv-dist { display: grid; gap: 10px; padding: 16px 16px 14px; border-radius: 20px; background: var(--sheet); border: 1px solid var(--rule); }
+.rv-eh b { display: block; margin-top: 4px; font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
+.rv-eh small { color: var(--muted); font-size: var(--fs-xs); }
+.rv-svg { width: 100%; height: 96px; display: block; overflow: visible; }
+.rv-xl { display: flex; justify-content: space-between; margin-top: -4px; font-size: var(--fs-xs); color: var(--muted); }
+.rv-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.rv-tiles > div { display: grid; gap: 3px; align-content: start; padding: 10px 11px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 5%, transparent); min-width: 0; }
+.rv-tiles span { font-size: var(--fs-xs); color: var(--muted); line-height: 1.25; }
+.rv-tiles b { font-family: var(--font-display); font-size: 1.02rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv-tiles small { font-size: 10.5px; color: var(--muted); }
+.rv-seg { display: flex; height: 12px; border-radius: 99px; overflow: hidden; gap: 3px; } .rv-seg i { display: block; height: 100%; border-radius: 3px; }
+:root[data-theme="dark"] .rv-seg i[style*="#15161a"], :root[data-theme="dark"] .rv-dl b[style*="#15161a"] { background: #e9e6f5 !important; }
+.rv-dl { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--fs-sm); color: var(--ink); }
+.rv-dl span { display: inline-flex; align-items: center; gap: 6px; } .rv-dl b { width: 9px; height: 9px; border-radius: 3px; } .rv-dl em { font-style: normal; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -2297,7 +2311,9 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
         <div class="rv-act"><button class="btn" type="button" data-rv="resIn">Guardar</button><button class="btn" type="button" data-rv="resOut">Retirar</button></div>
       </div>
       <span class="hint" id="resSub"></span>
+      <div id="resEvo"></div>
       <div id="resGoal"></div>
+      <div id="resDist"></div>
       <div id="resMain"></div>
       <div class="yield" id="resYield"></div>
       <div class="row" id="resYieldSet" hidden>
@@ -4396,6 +4412,13 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
         <span class="rv-bar"><i style="width:${w.toFixed(1)}%"></i><s style="left:50%"></s></span>
         <div class="rv-leg"><span>de gastos de ${kfmt(gm)}/mês</span><span>ideal: 3 a 6 meses</span></div></div>`;
     } else $("resCover").innerHTML = "";
+    renderResEvo(tot, yM, bal != null || vsum > 0);
+    // divisão entre os cofrinhos (só com mais de um)
+    const parts = vs.length ? [{ n: vs.length || state.settings.reserveName ? rname : "Reserva", v: bal || 0 }, ...vs.map(vt => ({ n: vt.name, v: vaultBalance(vt).bal }))].filter(x => x.v > 0) : [];
+    const RC = ["#15161a", "#8b6cff", "#38bdf8", "#f59e0b", "#10b981", "#f472b6"], pt = parts.reduce((a, x) => a + x.v, 0);
+    $("resDist").innerHTML = parts.length > 1 ? `<div class="rv-dist"><div class="rv-dh"><span class="flabel">Onde está o dinheiro</span></div>
+      <span class="rv-seg">${parts.map((x, k) => `<i style="width:${(x.v / pt * 100).toFixed(2)}%;background:${RC[k % RC.length]}"></i>`).join("")}</span>
+      <div class="rv-dl">${parts.map((x, k) => `<span><b style="background:${RC[k % RC.length]}"></b>${esc(x.n)} <em class="num">${Math.round(x.v / pt * 100)}%</em></span>`).join("")}</div></div>` : "";
     const mMonthly = bal == null ? 0 : Math.round(bal * (Math.pow(1 + yearRate(), 21 / 252) - 1));
     $("resMain").innerHTML = `<div class="flabel rv-h">${vs.length ? "Seus cofrinhos" : "Cofrinho"}</div><div class="line nocheck vt-row res-main"><div><div class="name">${esc(vs.length || state.settings.reserveName ? rname : "Reserva")}</div><div class="meta">${String(yieldCfg().pct).replace(".", ",")}% do CDI${bal == null ? "" : ` · + ${kfmt(mMonthly)}/mês`} · <button type="button" class="linkbtn" style="padding:0" id="resRename">renomear</button> · <button type="button" class="linkbtn" style="padding:0" id="resYTog">${state.open.resY ? "fechar rendimento" : "rendimento"}</button></div></div>
       <span class="val num">${bal == null ? "—" : fmt(bal)}</span><div class="row vt-act"><button class="btn small" type="button" data-res="resIn">Guardar</button><button class="btn small" type="button" data-res="resOut">Retirar</button><button class="btn small" type="button" data-res="resFix">Corrigir saldo</button></div></div>`;
@@ -4412,6 +4435,24 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     const vn = (i) => i.vault ? ` (${(vaults().find(x => x.id === i.vault) || { name: "outro cofrinho" }).name})` : "";
     const moves = [...v.saved.map(i => [i, "Guardou" + vn(i)]), ...v.taken.map(i => [i, "Retirou" + vn(i)])];
     $("resList").innerHTML = moves.length ? `<div class="flabel" style="margin-top:4px">Neste mês</div>` + moves.map(([i, what]) => `<div class="line nocheck tap" data-edit="${v.M}|${i.id}"><div><div class="name">${what}</div><div class="meta">${i.day ? ddmm(itemDate(i, v.M)) + " · " : ""}${what.startsWith("Guardou") ? "saiu do dinheiro do mês" : "entrou no dinheiro do mês"}</div></div><span class="val num">${what.startsWith("Guardou") ? "− " : "+ "}${fmt(i.amount)}</span></div>`).join("") : "";
+  }
+  // ---------- evolução da reserva (só mostra): saldo no fim de cada mês, pelos lançamentos de guardar e retirar ----------
+  function renderResEvo(tot, yM, has) {
+    const box = $("resEvo"); if (!has) { box.innerHTML = ""; return; }
+    const t0 = today0(), mv = [];
+    for (const ym of Object.keys(state.months)) for (const i of itemsOf(ym)) if (i.kind === "invest" || (i.kind === "in" && i.res)) { const d = itemDate(i, ym); if (d <= t0) mv.push({ d, v: i.kind === "invest" ? i.amount : -i.amount }); }
+    const ends = Array.from({ length: 6 }, (_, k) => new Date(t0.getFullYear(), t0.getMonth() - 5 + k + 1, 0)).concat([t0]);
+    const pts = ends.map(e => tot - mv.filter(x => x.d > e).reduce((a, x) => a + x.v, 0));
+    const yr = t0.getFullYear(), inY = mv.filter(x => x.d.getFullYear() === yr), gIn = inY.filter(x => x.v > 0).reduce((a, x) => a + x.v, 0), gOut = -inY.filter(x => x.v < 0).reduce((a, x) => a + x.v, 0);
+    const W = 300, H = 92, mn = Math.min(...pts) * 0.92, mx = Math.max(...pts, mn + 1), X = (k) => 6 + k * (W - 12) / (pts.length - 1), Y = (v) => H - 10 - (v - mn) / (mx - mn) * (H - 26);
+    if (!mv.some(x => x.d > ends[0])) { box.innerHTML = `<div class="rv-evo"><div class="rv-eh"><div><span class="flabel">Evolução</span><small style="display:block;margin-top:6px">Quando você guardar ou retirar, o gráfico dos últimos 6 meses aparece aqui.</small></div></div></div>`; return; }
+    const line = pts.map((v, k) => `${k ? "L" : "M"}${X(k).toFixed(1)} ${Y(v).toFixed(1)}`).join(" "), d6 = pts[pts.length - 1] - pts[0];
+    const lab = ends.map((e, k) => k === ends.length - 1 ? "hoje" : MES3[e.getMonth()]);
+    box.innerHTML = `<div class="rv-evo"><div class="rv-eh"><div><span class="flabel">Evolução</span><b class="num">${d6 >= 0 ? "+" : "−"} ${kfmt(Math.abs(d6))}</b><small>nos últimos 6 meses</small></div></div>
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="rv-svg" aria-hidden="true"><defs><linearGradient id="rvG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+        <path d="${line} L${X(pts.length - 1).toFixed(1)} ${H} L${X(0).toFixed(1)} ${H} Z" fill="url(#rvG)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+      <div class="rv-xl">${lab.map(x => `<span>${x}</span>`).join("")}</div>
+      <div class="rv-tiles"><div><span>Guardou em ${yr}</span><b class="num">${kfmt(gIn)}</b></div><div><span>Retirou em ${yr}</span><b class="num">${kfmt(gOut)}</b></div><div><span>Em 12 meses</span><b class="num">${kfmt(tot + yM * 12)}</b><small>só com o rendimento</small></div></div></div>`;
   }
   // ---------- meta da reserva: só mostra o caminho até o valor; não entra em nenhum cálculo ----------
   let goalEdit = false;

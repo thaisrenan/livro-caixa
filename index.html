@@ -2072,6 +2072,12 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
 :root[data-theme="dark"] .rv-seg i[style*="#15161a"], :root[data-theme="dark"] .rv-dl b[style*="#15161a"] { background: #e9e6f5 !important; }
 .rv-dl { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--fs-sm); color: var(--ink); }
 .rv-dl span { display: inline-flex; align-items: center; gap: 6px; } .rv-dl b { width: 9px; height: 9px; border-radius: 3px; } .rv-dl em { font-style: normal; color: var(--muted); }
+/* tela de login com a cor escolhida no app (aurora continua como estava) */
+:root[data-accent="branco"] { --lk-acc: #e4e4e7; } :root[data-accent="salvia"] { --lk-acc: #b9d9c4; } :root[data-accent="areia"] { --lk-acc: #ecd2b8; } :root[data-accent="lavanda"] { --lk-acc: #cbbcff; } :root[data-accent="grafite"] { --lk-acc: #e5e7eb; }
+html:not([data-accent="aurora"]) .lock, html:not([data-accent="aurora"]) .lock:has(.lk-info) { background: var(--hero) !important; --accent: var(--lk-acc, var(--hero-ring)) !important; --accent-soft: color-mix(in srgb, var(--lk-acc, var(--hero-ring)) 14%, transparent) !important; --lkkey-a: color-mix(in srgb, var(--lk-acc, var(--hero-ring)) 24%, transparent) !important; }
+html:not([data-accent="aurora"]) .lock::before { color: var(--hero-ink); }
+html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info { --ink: var(--hero-ink); --muted: var(--hero-mut); color: var(--hero-ink); }
+html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color: var(--hero-ink); }
 </style>
 </head>
 <body>

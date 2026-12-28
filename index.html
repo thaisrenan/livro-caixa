@@ -2030,6 +2030,34 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
 .f-sum:empty { display: none; } .f-sum b { font-size: 1.2rem; font-weight: 800; letter-spacing: -.01em; } .f-sum small { color: var(--muted); font-size: 12.5px; }
 .pc-bar.now.lv-c { background: var(--in); } .pc-bar.now.lv-t { background: var(--accent); } .pc-bar.now.lv-a { background: var(--warn); } .pc-bar.now.lv-f { background: var(--out); }
 .pl-comf { margin: 0; }
+/* reserva: cartão de destaque + cobertura em meses + cofrinhos em cartões */
+#details .rs-pane .renan-box.res-v2 { gap: 12px; padding: 0 !important; background: transparent !important; border: 0 !important; }
+.res-v2 .rv-hero { position: relative; display: grid; gap: 10px; padding: 20px 20px 18px; border-radius: 24px; background: var(--grad); color: var(--on-grad, #15161a); overflow: hidden; box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--accent) 70%, transparent); }
+.res-v2 .rv-hero::after { content: ""; position: absolute; right: -60px; top: -70px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.35), transparent); pointer-events: none; }
+.res-v2 .rv-hero > .hint:first-child { color: inherit !important; opacity: .72; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.res-v2 .rv-hero .owed.res { color: inherit !important; font-size: 2.3rem !important; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.rv-chips { display: flex; flex-wrap: wrap; gap: 6px; } .rv-chips:empty { display: none; }
+.rv-chips span { padding: 4px 10px; border-radius: 99px; font-size: var(--fs-xs); font-weight: 600; background: rgba(255,255,255,.38); }
+#resCover, .rv-cov { width: 100%; box-sizing: border-box; max-width: none; }
+.rv-cov { display: grid; gap: 6px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.42); }
+.rv-ct { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.rv-ct b { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; } .rv-ct span { font-size: var(--fs-xs); opacity: .75; }
+.rv-bar { position: relative; display: block; height: 8px; border-radius: 99px; background: rgba(0,0,0,.1); }
+.rv-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: #15161a; transition: width .7s var(--ease); }
+.rv-cov.rv-low .rv-bar i { background: #c2410c; } .rv-cov.rv-top .rv-bar i { background: #15803d; }
+.rv-bar s { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; background: rgba(0,0,0,.35); }
+.rv-leg { display: flex; justify-content: space-between; font-size: var(--fs-xs); opacity: .7; }
+.rv-act { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rv-act .btn { justify-content: center; border: 0; border-radius: 14px; padding: 11px 0; font-weight: 700; background: #15161a; color: #fff; }
+.rv-act .btn + .btn { background: rgba(255,255,255,.5); color: #15161a; }
+.res-v2 > #resSub:empty { display: none; }
+.res-v2 #resGoal:not(:empty) { padding: 14px 16px; border-radius: 18px; background: var(--sheet); border: 1px solid var(--rule); }
+.res-v2 .rv-h { margin: 6px 2px 0; }
+#details .rs-pane .res-v2 .res-main, #details .rs-pane .res-v2 .vt-row:not(.res-main) { padding: 14px 16px; margin-top: 8px; border-radius: 18px; background: var(--sheet); border: 1px solid var(--rule); }
+.res-v2 .vt-row .val { font-family: var(--font-display); font-weight: 800; letter-spacing: -.02em; }
+.res-v2 .vt-row .vt-act { gap: 6px; margin-top: 6px; }
+.res-v2 .vt-row .vt-act .btn { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 600; }
+.res-v2 .vt-new { justify-self: start; padding: 10px 2px; }
 </style>
 </head>
 <body>
@@ -2260,9 +2288,14 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
 
   <section class="block rs-pane" data-mt="reserva" aria-labelledby="hRes">
     <div class="block-head"><h2 id="hRes">Reserva</h2></div>
-    <div class="renan-box">
-      <span class="hint" id="resLbl">Você tem guardado</span>
-      <span class="owed num res" id="resBal">—</span>
+    <div class="renan-box res-v2">
+      <div class="rv-hero">
+        <span class="hint" id="resLbl">Você tem guardado</span>
+        <span class="owed num res" id="resBal">—</span>
+        <div class="rv-chips" id="resChips"></div>
+        <div id="resCover"></div>
+        <div class="rv-act"><button class="btn" type="button" data-rv="resIn">Guardar</button><button class="btn" type="button" data-rv="resOut">Retirar</button></div>
+      </div>
       <span class="hint" id="resSub"></span>
       <div id="resGoal"></div>
       <div id="resMain"></div>
@@ -4353,8 +4386,18 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
     if (bal == null && !vsum) { $("resBal").textContent = "—"; $("resBal")._v = null; } else countTo($("resBal"), (bal || 0) + vsum);
     // todos os cofrinhos no mesmo formato (o principal não ganha destaque); o detalhe do rendimento fica recolhido
     renderResGoal((bal || 0) + vsum);
+    // quanto tempo a reserva segura: só mostra, não entra em nenhuma conta (mesma média do diagnóstico)
+    const tot = (bal || 0) + vsum, gr = overview(shiftMonth(salaryMonthOf(today0()), 1)).slice(0, 3), gm = gr.length ? Math.round(gr.reduce((a, r) => a + r.gasta, 0) / gr.length) : 0;
+    const yM = (bal == null ? 0 : Math.round(bal * (Math.pow(1 + yearRate(), 21 / 252) - 1))) + vs.reduce((a, vt) => a + (vaultBalance(vt).monthly || 0), 0);
+    $("resChips").innerHTML = bal == null && !vsum ? "" : `<span>+ ${kfmt(yM)}/mês de rendimento</span>${vs.length ? `<span>${vs.length + 1} cofrinhos</span>` : ""}`;
+    if (gm > 0 && (bal != null || vsum)) {
+      const mc = tot / gm, st = mc < 3 ? "rv-low" : mc < 6 ? "rv-ok" : "rv-top", w = Math.min(100, mc / 6 * 100);
+      $("resCover").innerHTML = `<div class="rv-cov ${st}"><div class="rv-ct"><b class="num">${mc.toFixed(1).replace(".", ",")} ${mc.toFixed(1) === "1.0" ? "mês" : "meses"}</b><span>${st === "rv-low" ? `faltam ${kfmt(Math.max(0, gm * 3 - tot))} para 3 meses` : st === "rv-ok" ? `faltam ${kfmt(Math.max(0, gm * 6 - tot))} para 6 meses` : "reserva completa"}</span></div>
+        <span class="rv-bar"><i style="width:${w.toFixed(1)}%"></i><s style="left:50%"></s></span>
+        <div class="rv-leg"><span>de gastos de ${kfmt(gm)}/mês</span><span>ideal: 3 a 6 meses</span></div></div>`;
+    } else $("resCover").innerHTML = "";
     const mMonthly = bal == null ? 0 : Math.round(bal * (Math.pow(1 + yearRate(), 21 / 252) - 1));
-    $("resMain").innerHTML = `<div class="flabel" style="margin-top:10px">${vs.length ? "Seus cofrinhos" : "Cofrinho"}</div><div class="line nocheck vt-row res-main"><div><div class="name">${esc(vs.length || state.settings.reserveName ? rname : "Reserva")}</div><div class="meta">${String(yieldCfg().pct).replace(".", ",")}% do CDI${bal == null ? "" : ` · + ${kfmt(mMonthly)}/mês`} · <button type="button" class="linkbtn" style="padding:0" id="resRename">renomear</button> · <button type="button" class="linkbtn" style="padding:0" id="resYTog">${state.open.resY ? "fechar rendimento" : "rendimento"}</button></div></div>
+    $("resMain").innerHTML = `<div class="flabel rv-h">${vs.length ? "Seus cofrinhos" : "Cofrinho"}</div><div class="line nocheck vt-row res-main"><div><div class="name">${esc(vs.length || state.settings.reserveName ? rname : "Reserva")}</div><div class="meta">${String(yieldCfg().pct).replace(".", ",")}% do CDI${bal == null ? "" : ` · + ${kfmt(mMonthly)}/mês`} · <button type="button" class="linkbtn" style="padding:0" id="resRename">renomear</button> · <button type="button" class="linkbtn" style="padding:0" id="resYTog">${state.open.resY ? "fechar rendimento" : "rendimento"}</button></div></div>
       <span class="val num">${bal == null ? "—" : fmt(bal)}</span><div class="row vt-act"><button class="btn small" type="button" data-res="resIn">Guardar</button><button class="btn small" type="button" data-res="resOut">Retirar</button><button class="btn small" type="button" data-res="resFix">Corrigir saldo</button></div></div>`;
     $("resYield").hidden = !state.open.resY;
     $("resSet").hidden = bal != null && !state.open.resFix;
@@ -4442,6 +4485,7 @@ html .lock .lk-qf .lk-qh { color: var(--muted); }
       vaultEdit = null; await store.putSettings({ ...state.settings, vaults: list, ...addRes(amount - old) }); toast("Cofrinho salvo.");
     }
   });
+  document.querySelector(".rv-act").addEventListener("click", (e) => { const b = e.target.closest("[data-rv]"); if (b) $(b.dataset.rv).click(); });
   $("resMain").addEventListener("click", async (e) => {
     const rb = e.target.closest("[data-res]"); if (rb) return $(rb.dataset.res).click();
     if (e.target.closest("#resYTog")) { state.open.resY = !state.open.resY; return render(); }

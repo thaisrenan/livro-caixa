@@ -2153,7 +2153,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 .clt-hero { display: grid; gap: 2px; margin: 14px 0 10px; padding: 16px; border-radius: 18px; background: var(--hero, color-mix(in srgb, var(--in) 14%, transparent)); color: var(--hero-ink, var(--ink)); }
 .clt-hero span, .clt-hero small { font-size: var(--fs-xs); color: var(--hero-mut, var(--muted)); } .clt-hero b { font-family: var(--font-display); font-size: 2rem; font-weight: 800; letter-spacing: -.03em; }
 .clt-sum, .clt-mem { display: grid; } .clt-l { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: var(--fs-sm); }
-.clt-l span { display: grid; } .clt-l small { font-size: 10.5px; color: var(--muted); } .clt-l.neg b { color: var(--out); } .clt-l.tot { border-bottom: 0; font-weight: 800; } .clt-l.tot b { font-size: 1.05rem; }
+.clt-l span { display: grid; } .clt-l b { white-space: nowrap; } .clt-l small { font-size: 10.5px; color: var(--muted); } .clt-l.neg b { color: var(--out); } .clt-l.tot { border-bottom: 0; font-weight: 800; } .clt-l.tot b { font-size: 1.05rem; }
 .clt-bar { display: flex; gap: 2px; height: 8px; margin: 10px 0 4px; border-radius: 99px; overflow: hidden; } .clt-bar i { background: var(--in); } .clt-bar s { background: var(--out); opacity: .6; } .clt-bar s + s { opacity: .38; } .clt-bar s + s + s { opacity: .22; }
 .clt-mem { margin: 8px 0; } .clt-mem summary { cursor: pointer; font-weight: 600; font-size: var(--fs-sm); padding: 6px 0; }
 .clt-h { margin: 14px 0 6px; font-size: var(--fs-sm); }
@@ -2163,6 +2163,17 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 .clt-tr:not(.th):hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } .clt-tr.on { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
 .clt-go { width: 100%; margin-top: 12px; }
 #cltPane .hint { margin: 6px 0 0; font-size: var(--fs-xs); }
+.clt-fer { margin-top: 16px; border: 1px solid var(--rule); border-radius: 16px; padding: 0 14px; }
+.clt-fer > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 14px 0; font-weight: 700; } .clt-fer > summary::-webkit-details-marker { display: none; }
+.clt-fer > summary small { font-weight: 500; color: var(--muted); font-size: var(--fs-xs); } .clt-fer[open] > summary { border-bottom: 1px solid var(--rule); margin-bottom: 12px; }
+.clt-fer { padding-bottom: 14px; } .clt-fer:not([open]) { padding-bottom: 0; }
+.clt-f select { width: 100%; border: 0; background: none; color: var(--ink); font: inherit; outline: none; } .clt-f input[type=date] { width: 100%; border: 0; background: none; color: var(--ink); font: inherit; outline: none; color-scheme: light dark; }
+.clt-ck { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); font-weight: 600; } .clt-ck input { width: 18px; height: 18px; accent-color: var(--accent); }
+.fer-tl { display: grid; gap: 14px; margin-top: 14px; }
+.fer-ev { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; } .fer-ev > div { display: grid; }
+.fer-ev > div > b { font-size: var(--fs-sm); } .fer-ev > div > small { font-size: var(--fs-xs); color: var(--muted); margin-bottom: 4px; }
+.fer-dt { align-self: start; padding: 6px 0; border-radius: 10px; text-align: center; font-size: var(--fs-xs); font-weight: 800; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.fer-keep { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--in) 10%, transparent); font-size: var(--fs-sm); } .fer-keep p { margin: 6px 0 0; line-height: 1.45; }
 </style>
 </head>
 <body>
@@ -2618,6 +2629,16 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
         <label class="clt-f"><span>Outras deduções do IR</span><span class="gr-in"><b>R$</b><input id="cltDed" inputmode="decimal" placeholder="0,00" autocomplete="off"></span><small>Pensão judicial, previdência PGBL</small></label>
       </div>
       <div id="cltOut"></div>
+      <details class="clt-fer" id="ferBox"><summary><span>Férias</span><small>Calcular o que vai cair e quando</small></summary>
+        <div class="clt-in">
+          <label class="clt-f"><span>Início das férias</span><span class="gr-in"><input id="ferIni" type="date"></span></label>
+          <label class="clt-f"><span>Dias de férias</span><span class="gr-in"><select id="ferDias"><option>30</option><option>20</option><option>15</option><option>10</option><option>5</option></select></span></label>
+          <label class="clt-ck"><input type="checkbox" id="ferAbono"><span>Vender 10 dias (abono)</span></label>
+          <label class="clt-ck"><input type="checkbox" id="fer13"><span>Adiantar a 1ª parcela do 13º</span></label>
+        </div>
+        <p class="hint">Usa o salário bruto informado acima. Médias de horas extras entram se estiverem somadas no bruto.</p>
+        <div id="ferOut"></div>
+      </details>
     </div>
     <div id="calcPane">
     <div class="cl-screen" aria-live="polite"><div class="cl-exp" id="clExp">&nbsp;</div><div class="cl-res num" id="clRes">0</div></div>
@@ -3983,10 +4004,10 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   const CLT = { inss: [[1621, .075, 0], [2902.84, .09, 24.32], [4354.27, .12, 111.4], [8475.55, .14, 198.49]], ir: [[2428.8, 0, 0], [2826.65, .075, 182.16], [3751.05, .15, 394.16], [4664.68, .225, 675.49], [Infinity, .275, 908.73]],
     simp: 607.2, dep: 189.59, redLim: 5000, redTeto: 7350, redMax: 312.89, redK: 978.62, redF: 0.133145 };
   const cltR2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
-  function cltCalc(b, dep = 0, outros = 0, dedIr = 0) {
+  const inssOf = (b) => { if (!(b > 0)) return 0; const top = CLT.inss[CLT.inss.length - 1], fx = CLT.inss.find(f => b <= f[0]); return cltR2(fx ? b * fx[1] - fx[2] : top[0] * top[1] - top[2]); };
+  function cltCalc(b, dep = 0, outros = 0, dedIr = 0, inssFix) {
     if (!(b > 0)) return null;
-    const top = CLT.inss[CLT.inss.length - 1], fx = CLT.inss.find(f => b <= f[0]);
-    const inss = cltR2(fx ? b * fx[1] - fx[2] : top[0] * top[1] - top[2]);
+    const inss = inssFix != null ? inssFix : inssOf(b);
     const legal = inss + dep * CLT.dep + dedIr, used = Math.max(legal, CLT.simp), base = Math.max(0, b - used);
     const f = CLT.ir.find(x => base <= x[0]), tab = base <= CLT.ir[0][0] ? 0 : cltR2(base * f[1] - f[2]);
     const red = b <= CLT.redLim ? Math.min(tab, CLT.redMax) : b <= CLT.redTeto ? Math.min(tab, Math.max(0, cltR2(CLT.redK - CLT.redF * b))) : 0;
@@ -4018,6 +4039,56 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       <p class="hint">Toque numa linha para usar o valor. As linhas comparam só INSS e IR, sem dependentes ou outros descontos.</p>
       <button type="button" class="btn primary clt-go" id="cltUse">Lançar como entrada</button>`;
   }
+  // ---------- férias: pagamento 2 dias antes do início; o salário do(s) mês(es) das férias vem só com os dias trabalhados ----------
+  function renderFer() {
+    const out = $("ferOut"), b = cltNum("cltB"), ini = $("ferIni").value, dep = parseInt($("cltDep").value, 10) || 0;
+    if (!(b > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(ini)) { out.innerHTML = `<p class="hint">Informe o salário bruto e a data de início.</p>`; return; }
+    const dias = +$("ferDias").value, abono = $("ferAbono").checked, ad13 = $("fer13").checked, d0 = new Date(ini + "T00:00");
+    const day = b / 30, fer = cltR2(day * dias), terco = cltR2(fer / 3), ab = abono ? cltR2(day * 10) : 0, abT = abono ? cltR2(ab / 3) : 0, d13 = ad13 ? cltR2(b / 2) : 0;
+    const F = cltCalc(fer + terco, dep), ferNet = F.net + ab + abT + d13;
+    // dia do pagamento: até 2 dias antes; caindo no fim de semana, vai para a sexta
+    const pay = new Date(d0); pay.setDate(pay.getDate() - 2); while (pay.getDay() === 0 || pay.getDay() === 6) pay.setDate(pay.getDate() - 1);
+    // dias de férias em cada mês (mês comercial de 30 dias)
+    const end = new Date(d0); end.setDate(end.getDate() + dias - 1);
+    const months = []; for (let d = new Date(d0); d <= end; d.setDate(d.getDate() + 1)) { const ym = ymOf(d), m = months.find(x => x.ym === ym); if (m) m.n++; else months.push({ ym, n: 1 }); }
+    const normal = cltCalc(b, dep);
+    const rows = months.map(m => {
+      const dim = new Date(+m.ym.slice(0, 4), +m.ym.slice(5), 0).getDate(), off = m.n >= dim ? 30 : Math.min(30, m.n), worked = Math.max(0, 30 - off), sal = cltR2(day * worked);
+      // INSS do mês é sobre salário + férias (mesma competência); desconta o que já saiu nas férias
+      const fIn = m.ym === months[0].ym ? fer + terco : 0, inssM = Math.max(0, cltR2(inssOf(sal + fIn) - (fIn ? F.inss : 0)));
+      const R = sal > 0 ? cltCalc(sal, dep, 0, 0, inssM) : { inss: 0, ir: 0, net: 0 };
+      return { ...m, worked, sal, R, less: Math.max(0, normal.net - R.net), payDay: lastBizDay(m.ym) };
+    });
+    const keep = rows.reduce((a, r) => a + r.less, 0), extra = Math.max(0, ferNet - keep);
+    const dd = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+    const ln = (t, v, cls = "", sub = "") => `<div class="clt-l ${cls}"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span><b class="num">${v}</b></div>`;
+    form.ferCalc = { pay, b, fer, terco, ab, abT, d13, F, ferNet };
+    out.innerHTML = `<div class="fer-tl">
+      <div class="fer-ev"><span class="fer-dt">${dd(pay)}</span><div><b>Pagamento das férias</b><small>${dias} dias, de ${dd(d0)} a ${dd(end)}</small>
+        ${ln(`Férias (${dias} dias)`, cltR(fer))}${ln("1/3 de férias", cltR(terco))}${ab ? ln("Abono (10 dias vendidos)", cltR(ab), "", "sem INSS e IR") + ln("1/3 do abono", cltR(abT)) : ""}
+        ${ln("INSS", "− " + cltR(F.inss), "neg")}${ln("IRRF", "− " + cltR(F.ir), "neg")}${d13 ? ln("1ª parcela do 13º", cltR(d13), "", "sem descontos agora; saem na 2ª parcela") : ""}
+        ${ln("Cai na conta", cltR(ferNet), "tot")}</div></div>
+      ${rows.map(r => `<div class="fer-ev"><span class="fer-dt">${dd(r.payDay)}</span><div><b>Salário de ${monthOnly(r.ym)}</b><small>${r.worked} ${r.worked === 1 ? "dia trabalhado" : "dias trabalhados"}; os outros ${30 - r.worked} já vieram nas férias</small>
+        ${ln("Salário dos dias trabalhados", cltR(r.sal))}${ln("INSS", "− " + cltR(r.R.inss), "neg", r.ym === months[0].ym ? "completa o INSS do mês junto com as férias" : "")}${ln("IRRF", "− " + cltR(r.R.ir), "neg")}
+        ${ln("Cai na conta", cltR(r.R.net), "tot", `normal seria ${cltR(normal.net)}`)}</div></div>`).join("")}
+    </div>
+    <div class="fer-keep"><b>Para não se confundir</b>
+      <p>Das férias, <b class="num">${cltR(keep)}</b> são o salário adiantado dos dias de férias: guarde esse valor para cobrir ${rows.length > 1 ? "os salários menores" : "o salário menor"} de ${rows.map(r => monthOnly(r.ym)).join(" e ")}.</p>
+      <p>O que sobra de verdade é <b class="num">${cltR(extra)}</b> (o 1/3${ab ? ", o abono" : ""}${d13 ? " e o 13º adiantado" : ""}).${d13 ? " Lembre que os descontos do 13º saem na 2ª parcela, em dezembro." : ""}</p></div>
+    <button type="button" class="btn primary clt-go" id="ferUse">Lançar as férias como entrada</button>
+    <p class="hint">Estimativa pelas regras de 2026. O holerite pode variar alguns centavos. Os salários já lançados não mudam: ajuste os valores deles quando chegar o holerite.</p>`;
+  }
+  $("ferBox").addEventListener("input", renderFer); $("ferBox").addEventListener("change", renderFer);
+  $("ferBox").addEventListener("toggle", () => { if ($("ferBox").open) { if (!$("ferIni").value) { const d = today0(); d.setMonth(d.getMonth() + 1, 1); $("ferIni").value = isoOf(d); } renderFer(); } });
+  $("ferOut").addEventListener("click", (e) => {
+    if (!e.target.closest("#ferUse") || !form.ferCalc) return;
+    const F = form.ferCalc, c = (x) => Math.round(x * 100);
+    $("calcDlg").close(); form.kind = "entrada"; openForm();
+    $("fDesc").value = "Férias"; $("fDate").value = isoOf(F.pay); form.grossOn = true;
+    grossPut({ gross: c(F.fer + F.terco + F.ab + F.abT + F.d13), prov: [{ n: "Férias", v: c(F.fer) }, { n: "1/3 de férias", v: c(F.terco) }, { n: "Abono pecuniário", v: c(F.ab) }, { n: "1/3 do abono", v: c(F.abT) }, { n: "1ª parcela do 13º", v: c(F.d13) }].filter(x => x.v > 0),
+      ded: [{ n: "INSS", v: c(F.F.inss) }, { n: "IRRF", v: c(F.F.ir) }].filter(x => x.v > 0) });
+    syncForm(); $("fGrossHint").textContent = "Valores da calculadora de férias. Confira com o recibo de férias antes de salvar.";
+  });
   function cltPrefill() {
     if ($("cltB").value) return;
     const last = allItems().filter(i => i.kind === "in" && i.gross > 0).pop();
@@ -4029,7 +4100,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     $("cltPane").hidden = !clt; $("calcPane").hidden = clt; $("clTitle").textContent = clt ? "Salário líquido CLT" : "Calculadora";
     if (clt) { cltPrefill(); renderClt(); }
   });
-  $("cltPane").addEventListener("input", (e) => { if (e.target.closest(".clt-in")) renderClt(); });
+  $("cltPane").addEventListener("input", (e) => { if (e.target.closest(".clt-in") && !e.target.closest("#ferBox")) { renderClt(); if ($("ferBox").open) renderFer(); } });
   $("cltOut").addEventListener("click", (e) => {
     const r = e.target.closest("[data-clt-b]"); if (r) { $("cltB").value = toInput(Math.round(+r.dataset.cltB * 100)); renderClt(); return; }
     if (!e.target.closest("#cltUse")) return;

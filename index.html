@@ -3635,7 +3635,11 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       if (m && !M.test(m[2]) && !/^-/.test(m[2])) bl.push({ name: m[2], txt: t }); else if (bl.length) bl[bl.length - 1].txt += " " + t;
     }); return bl; };
     const blocks = col(false), pBlocks = col(true);
-    const nice = (b) => { const t = b.txt; if (/\bINSS\b/i.test(t)) return "INSS"; if (/\bIRRF\b|imposto de renda/i.test(t)) return "IRRF"; if (/odonto/i.test(t)) return "Plano odontológico";
+    const nice = (b) => { const t = b.txt;
+      if (/INSS\s*S\/?\s*F[ée]rias/i.test(t)) return "INSS sobre férias"; if (/IRRF\s*S\/?\s*F[ée]rias/i.test(t)) return "IRRF sobre férias";
+      if (/adiant[a-z.]*\s*(de\s*)?f[ée]rias/i.test(t)) return "Adiantamento de férias"; if (/m[ée]d[a-z.]*\s*h[a-z.]*\s*ext[a-z.]*.*f[ée]rias/i.test(t)) return "Médias de HE nas férias";
+      if (/^\d+\s+horas\s+f[ée]rias/i.test(t)) return "Férias"; if (/1\/3.*f[ée]rias/i.test(t)) return "1/3 de férias"; if (/\bDSR\b/i.test(t)) return "DSR";
+      if (/\bINSS\b/i.test(t)) return "INSS"; if (/\bIRRF\b|imposto de renda/i.test(t)) return "IRRF"; if (/odonto/i.test(t)) return "Plano odontológico";
       const n = b.name.replace(/\s[\d.,:]+\s*(dias?|hs?|horas|%)(?=\s|$)/gi, " ").split(" ").filter(w => !M.test(w) && !/^[\d.,:%]+(hs|%)?$/i.test(w)).join(" ").replace(/\s+/g, " ").trim().replace(/^mensalidade\s+/i, ""); if (!n) return "Desconto"; const l = n.toLowerCase(); return (l[0].toUpperCase() + l.slice(1)).replace(/\b(inss|irrf|fgts|dsr)\b/gi, x => x.toUpperCase()); };
     const val = (b) => { const ms = b.txt.split(" ").filter(w => M.test(w)); return ms.length ? num(ms[ms.length - 1]) : 0; };
     let ded = blocks.map(b => { const r = (/([\d.,]+)\s*%/.exec(b.txt) || [])[1]; return { n: nice(b).slice(0, 30), v: val(b), ...(r ? { r: r.replace(/,00$/, "") + "%" } : {}) }; }).filter(d => d.v > 0);

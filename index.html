@@ -2113,6 +2113,9 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 .rv-plot:has(.rv-pt:not(.last):hover) .rv-pt.last em, .rv-plot:has(.rv-pt:not(.last):focus) .rv-pt.last em { opacity: 0; }
 .rv-pt.last em { left: auto; right: -4px; transform: none; }
 .rv-xl { margin: 6px 4px 0; } .rv-xl span:last-child { color: var(--ink); font-weight: 700; }
+.rc-pays { display: grid; gap: 6px; margin: 10px 0 4px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.rc-pays > div { display: flex; justify-content: space-between; gap: 10px; font-size: var(--fs-sm); } .rc-pays > div span { color: var(--muted); }
+.rc-pays > div.t { padding-top: 6px; border-top: 1px solid var(--rule); font-weight: 700; } .rc-pays > div.t span { color: var(--ink); } .rc-pays .hint { margin: 2px 0 0; }
 </style>
 </head>
 <body>
@@ -3469,9 +3472,10 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     // pagamento da fatura anterior não é compra; reembolso/estorno cancela a compra de mesmo valor (ex.: Mercado Pago)
     const PAY = /pagamento (da |de )?fatura|pagamento recebido|pagto\.? (da )?fatura|saldo (da fatura )?anterior/i, REF = /reembolso|estorno|cancelamento|devolu[cç][aã]o/i;
     const words = (t) => new Set(fold(t).split(/[^a-z0-9]+/).filter(w => w.length >= 4));
-    let res = out.filter(l => !PAY.test(l.desc));
+    let res = out.filter(l => !PAY.test(l.desc)), pays = out.filter(l => PAY.test(l.desc));
     const refunds = res.filter(l => REF.test(l.desc)); res = res.filter(l => !REF.test(l.desc));
     for (const f of refunds) { const fw = words(f.desc), k = res.findIndex(l => l.amount === f.amount && [...words(l.desc)].some(w => fw.has(w))); if (k >= 0) res.splice(k, 1); }
+    res.pays = pays;
     return res;
   }
   // print ou foto da fatura: lê o texto da imagem no próprio aparelho (OCR) e usa a mesma leitura do PDF
@@ -3592,6 +3596,10 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       const lm = /Limite (?:total de cr[ée]dito|de cr[ée]dito total|de compras)\s*:?\s*(?:R\$\s*)?([\d.]+,\d{2})/i.exec(text);
       if (lm && card && store) { const lim = Math.round(parseFloat(lm[1].replace(/\./g, "").replace(",", ".")) * 100); if (lim > 0 && !card.limit) saveCardField(card.id, { limit: lim }); }
       recon = { text, lines, venc, card, file: f, total: tm ? Math.round(parseFloat(tm[1].replace(/\./g, "").replace(",", ".")) * 100) : null };
+      // pagamentos feitos durante o mês: o que passar do total da fatura anterior foi pago adiantado desta fatura
+      const cents = (x) => Math.round(parseFloat(x.replace(/\./g, "").replace(",", ".")) * 100);
+      const pm = /Total da fatura (?:de|do mês de) [a-zç]+(?:\/\d{4})?\s*(?:R\$\s*)?([\d.]+,\d{2})/i.exec(text), paid = (lines.pays || []).reduce((a, l) => a + l.amount, 0);
+      recon.adv = pm && paid > cents(pm[1]) ? paid - cents(pm[1]) : 0;
       // em que mês do app está essa fatura: o que tiver mais valores iguais
       const vym = ymOf(venc), cand = [shiftMonth(vym, -2), shiftMonth(vym, -1), vym];
       const score = (M) => { const pool = cardItemsOf(M, card).map(i => i.amount); return lines.filter(l => { const k = pool.indexOf(l.amount); if (k < 0) return false; pool.splice(k, 1); return true; }).length; };
@@ -3636,6 +3644,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const pick = cardsList().length > 1 ? `<label class="close-row rc-pick"><span>Comparar com</span><select id="rcCard">${cardsList().map(c => `<option value="${c.id}"${card && c.id === card.id ? " selected" : ""}>${esc(c.partner ? cardLabel(c) : "Cartão " + c.name)}</option>`).join("")}</select></label>` : "";
     let h = pick + (recon_img ? `<p class="where">Lido de imagem: confira se algum valor saiu trocado. O PDF é sempre mais preciso.${recon.total == null ? " Se o print não mostra a fatura inteira, só as compras que aparecem nele são comparadas." : ""}</p>` : "") + (tested ? "" : `<p class="where">Primeira vez com este banco: a leitura foi feita do jeito genérico. Se algo não bater, mande o PDF de exemplo para a Thais encaminhar ao suporte do app e a leitura ser ajustada.</p>`) + `<p class="hint">Vence ${ddmm(recon.venc)} · comparada com as compras de ${card ? cardName(card.method) : "cartão"} pagas em ${ddmm(lastBizDay(M))}.</p>
       <div class="rc-sum"><div><span>Na fatura</span><b class="num">${fmt(recon.total ?? pdfTot)}</b></div><div><span>No app</span><b class="num">${fmt(appTot)}</b></div></div>`;
+    if (recon.adv > 0) { const comp = recon.total ?? pdfTot; h += `<div class="rc-pays"><div><span>Compras do período</span><b class="num">${fmt(comp)}</b></div><div><span>Você pagou adiantado no mês</span><b class="num">− ${fmt(recon.adv)}</b></div><div class="t"><span>Fica para pagar no vencimento${recon.hasVenc ? ` (${ddmm(recon.venc)})` : ""}</span><b class="num">${fmt(Math.max(0, comp - recon.adv))}</b></div><p class="hint">A conferência abaixo compara as compras (${fmt(comp)}) com o que está no app. Os pagamentos adiantados não são compras, por isso ficam fora dela.</p></div>`; }
     if (!app.length && !pdfLeft.length && !diff.length) h += `<div class="rc-ok">✓ Tudo bateu: ${ok.length} compras iguais.</div>`;
     else h += `<div class="rc-diff">Diferença de ${fmt(Math.abs(appTot - (recon.total ?? pdfTot)))}. Veja abaixo o que não bateu.</div>`;
     if (app.length) h += `<div class="rc-sec"><h3>No app, mas não na fatura (${app.length})</h3>${app.map(({ i, d }) => row(`<span class="dchip">${d ? `<b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}` : "—"}</span>`, esc(i.desc) + (i.inst ? ` <small>${esc(i.inst)}</small>` : ""), "pode ter sido cobrado em outro cartão ou em outra fatura", fmt(i.amount),

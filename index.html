@@ -3649,6 +3649,10 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       if (hit) { moved.push({ f, i: hit, ym: om }); pdfLeft.splice(pdfLeft.indexOf(f), 1); break; }
     }
     recon.moved = moved;
+    // marcadas como "já paguei no adiantamento": só informativo, saem da divergência e não entram em nenhuma conta
+    const ackKey = (l) => `${l.date}|${l.amount}|${fold(l.desc)}`, acks = (state.settings.rcAck || []).filter(a => a.M === M && a.method === (card || {}).method), ackSet = new Set(acks.map(a => a.k));
+    const acked = pdfLeft.filter(f => ackSet.has(ackKey(f.l))); acked.forEach(f => pdfLeft.splice(pdfLeft.indexOf(f), 1));
+    const ackSum = acked.reduce((a, f) => a + f.l.amount, 0);
     const pdfTot = lines.reduce((a, l) => a + l.amount, 0), appTot = cardItemsOf(M, card).reduce((a, i) => a + i.amount, 0);
     const dd = (d) => d ? ddmm(d) : "sem data";
     const row = (left, name, meta, val, actions) => `<div class="rc-row">${left}<div><div class="name">${name}</div><div class="meta">${meta}</div></div><span class="val num">${val}</span>${actions ? `<div class="row">${actions}</div>` : ""}</div>`;
@@ -3659,12 +3663,13 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       <div class="rc-sum"><div><span>Na fatura</span><b class="num">${fmt(recon.total ?? pdfTot)}</b></div><div><span>No app</span><b class="num">${fmt(appTot)}</b></div></div>`;
     if (recon.adv > 0) { const comp = recon.total ?? pdfTot; h += `<div class="rc-pays"><div><span>Compras do período</span><b class="num">${fmt(comp)}</b></div><div><span>Você pagou adiantado no mês</span><b class="num">− ${fmt(recon.adv)}</b></div><div class="t"><span>Fica para pagar no vencimento${recon.hasVenc ? ` (${ddmm(recon.venc)})` : ""}</span><b class="num">${fmt(Math.max(0, comp - recon.adv))}</b></div><p class="hint">A conferência abaixo compara as compras (${fmt(comp)}) com o que está no app. Os pagamentos adiantados não são compras, por isso ficam fora dela.</p>${(() => { const done = (state.settings.cardPre || []).filter(e => e.M === recon.M && e.method === (recon.card || {}).method), left = preLeft(); return done.length && !left ? `<div class="rc-pre-ok">✓ Já lançado no app: ${fmt(done.reduce((a, e) => a + e.v, 0))} pago adiantado · <button type="button" class="linkbtn" style="padding:0" data-pre-del="${done[0].grp || done[0].id}">desfazer</button></div>` : `${done.length ? `<div class="rc-pre-ok">✓ ${fmt(preDone())} já lançado como pago adiantado. Faltam ${fmt(left)}.</div>` : ""}<button type="button" class="btn small primary" data-rc-pre="1">${done.length ? `Lançar o restante (${fmt(left)})` : "Lançar pagamento adiantado"}</button><p class="hint">A fatura passa a sair ${fmt(Math.max(0, comp - recon.adv))} no dia do salário (${ddmm(lastBizDay(recon.M))}), e os ${fmt(recon.adv)} saem de quando você pagou (${recon.prePays.map(p => ddmm(new Date(p.d + "T00:00"))).join(" e ")}). Nenhum lançamento muda.</p>`; })()}</div>`; }
     if (!app.length && !pdfLeft.length && !diff.length) h += `<div class="rc-ok">✓ Tudo bateu: ${ok.length} compras iguais.</div>`;
-    else h += `<div class="rc-diff">Diferença de ${fmt(Math.abs(appTot - (recon.total ?? pdfTot)))}. Veja abaixo o que não bateu.</div>`;
+    else h += `<div class="rc-diff">Diferença de ${fmt(Math.abs(appTot - ((recon.total ?? pdfTot) - ackSum)))}. Veja abaixo o que não bateu.</div>`;
+    if (acked.length) h += `<div class="rc-sec"><details><summary>Já pagas no adiantamento (${acked.length} · ${fmt(ackSum)})</summary>${acked.map(({ l, d }) => row(`<span class="dchip">${d ? `<b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}` : "—"}</span>`, esc(l.desc), "marcada como já paga · não entra nas contas", fmt(l.amount), `<button class="btn small" type="button" data-rc-unack="${esc(ackKey(l))}">Desfazer</button>`)).join("")}</details></div>`;
     if (app.length) h += `<div class="rc-sec"><h3>No app, mas não na fatura (${app.length})</h3>${app.map(({ i, d }) => row(`<span class="dchip">${d ? `<b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}` : "—"}</span>`, esc(i.desc) + (i.inst ? ` <small>${esc(i.inst)}</small>` : ""), "pode ter sido cobrado em outro cartão ou em outra fatura", fmt(i.amount),
       `<button class="btn small" type="button" data-rc-edit="${i.id}">Abrir</button><button class="btn small danger" type="button" data-rc-del="${i.id}">Apagar deste mês</button>`)).join("")}</div>`;
     if (moved.length) h += `<div class="rc-sec"><h3>Lançadas na fatura errada (${moved.length})</h3><p class="hint">Estão no app, mas na fatura de ${monthOnly(moved[0].ym)}. O certo é esta (vence ${ddmm(recon.venc)}).</p><div class="row" style="margin:6px 0"><button class="btn small primary" type="button" data-rc-moveall>Trazer todas para esta fatura</button></div>${moved.map(({ f, i, ym }) => row(`<span class="dchip"><b>${pad(f.d.getDate())}</b>${MES3[f.d.getMonth()]}</span>`, esc(i.desc), `hoje na fatura de ${monthOnly(ym)}`, fmt(i.amount), "")).join("")}</div>`;
     if (pdfLeft.length) h += `<div class="rc-sec"><h3>Na fatura, mas falta no app (${pdfLeft.length})</h3>${pdfLeft.length > 1 ? `<div class="row" style="margin:6px 0"><button class="btn small primary" type="button" data-rc-addall="${pdfLeft.map(({ l }) => lines.indexOf(l)).join(",")}">Lançar todas no app</button></div>` : ""}${pdfLeft.map(({ l, d }, k) => row(`<span class="dchip"><b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}</span>`, esc(l.desc), "não achei no app", fmt(l.amount),
-      `<button class="btn small primary" type="button" data-rc-add="${lines.indexOf(l)}">Lançar no app</button>${recon.adv && l.amount <= preLeft() ? `<button class="btn small" type="button" data-rc-add="${lines.indexOf(l)}" data-rc-paid="1">Já paguei no adiantamento</button>` : ""}`)).join("")}</div>`;
+      `<button class="btn small primary" type="button" data-rc-add="${lines.indexOf(l)}">Lançar no app</button><button class="btn small" type="button" data-rc-ack="${lines.indexOf(l)}">Já paguei no adiantamento</button>`)).join("")}</div>`;
     if (diff.length) h += `<div class="rc-sec"><h3>Valor diferente (${diff.length})</h3>${diff.map(({ f, a }) => row(`<span class="dchip"><b>${pad(f.d.getDate())}</b>${MES3[f.d.getMonth()]}</span>`, `${esc(a.i.desc)} <small>· ${esc(f.l.desc)}</small>`, `no app ${fmt(a.i.amount)} · na fatura ${fmt(f.l.amount)}`, fmt(f.l.amount - a.i.amount),
       `<button class="btn small primary" type="button" data-rc-fix="${a.i.id}" data-rc-val="${f.l.amount}">Usar ${fmt(f.l.amount)}</button>`)).join("")}</div>`;
     if (ok.length) h += `<div class="rc-sec"><details><summary>Bateram (${ok.length})</summary>${ok.map(({ f, a }) => row(`<span class="dchip"><b>${pad(f.d.getDate())}</b>${MES3[f.d.getMonth()]}</span>`, esc(a.i.desc), esc(f.l.desc), fmt(f.l.amount), "")).join("")}</details></div>`;
@@ -3909,6 +3914,12 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       await save(M, itemsOf(M).concat(all.map(i => ({ ...i, pm: i.day && ymOf(itemDate(i, Object.keys(by).find(k => by[k].includes(i)))) !== M ? ymOf(itemDate(i, Object.keys(by).find(k => by[k].includes(i)))) : null }))));
       toast(`${all.length} ${all.length === 1 ? "compra movida" : "compras movidas"} para a fatura certa.`); renderRecon(); return;
     }
+    const ack = e.target.closest("[data-rc-ack]"), unack = e.target.closest("[data-rc-unack]");
+    if (ack || unack) {
+      const cur = state.settings.rcAck || [], meth = recon.card.method;
+      const list = ack ? (() => { const l = recon.lines[+ack.dataset.rcAck]; return [...cur, { M: recon.M, method: meth, k: `${l.date}|${l.amount}|${fold(l.desc)}` }]; })() : cur.filter(a => !(a.M === recon.M && a.method === meth && a.k === unack.dataset.rcUnack));
+      await store.putSettings({ ...state.settings, rcAck: list }); toast(ack ? "Marcada como já paga no adiantamento. Não entra nas contas." : "Voltou para a lista de divergências."); renderRecon(); return;
+    }
     const M = recon.M, del = e.target.closest("[data-rc-del]"), add = e.target.closest("[data-rc-add]"), fix = e.target.closest("[data-rc-fix]"), ed = e.target.closest("[data-rc-edit]");
     if (ed) { $("reconDlg").close(); openForm(M, ed.dataset.rcEdit); return; }
     if (del) { const it = itemsOf(M).find(i => i.id === del.dataset.rcDel); await save(M, itemsOf(M).filter(i => i.id !== del.dataset.rcDel)); toast(`${it ? it.desc : "Compra"} apagada deste mês.`); }
@@ -3930,8 +3941,6 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
         for (let j = k0 + 1; j <= n; j++) { const ym = shiftMonth(M, j - k0); (byMonth[ym] = byMonth[ym] || []).push({ ...it, id: newId(), inst: `${j}/${n}`, day: null, pm: null }); }
       }
       for (const [ym, list] of Object.entries(byMonth)) { keepSnap(ym); await save(ym, itemsOf(ym).concat(list)); }
-      // já paga com o adiantamento: a compra entra na fatura e o mesmo valor sai como pago adiantado (não sai de novo no dia do salário)
-      if (add && add.dataset.rcPaid && recon.adv) { const it = novos[0], v = Math.min(it.amount, preLeft()); if (v > 0) await store.putSettings({ ...state.settings, cardPre: [...(state.settings.cardPre || []), { id: newId(), M, method: recon.card.method, v, d: preDate(), item: it.id }] }); toast(`${it.desc} lançado como já pago no adiantamento.`); renderRecon(); return; }
       const nFut = Object.values(byMonth).flat().length - novos.length;
       toast(`${novos.length === 1 ? `${novos[0].desc} lançado` : `${novos.length} compras lançadas`} na fatura${nFut ? ` (+ ${nFut} ${nFut === 1 ? "parcela futura" : "parcelas futuras"})` : ""}.`, async () => { for (const [ym, list] of Object.entries(snap)) await save(ym, list); });
     }
@@ -6720,7 +6729,19 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     resFixBusy = true;
     try { await store.putSettings({ ...state.settings, planRules: { ...r, months: 3 }, resMinFix: true }); } finally { resFixBusy = false; }
   }
-  const onSettings = (s) => { state.settings = s || {}; settingsLoaded = true; baseCache.clear(); render(); setTimeout(autoCategorize, 800); setTimeout(fixResMin, 900); };
+  // a versão anterior do "Já paguei no adiantamento" lançava a compra e um pagamento adiantado; desfaz só o que ela criou
+  let ackFixBusy = false;
+  async function fixAckOld() {
+    const old = (state.settings.cardPre || []).filter(e => e.item);
+    if (ackFixBusy || !store || !settingsLoaded || !old.length) return;
+    ackFixBusy = true;
+    try {
+      const ids = new Set(old.map(e => e.item));
+      for (const ym of Object.keys(state.months)) if (itemsOf(ym).some(i => ids.has(i.id))) await save(ym, itemsOf(ym).filter(i => !ids.has(i.id)));
+      await store.putSettings({ ...state.settings, cardPre: (state.settings.cardPre || []).filter(e => !e.item) });
+    } finally { ackFixBusy = false; }
+  }
+  const onSettings = (s) => { state.settings = s || {}; settingsLoaded = true; baseCache.clear(); render(); setTimeout(autoCategorize, 800); setTimeout(fixResMin, 900); setTimeout(fixAckOld, 1000); };
   render();
   LCVault.boot({ onData, onSettings, onStatus: setSync, onQuick: () => processQuick() }).then((s) => {
     store = s;

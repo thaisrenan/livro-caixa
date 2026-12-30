@@ -4067,7 +4067,8 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   // ---------- salário líquido CLT (regras de 2026: INSS progressivo, IRRF com desconto simplificado e redutor) ----------
   const CLT = { inss: [[1621, .075, 0], [2902.84, .09, 24.32], [4354.27, .12, 111.4], [8475.55, .14, 198.49]], ir: [[2428.8, 0, 0], [2826.65, .075, 182.16], [3751.05, .15, 394.16], [4664.68, .225, 675.49], [Infinity, .275, 908.73]],
     simp: 607.2, dep: 189.59, redLim: 5000, redTeto: 7350, redMax: 312.89, redK: 978.62, redF: 0.133145 };
-  const cltR2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
+  // arredonda como o Excel (121,575 → 121,58), sem o erro de ponto flutuante do JavaScript
+  const cltR2 = (x) => Math.round(+(x * 100).toFixed(6)) / 100;
   const inssOf = (b) => { if (!(b > 0)) return 0; const top = CLT.inss[CLT.inss.length - 1], fx = CLT.inss.find(f => b <= f[0]); return cltR2(fx ? b * fx[1] - fx[2] : top[0] * top[1] - top[2]); };
   function cltCalc(b, dep = 0, outros = 0, dedIr = 0, inssFix) {
     if (!(b > 0)) return null;

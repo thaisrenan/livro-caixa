@@ -2200,6 +2200,17 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   .calc-dlg.wide .fer-keep { font-size: 15px; } .calc-dlg.wide .fer-bi { font-size: 13.5px; } .calc-dlg.wide .fer-bh { font-size: 15px; } .calc-dlg.wide .fer-dt { font-size: 13px; }
   .calc-dlg.wide .clt-f .gr-in { padding: 10px 12px; font-size: 15px; } .calc-dlg.wide .clt-f small, .calc-dlg.wide .clt-hero small, .calc-dlg.wide .clt-hero span { font-size: 12.5px; }
 }
+/* calculadora arrastável no computador */
+.cl-grip { display: none; }
+@media (min-width: 900px) and (pointer: fine) {
+  .cl-drag { cursor: grab; user-select: none; position: relative; } .calc-dlg.dragging .cl-drag { cursor: grabbing; }
+  .cl-grip { display: block; position: absolute; left: 50%; top: -6px; width: 40px; height: 4px; margin-left: -20px; border-radius: 99px; background: var(--rule); transition: background .15s; }
+  .cl-drag:hover .cl-grip { background: var(--muted); }
+  dialog.box.calc-dlg.floating { position: fixed; inset: auto; margin: 0; height: auto; max-height: calc(100vh - 16px); border-radius: 20px; border: 1px solid var(--rule); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .55); animation: fade .2s ease-out; }
+  dialog.box.calc-dlg.floating.wide { width: min(1120px, calc(100vw - 48px)) !important; }
+  dialog.box.calc-dlg.dragging { transition: none; opacity: .96; } dialog.box.calc-dlg.dragging * { pointer-events: none; }
+  dialog.box.calc-dlg.dragging .cl-drag { pointer-events: auto; }
+}
 </style>
 </head>
 <body>
@@ -2645,7 +2656,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 
 <dialog id="calcDlg" class="box calc-dlg" aria-labelledby="clTitle">
   <div class="rep">
-    <div class="panel-head"><h2 id="clTitle">Calculadora</h2><button class="icon-btn" id="clClose" type="button">Fechar</button></div>
+    <div class="panel-head cl-drag" id="clHead" title="Arraste para mover · dois cliques para voltar ao lado"><span class="cl-grip" aria-hidden="true"></span><h2 id="clTitle">Calculadora</h2><button class="icon-btn" id="clClose" type="button">Fechar</button></div>
     <div class="cf-seg cl-tabs" role="tablist" id="clTabs"><button type="button" role="tab" data-clt="calc" aria-selected="true">Contas</button><button type="button" role="tab" data-clt="clt" aria-selected="false">Salário CLT</button></div>
     <div id="cltPane" hidden>
       <div class="clt-in">
@@ -4023,7 +4034,28 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     else { if (clDone) e = ""; const cur = e.split(/[-+*/]/).pop(); if (cur.includes("%")) return; if (cur === "0") e = e.slice(0, -1); if (cur.replace(",", "").length >= 12) return; e += c; }
     clDone = false; calc.exp = e; clRender(false);
   }
-  function openCalc() { clDone = false; clRender(false); $("calcDlg").showModal(); }
+  function openCalc() { clDone = false; clRender(false); $("calcDlg").showModal(); clPlace(); }
+  // ---------- no computador: arrastar a calculadora pelo topo para qualquer lugar da tela (a posição fica guardada) ----------
+  const clDesk = () => matchMedia("(min-width: 900px) and (pointer: fine)").matches;
+  const clClamp = (x, y) => { const d = $("calcDlg"), w = d.offsetWidth, h = d.offsetHeight; return [Math.max(8, Math.min(innerWidth - w - 8, x)), Math.max(8, Math.min(innerHeight - Math.min(h, 120), y))]; };
+  function clPlace() {
+    const d = $("calcDlg"); let pos = null; try { pos = JSON.parse(localStorage.getItem("lc:calcPos")); } catch (e) {}
+    if (!clDesk() || !pos) { d.classList.remove("floating"); d.style.left = d.style.top = ""; return; }
+    d.classList.add("floating"); const [x, y] = clClamp(pos.x, pos.y); d.style.left = x + "px"; d.style.top = y + "px";
+  }
+  $("clHead").addEventListener("pointerdown", (e) => {
+    if (!clDesk() || e.button !== 0 || e.target.closest("button")) return;
+    const d = $("calcDlg"), r = d.getBoundingClientRect();
+    if (!d.classList.contains("floating")) { d.classList.add("floating"); const w = d.offsetWidth; d.style.left = Math.min(r.left, innerWidth - w - 8) + "px"; d.style.top = r.top + "px"; }
+    const r2 = d.getBoundingClientRect(), dx = e.clientX - r2.left, dy = e.clientY - r2.top;
+    d.classList.add("dragging"); $("clHead").setPointerCapture(e.pointerId); e.preventDefault();
+    const move = (ev) => { const [x, y] = clClamp(ev.clientX - dx, ev.clientY - dy); d.style.left = x + "px"; d.style.top = y + "px"; };
+    const up = () => { d.classList.remove("dragging"); $("clHead").removeEventListener("pointermove", move); try { localStorage.setItem("lc:calcPos", JSON.stringify({ x: parseFloat(d.style.left), y: parseFloat(d.style.top) })); } catch (e) {} };
+    $("clHead").addEventListener("pointermove", move); $("clHead").addEventListener("pointerup", up, { once: true }); $("clHead").addEventListener("pointercancel", up, { once: true });
+  });
+  // dois cliques no topo: volta para a lateral
+  $("clHead").addEventListener("dblclick", (e) => { if (e.target.closest("button")) return; try { localStorage.removeItem("lc:calcPos"); } catch (er) {} clPlace(); });
+  addEventListener("resize", () => { if ($("calcDlg").open) clPlace(); });
   $("clClose").addEventListener("click", () => $("calcDlg").close());
   $("clKeys").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (b) clKey(b.dataset.c); });
   $("calcDlg").addEventListener("keydown", (e) => {
@@ -4140,7 +4172,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   $("clTabs").addEventListener("click", (e) => {
     const t = e.target.closest("[data-clt]"); if (!t) return; const clt = t.dataset.clt === "clt";
     $("clTabs").querySelectorAll("[data-clt]").forEach(x => x.setAttribute("aria-selected", String(x === t)));
-    $("cltPane").hidden = !clt; $("calcPane").hidden = clt; $("calcDlg").classList.toggle("wide", clt); $("clTitle").textContent = clt ? "Salário líquido CLT" : "Calculadora";
+    $("cltPane").hidden = !clt; $("calcPane").hidden = clt; $("calcDlg").classList.toggle("wide", clt); if ($("calcDlg").classList.contains("floating")) { const [x, y] = clClamp(parseFloat($("calcDlg").style.left), parseFloat($("calcDlg").style.top)); $("calcDlg").style.left = x + "px"; $("calcDlg").style.top = y + "px"; } $("clTitle").textContent = clt ? "Salário líquido CLT" : "Calculadora";
     if (clt) { cltPrefill(); renderClt(); }
   });
   $("cltPane").addEventListener("input", (e) => { if (e.target.closest(".clt-in") && !e.target.closest("#ferBox")) { renderClt(); if ($("ferBox").open) renderFer(); } });

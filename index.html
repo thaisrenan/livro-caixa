@@ -2144,6 +2144,25 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 .gr-b { border-top: 0; padding-top: 0; font-weight: 600; } .gr-b b { font-size: var(--fs-sm); }
 .gr-pv { color: var(--in) !important; } .gr-list small { color: var(--muted); }
 @media (max-width: 380px) { .gr-p { grid-template-columns: minmax(0, 1fr) 118px auto; } }
+/* calculadora de salário CLT */
+.cl-tabs { margin: 4px 0 10px; }
+.clt-in { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.clt-f { display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--muted); align-content: start; } .clt-f > span:first-child { font-weight: 600; color: var(--ink); }
+.clt-f small { font-size: 10.5px; line-height: 1.3; } .clt-main { grid-column: 1 / -1; } .clt-main .gr-in input { font-size: 1.1rem; font-weight: 700; }
+.clt-f .gr-in { padding: 8px 10px; }
+.clt-hero { display: grid; gap: 2px; margin: 14px 0 10px; padding: 16px; border-radius: 18px; background: var(--hero, color-mix(in srgb, var(--in) 14%, transparent)); color: var(--hero-ink, var(--ink)); }
+.clt-hero span, .clt-hero small { font-size: var(--fs-xs); color: var(--hero-mut, var(--muted)); } .clt-hero b { font-family: var(--font-display); font-size: 2rem; font-weight: 800; letter-spacing: -.03em; }
+.clt-sum, .clt-mem { display: grid; } .clt-l { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: var(--fs-sm); }
+.clt-l span { display: grid; } .clt-l small { font-size: 10.5px; color: var(--muted); } .clt-l.neg b { color: var(--out); } .clt-l.tot { border-bottom: 0; font-weight: 800; } .clt-l.tot b { font-size: 1.05rem; }
+.clt-bar { display: flex; gap: 2px; height: 8px; margin: 10px 0 4px; border-radius: 99px; overflow: hidden; } .clt-bar i { background: var(--in); } .clt-bar s { background: var(--out); opacity: .6; } .clt-bar s + s { opacity: .38; } .clt-bar s + s + s { opacity: .22; }
+.clt-mem { margin: 8px 0; } .clt-mem summary { cursor: pointer; font-weight: 600; font-size: var(--fs-sm); padding: 6px 0; }
+.clt-h { margin: 14px 0 6px; font-size: var(--fs-sm); }
+.clt-tb { display: grid; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+.clt-tr { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1.15fr; gap: 6px; padding: 9px 12px; border: 0; border-top: 1px solid var(--rule); background: none; color: var(--ink); font: inherit; font-size: var(--fs-xs); text-align: right; cursor: pointer; }
+.clt-tr > :first-child { text-align: left; } .clt-tr.th { border-top: 0; color: var(--muted); font-weight: 600; cursor: default; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.clt-tr:not(.th):hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } .clt-tr.on { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
+.clt-go { width: 100%; margin-top: 12px; }
+#cltPane .hint { margin: 6px 0 0; font-size: var(--fs-xs); }
 </style>
 </head>
 <body>
@@ -2590,6 +2609,17 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 <dialog id="calcDlg" class="box calc-dlg" aria-labelledby="clTitle">
   <div class="rep">
     <div class="panel-head"><h2 id="clTitle">Calculadora</h2><button class="icon-btn" id="clClose" type="button">Fechar</button></div>
+    <div class="cf-seg cl-tabs" role="tablist" id="clTabs"><button type="button" role="tab" data-clt="calc" aria-selected="true">Contas</button><button type="button" role="tab" data-clt="clt" aria-selected="false">Salário CLT</button></div>
+    <div id="cltPane" hidden>
+      <div class="clt-in">
+        <label class="clt-f clt-main"><span>Salário bruto</span><span class="gr-in"><b>R$</b><input id="cltB" inputmode="decimal" placeholder="0,00" autocomplete="off"></span><small>Salário base + horas extras, adicionais e comissões</small></label>
+        <label class="clt-f"><span>Dependentes no IR</span><span class="gr-in"><input id="cltDep" inputmode="numeric" placeholder="0" autocomplete="off"></span></label>
+        <label class="clt-f"><span>Outros descontos da folha</span><span class="gr-in"><b>R$</b><input id="cltO" inputmode="decimal" placeholder="0,00" autocomplete="off"></span><small>Vale-transporte, VR, plano de saúde…</small></label>
+        <label class="clt-f"><span>Outras deduções do IR</span><span class="gr-in"><b>R$</b><input id="cltDed" inputmode="decimal" placeholder="0,00" autocomplete="off"></span><small>Pensão judicial, previdência PGBL</small></label>
+      </div>
+      <div id="cltOut"></div>
+    </div>
+    <div id="calcPane">
     <div class="cl-screen" aria-live="polite"><div class="cl-exp" id="clExp">&nbsp;</div><div class="cl-res num" id="clRes">0</div></div>
     <div class="cl-keys" id="clKeys">
       <button type="button" data-c="C" class="fn">C</button><button type="button" data-c="back" class="fn" aria-label="Apagar">⌫</button><button type="button" data-c="%" class="fn">%</button><button type="button" data-c="/" class="op" aria-label="Dividir">÷</button>
@@ -2600,6 +2630,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     </div>
     <div class="cl-acts"><button type="button" class="linkbtn" id="clCopy">Copiar resultado</button><button type="button" class="linkbtn" id="clUse">Lançar este valor</button></div>
     <div class="cl-hist" id="clHist"></div>
+    </div>
   </div>
 </dialog>
 
@@ -3943,9 +3974,71 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   $("clClose").addEventListener("click", () => $("calcDlg").close());
   $("clKeys").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (b) clKey(b.dataset.c); });
   $("calcDlg").addEventListener("keydown", (e) => {
+    if (!$("cltPane").hidden) return;
     const m = { Enter: "=", "=": "=", Backspace: "back", Delete: "C", ".": ",", ",": ",", x: "*", X: "*" }, k = m[e.key] || (/^[0-9+\-*/%]$/.test(e.key) ? e.key : null);
     if (!k) return; e.preventDefault(); clKey(k);
     const b = $("clKeys").querySelector(`[data-c="${CSS.escape(k)}"]`); if (b) { b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 120); }
+  });
+  // ---------- salário líquido CLT (regras de 2026: INSS progressivo, IRRF com desconto simplificado e redutor) ----------
+  const CLT = { inss: [[1621, .075, 0], [2902.84, .09, 24.32], [4354.27, .12, 111.4], [8475.55, .14, 198.49]], ir: [[2428.8, 0, 0], [2826.65, .075, 182.16], [3751.05, .15, 394.16], [4664.68, .225, 675.49], [Infinity, .275, 908.73]],
+    simp: 607.2, dep: 189.59, redLim: 5000, redTeto: 7350, redMax: 312.89, redK: 978.62, redF: 0.133145 };
+  const cltR2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
+  function cltCalc(b, dep = 0, outros = 0, dedIr = 0) {
+    if (!(b > 0)) return null;
+    const top = CLT.inss[CLT.inss.length - 1], fx = CLT.inss.find(f => b <= f[0]);
+    const inss = cltR2(fx ? b * fx[1] - fx[2] : top[0] * top[1] - top[2]);
+    const legal = inss + dep * CLT.dep + dedIr, used = Math.max(legal, CLT.simp), base = Math.max(0, b - used);
+    const f = CLT.ir.find(x => base <= x[0]), tab = base <= CLT.ir[0][0] ? 0 : cltR2(base * f[1] - f[2]);
+    const red = b <= CLT.redLim ? Math.min(tab, CLT.redMax) : b <= CLT.redTeto ? Math.min(tab, Math.max(0, cltR2(CLT.redK - CLT.redF * b))) : 0;
+    const ir = Math.max(0, cltR2(tab - red)), out = outros + dedIr;
+    return { b, inss, legal, used, simp: used === CLT.simp && legal < CLT.simp, base, tab, red, ir, out, net: Math.max(0, b - inss - ir - out), aIr: ir / b, aTot: (inss + ir) / b, faixa: f[1] };
+  }
+  const cltR = (x) => fmt(Math.round(x * 100)), cltP = (x) => (x * 100).toFixed(2).replace(".", ",") + "%";
+  const cltNum = (id) => (parseAmount($(id).value) || 0) / 100;
+  function renderClt() {
+    const b = cltNum("cltB"), dep = parseInt($("cltDep").value, 10) || 0, o = cltNum("cltO"), d = cltNum("cltDed"), R = cltCalc(b, dep, o, d);
+    if (!R) { $("cltOut").innerHTML = `<p class="hint">Digite o salário bruto para ver o líquido, o INSS e o IR.</p>`; return; }
+    const ln = (t, v, cls = "", sub = "") => `<div class="clt-l ${cls}"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span><b class="num">${v}</b></div>`;
+    const sc = [...new Set([5000, 5600, 6500, 7350, cltR2(b), cltR2(b * 1.1)])].sort((x, y) => x - y);
+    $("cltOut").innerHTML = `<div class="clt-hero"><span>Salário líquido estimado</span><b class="num">${cltR(R.net)}</b><small>${cltP(R.net / b)} do bruto fica com você</small></div>
+      <div class="clt-sum">${ln("Salário bruto", cltR(b))}${ln("INSS", "− " + cltR(R.inss), "neg", "tabela progressiva 2026 · " + cltP(R.inss / b))}${ln("IRRF", "− " + cltR(R.ir), "neg", "com o redutor de 2026 · " + cltP(R.aIr))}${R.out ? ln("Outros descontos", "− " + cltR(R.out), "neg") : ""}${ln("Líquido a receber", cltR(R.net), "tot")}</div>
+      <span class="clt-bar" aria-hidden="true"><i style="width:${(R.net / b * 100).toFixed(1)}%"></i><s style="width:${(R.inss / b * 100).toFixed(2)}%"></s><s style="width:${(R.ir / b * 100).toFixed(2)}%"></s>${R.out ? `<s style="width:${(R.out / b * 100).toFixed(2)}%"></s>` : ""}</span>
+      <p class="hint">INSS + IRRF levam ${cltP(R.aTot)} do bruto.</p>
+      <details class="how clt-mem"><summary>Como o IR foi calculado</summary>
+        ${ln("Deduções legais", cltR(R.legal), "", "INSS" + (dep ? ` + ${dep} ${dep === 1 ? "dependente" : "dependentes"}` : "") + (d ? " + outras deduções" : ""))}
+        ${ln("Desconto simplificado", cltR(CLT.simp))}
+        ${ln("Dedução usada", cltR(R.used), "", R.simp ? "o simplificado é maior" : "as deduções legais são maiores")}
+        ${ln("Base de cálculo", cltR(R.base), "", "bruto menos a dedução usada")}
+        ${ln("Imposto pela tabela", cltR(R.tab), "", R.tab ? "alíquota da faixa " + cltP(R.faixa) : "base na faixa isenta")}
+        ${ln("Redutor de 2026", "− " + cltR(R.red), "", b <= CLT.redLim ? "isenção até R$ 5.000" : b <= CLT.redTeto ? "transição até R$ 7.350" : "acima de R$ 7.350 não tem redutor")}
+        ${ln("IRRF retido", cltR(R.ir), "tot")}
+      </details>
+      <h3 class="clt-h">Comparar salários</h3>
+      <div class="clt-tb"><div class="clt-tr th"><span>Bruto</span><span>INSS</span><span>IRRF</span><span>Líquido</span></div>${sc.map(x => { const c = cltCalc(x); return `<button type="button" class="clt-tr${x === cltR2(b) ? " on" : ""}" data-clt-b="${x}"><span class="num">${cltR(x)}</span><span class="num">${cltR(c.inss)}</span><span class="num">${cltR(c.ir)}</span><b class="num">${cltR(c.net)}</b></button>`; }).join("")}</div>
+      <p class="hint">Toque numa linha para usar o valor. As linhas comparam só INSS e IR, sem dependentes ou outros descontos.</p>
+      <button type="button" class="btn primary clt-go" id="cltUse">Lançar como entrada</button>`;
+  }
+  function cltPrefill() {
+    if ($("cltB").value) return;
+    const last = allItems().filter(i => i.kind === "in" && i.gross > 0).pop();
+    if (last) $("cltB").value = toInput(last.gross);
+  }
+  $("clTabs").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-clt]"); if (!t) return; const clt = t.dataset.clt === "clt";
+    $("clTabs").querySelectorAll("[data-clt]").forEach(x => x.setAttribute("aria-selected", String(x === t)));
+    $("cltPane").hidden = !clt; $("calcPane").hidden = clt; $("clTitle").textContent = clt ? "Salário líquido CLT" : "Calculadora";
+    if (clt) { cltPrefill(); renderClt(); }
+  });
+  $("cltPane").addEventListener("input", (e) => { if (e.target.closest(".clt-in")) renderClt(); });
+  $("cltOut").addEventListener("click", (e) => {
+    const r = e.target.closest("[data-clt-b]"); if (r) { $("cltB").value = toInput(Math.round(+r.dataset.cltB * 100)); renderClt(); return; }
+    if (!e.target.closest("#cltUse")) return;
+    const b = cltNum("cltB"), o = cltNum("cltO"), d = cltNum("cltDed"), R = cltCalc(b, parseInt($("cltDep").value, 10) || 0, o, d); if (!R) return;
+    const c = (x) => Math.round(x * 100);
+    $("calcDlg").close(); form.kind = "entrada"; openForm();
+    $("fDesc").value = "Salário"; form.grossOn = true;
+    grossPut({ gross: c(b), prov: [{ n: "Salário bruto", v: c(b) }], ded: [{ n: "INSS", v: c(R.inss) }, { n: "IRRF", v: c(R.ir) }, ...(o ? [{ n: "Outros descontos", v: c(o) }] : []), ...(d ? [{ n: "Outras deduções", v: c(d) }] : [])].filter(x => x.v > 0) });
+    syncForm(); $("fGrossHint").textContent = "Valores da calculadora CLT. Confira com o holerite e escolha a data antes de salvar.";
   });
   $("clHist").addEventListener("click", (e) => { const h = e.target.closest("[data-h]"); if (!h) return; const x = calc.hist[+h.dataset.h]; calc.exp = String(x.v).replace(".", ","); clDone = true; clRender(false); });
   const clVal = () => { const v = clEval(calc.exp); return v == null || Number.isNaN(v) ? null : v; };

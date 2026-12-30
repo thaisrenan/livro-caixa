@@ -2180,6 +2180,26 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 .fer-bi { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); color: var(--muted); } .fer-bi span:last-child, .fer-bi b { white-space: nowrap; }
 .fer-bi.use, .fer-bi.save { margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--rule); color: var(--ink); font-weight: 600; } .fer-bi.use b { color: var(--in); } .fer-bi.save + .fer-bi.save, .fer-bi.use + .fer-bi.save { border-top: 0; padding-top: 0; } .fer-bi.save b { color: var(--accent-ink, var(--ink)); }
 .fer-bk small { font-size: 10.5px; color: var(--muted); line-height: 1.4; }
+/* calculadora CLT no computador: painel largo, em colunas */
+@media (min-width: 900px) {
+  .calc-dlg.wide { width: min(1120px, calc(100% - 220px)) !important; }
+  .calc-dlg.wide .rep { padding-left: 32px; padding-right: 32px; }
+  .calc-dlg.wide .cl-tabs { max-width: 360px; }
+  #cltPane:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "in b" "a b" "fer fer"; column-gap: 32px; align-items: start; }
+  #cltPane .clt-in { grid-area: in; } #cltOut { display: contents; } #cltOut > .hint { grid-area: a; }
+  #cltPane .clt-a { grid-area: a; } #cltPane .clt-b { grid-area: b; } #cltPane .clt-b .clt-h:first-child { margin-top: 0; } #cltPane .clt-fer { grid-area: fer; }
+  #cltPane .clt-hero { margin-top: 16px; } #cltPane .clt-hero b { font-size: 2.4rem; }
+  .clt-tr { font-size: var(--fs-sm); padding: 11px 14px; }
+  .clt-fer { padding: 0 22px 18px; } .clt-fer:not([open]) { padding-bottom: 0; }
+  .clt-fer > .clt-in { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; } .clt-fer > .hint { margin-top: 8px; }
+  #ferOut { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .fer-tl .clt-h { margin-top: 0; } .fer-side .fer-keep { margin-top: 14px; }
+  .calc-dlg.wide .clt-l { font-size: 15px; padding: 10px 0; } .calc-dlg.wide .clt-l small, .calc-dlg.wide .fer-bk small, .calc-dlg.wide .fer-mm { font-size: 12px; }
+  .calc-dlg.wide .clt-f, .calc-dlg.wide #cltPane .hint, .calc-dlg.wide .fer-ev > div > small, .calc-dlg.wide .clt-ck { font-size: 13px; }
+  .calc-dlg.wide .clt-f > span:first-child, .calc-dlg.wide .fer-ev > div > b, .calc-dlg.wide .clt-h { font-size: 15px; }
+  .calc-dlg.wide .fer-keep { font-size: 15px; } .calc-dlg.wide .fer-bi { font-size: 13.5px; } .calc-dlg.wide .fer-bh { font-size: 15px; } .calc-dlg.wide .fer-dt { font-size: 13px; }
+  .calc-dlg.wide .clt-f .gr-in { padding: 10px 12px; font-size: 15px; } .calc-dlg.wide .clt-f small, .calc-dlg.wide .clt-hero small, .calc-dlg.wide .clt-hero span { font-size: 12.5px; }
+}
 </style>
 </head>
 <body>
@@ -4033,7 +4053,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     if (!R) { $("cltOut").innerHTML = `<p class="hint">Digite o salário bruto para ver o líquido, o INSS e o IR.</p>`; return; }
     const ln = (t, v, cls = "", sub = "") => `<div class="clt-l ${cls}"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span><b class="num">${v}</b></div>`;
     const sc = [...new Set([5000, 5600, 6500, 7350, cltR2(b), cltR2(b * 1.1)])].sort((x, y) => x - y);
-    $("cltOut").innerHTML = `<div class="clt-hero"><span>Salário líquido estimado</span><b class="num">${cltR(R.net)}</b><small>${cltP(R.net / b)} do bruto fica com você</small></div>
+    $("cltOut").innerHTML = `<div class="clt-a"><div class="clt-hero"><span>Salário líquido estimado</span><b class="num">${cltR(R.net)}</b><small>${cltP(R.net / b)} do bruto fica com você</small></div>
       <div class="clt-sum">${ln("Salário bruto", cltR(b))}${ln("INSS", "− " + cltR(R.inss), "neg", "tabela progressiva 2026 · " + cltP(R.inss / b))}${ln("IRRF", "− " + cltR(R.ir), "neg", "com o redutor de 2026 · " + cltP(R.aIr))}${R.out ? ln("Outros descontos", "− " + cltR(R.out), "neg") : ""}${ln("Líquido a receber", cltR(R.net), "tot")}</div>
       <span class="clt-bar" aria-hidden="true"><i style="width:${(R.net / b * 100).toFixed(1)}%"></i><s style="width:${(R.inss / b * 100).toFixed(2)}%"></s><s style="width:${(R.ir / b * 100).toFixed(2)}%"></s>${R.out ? `<s style="width:${(R.out / b * 100).toFixed(2)}%"></s>` : ""}</span>
       <p class="hint">INSS + IRRF levam ${cltP(R.aTot)} do bruto.</p>
@@ -4045,11 +4065,11 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
         ${ln("Imposto pela tabela", cltR(R.tab), "", R.tab ? "alíquota da faixa " + cltP(R.faixa) : "base na faixa isenta")}
         ${ln("Redutor de 2026", "− " + cltR(R.red), "", b <= CLT.redLim ? "isenção até R$ 5.000" : b <= CLT.redTeto ? "transição até R$ 7.350" : "acima de R$ 7.350 não tem redutor")}
         ${ln("IRRF retido", cltR(R.ir), "tot")}
-      </details>
-      <h3 class="clt-h">Comparar salários</h3>
+      </details></div>
+      <div class="clt-b"><h3 class="clt-h">Comparar salários</h3>
       <div class="clt-tb"><div class="clt-tr th"><span>Bruto</span><span>INSS</span><span>IRRF</span><span>Líquido</span></div>${sc.map(x => { const c = cltCalc(x); return `<button type="button" class="clt-tr${x === cltR2(b) ? " on" : ""}" data-clt-b="${x}"><span class="num">${cltR(x)}</span><span class="num">${cltR(c.inss)}</span><span class="num">${cltR(c.ir)}</span><b class="num">${cltR(c.net)}</b></button>`; }).join("")}</div>
       <p class="hint">Toque numa linha para usar o valor. As linhas comparam só INSS e IR, sem dependentes ou outros descontos.</p>
-      <button type="button" class="btn primary clt-go" id="cltUse">Lançar como entrada</button>`;
+      <button type="button" class="btn primary clt-go" id="cltUse">Lançar como entrada</button></div>`;
   }
   // ---------- férias: pagamento 2 dias antes do início; o salário do(s) mês(es) das férias vem só com os dias trabalhados ----------
   function renderFer() {
@@ -4081,7 +4101,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const dd = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
     const ln = (t, v, cls = "", sub = "") => `<div class="clt-l ${cls}"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span><b class="num">${v}</b></div>`;
     form.ferCalc = { pay, b, fer, terco, ab, abT, d13, F, ferNet };
-    out.innerHTML = `<div class="fer-tl">
+    out.innerHTML = `<div class="fer-tl"><h3 class="clt-h">O que cai e quando</h3>
       <div class="fer-ev"><span class="fer-dt">${dd(pay)}</span><div><b>Pagamento das férias ${tag(pay)}</b><small>${dias} dias, de ${dd(d0)} a ${dd(end)}</small>
         ${ln(`Férias (${dias} dias)`, cltR(fer))}${ln("1/3 de férias", cltR(terco))}${ab ? ln("Abono (10 dias vendidos)", cltR(ab), "", "sem INSS e IR") + ln("1/3 do abono", cltR(abT)) : ""}
         ${ln("INSS", "− " + cltR(F.inss), "neg")}${ln("IRRF", "− " + cltR(F.ir), "neg")}${d13 ? ln("1ª parcela do 13º", cltR(d13), "", "sem descontos agora; saem na 2ª parcela") : ""}
@@ -4090,7 +4110,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
         ${ln("Salário dos dias trabalhados", cltR(r.sal))}${ln("INSS", "− " + cltR(r.R.inss), "neg", r.ym === months[0].ym ? "completa o INSS do mês junto com as férias" : "")}${ln("IRRF", "− " + cltR(r.R.ir), "neg")}
         ${ln("Cai na conta", cltR(r.R.net), "tot", `normal seria ${cltR(normal.net)}`)}</div></div>`).join("")}
     </div>
-    <div class="fer-keep"><b>Para não se confundir: de que mês é cada valor</b>
+    <div class="fer-side"><div class="fer-keep"><b>Para não se confundir: de que mês é cada valor</b>
       <p>Cada valor mostra de que mês ele é. O salário que cai no fim do mês paga o mês seguinte; as férias pagam o mês em que caem.</p>
       ${bk.map((b, k) => `<div class="fer-bk"><div class="fer-bh"><b>Dinheiro de ${monthOnly(b.m)}</b><span class="num">${cltR(b.tot)}</span></div>
         ${b.it.map(x => `<div class="fer-bi"><span>${x.t} · cai ${dd(x.d)}</span><span class="num">${cltR(x.v)}</span></div>`).join("")}
@@ -4099,7 +4119,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       </div>`).join("")}
     </div>
     <button type="button" class="btn primary clt-go" id="ferUse">Lançar as férias como entrada</button>
-    <p class="hint">Estimativa pelas regras de 2026. O holerite pode variar alguns centavos. Os salários já lançados não mudam: ajuste os valores deles quando chegar o holerite.</p>`;
+    <p class="hint">Estimativa pelas regras de 2026. O holerite pode variar alguns centavos. Os salários já lançados não mudam: ajuste os valores deles quando chegar o holerite.</p></div>`;
   }
   $("ferBox").addEventListener("input", renderFer); $("ferBox").addEventListener("change", renderFer);
   $("ferBox").addEventListener("toggle", () => { if ($("ferBox").open) { if (!$("ferIni").value) { const d = today0(); d.setMonth(d.getMonth() + 1, 1); $("ferIni").value = isoOf(d); } renderFer(); } });
@@ -4120,7 +4140,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   $("clTabs").addEventListener("click", (e) => {
     const t = e.target.closest("[data-clt]"); if (!t) return; const clt = t.dataset.clt === "clt";
     $("clTabs").querySelectorAll("[data-clt]").forEach(x => x.setAttribute("aria-selected", String(x === t)));
-    $("cltPane").hidden = !clt; $("calcPane").hidden = clt; $("clTitle").textContent = clt ? "Salário líquido CLT" : "Calculadora";
+    $("cltPane").hidden = !clt; $("calcPane").hidden = clt; $("calcDlg").classList.toggle("wide", clt); $("clTitle").textContent = clt ? "Salário líquido CLT" : "Calculadora";
     if (clt) { cltPrefill(); renderClt(); }
   });
   $("cltPane").addEventListener("input", (e) => { if (e.target.closest(".clt-in") && !e.target.closest("#ferBox")) { renderClt(); if ($("ferBox").open) renderFer(); } });

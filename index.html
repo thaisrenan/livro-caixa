@@ -4846,16 +4846,18 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const ig = e.target.closest("[data-sync-ign]"), ui = e.target.closest("[data-sync-unign]");
     if ((ig || ui) && store) { await store.putSettings({ ...state.settings, syncIgnore: ui ? [] : [...(state.settings.syncIgnore || []), ig.dataset.syncIgn] }); if (ig) toast("Diferença excluída."); setTimeout(renderSync, 200); return; }
     const hb = e.target.closest("[data-sync-his]");
-    if (hb && store && syncData) {
-      // gasto que a outra pessoa diz que te deve: entra no débito como "tudo da pessoa" (vai para o acerto, a sobra não muda)
-      const [dt, desc, v] = syncData._only2[+hb.dataset.syncHis], d = new Date(dt + "T00:00"), ym = shiftMonth(salaryMonthOf(d), 1);
-      await save(ym, itemsOf(ym).concat({ id: newId(), kind: "var", desc, amount: v, renan: v, method: debitMethod(), day: d.getDate(), pm: ymOf(d) !== ym ? ymOf(d) : null, cat: "Outros", paid: true }));
-      toast(`Incluído: ${P()} te deve ${fmt(v)} (${desc}).`); setTimeout(renderSync, 300); return;
-    }
+    // lançamento que só está no app da outra pessoa: abre o formulário já preenchido para conferir; só entra ao salvar
+    const fromSync = (kind, how, split, dt, desc, v) => {
+      form.kind = kind; form.how = how; openForm();
+      $("fDesc").value = desc; $("fVal").value = toInput(v); if (/^\d{4}-\d{2}-\d{2}$/.test(dt)) $("fDate").value = dt;
+      if (split && hasPartner()) form.split = split;
+      syncForm();
+      $("sheet").addEventListener("close", () => setTimeout(renderSync, 300), { once: true });
+      setTimeout(() => $("fDesc").focus(), 60);
+    };
+    if (hb && store && syncData) { const [dt, desc, v] = syncData._only2[+hb.dataset.syncHis]; fromSync("gasto", "debito", "all", dt, desc, v); return; }
     const b = e.target.closest("[data-sync-owe]"); if (!b || !store || !syncData) return;
-    const [dt, desc, v] = syncData._only[+b.dataset.syncOwe], ym = dt.slice(0, 7);
-    await save(ym, itemsOf(ym).concat({ id: newId(), kind: "owe", desc, amount: v, day: +dt.slice(8, 10), paid: false, owePaid: false }));
-    toast(`Anotado em "O que eu devo a ${P()}" (aba ${P()}, ${dt.slice(8, 10)}/${dt.slice(5, 7)}): ${fmt(v)}.`); setTimeout(renderSync, 300);
+    const [dt, desc, v] = syncData._only[+b.dataset.syncOwe]; fromSync("devo", "debito", null, dt, desc, v);
   });
   // ---------- conexão automática: cada app publica o próprio acerto num canal só dos dois e lê o do outro ----------
   const link = () => state.settings.link || null;

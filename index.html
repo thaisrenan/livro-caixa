@@ -2117,6 +2117,27 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 .rc-pays > div { display: flex; justify-content: space-between; gap: 10px; font-size: var(--fs-sm); } .rc-pays > div span { color: var(--muted); }
 .rc-pays > div.t { padding-top: 6px; border-top: 1px solid var(--rule); font-weight: 700; } .rc-pays > div.t span { color: var(--ink); } .rc-pays .hint { margin: 2px 0 0; }
 .rc-pays .btn { justify-self: start; margin-top: 4px; } .rc-pre-ok { font-size: var(--fs-sm); font-weight: 600; color: var(--in); }
+/* salário bruto e descontos */
+.gr-row { margin-top: -4px; } .gr-tog { padding: 2px 0; font-size: var(--fs-sm); }
+.f-amount.ro input { color: var(--muted); }
+.gr-box { display: grid; gap: 8px; margin-top: 8px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 4%, transparent); border: 1px solid var(--rule); }
+.gr-line { display: grid; grid-template-columns: minmax(0, 1fr) 140px auto; align-items: center; gap: 8px; font-size: var(--fs-sm); }
+.gr-b, .gr-t { grid-template-columns: minmax(0, 1fr) 140px; } .gr-b > span:first-child { font-weight: 700; }
+.gr-in { display: flex; align-items: center; gap: 4px; padding: 7px 10px; border-radius: 10px; background: var(--sheet); border: 1px solid var(--rule); }
+.gr-in b { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; } .gr-in input { width: 100%; min-width: 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: right; outline: none; }
+.gr-n { min-width: 0; padding: 7px 10px; border-radius: 10px; background: var(--sheet); border: 1px solid var(--rule); font: inherit; color: var(--ink); }
+.gr-x { width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 18px; cursor: pointer; } .gr-x:hover { color: var(--out); }
+.gr-sug { gap: 6px; } .gr-sug button { font-size: var(--fs-xs); }
+.gr-t { padding-top: 8px; border-top: 1px solid var(--rule); font-weight: 700; } .gr-t b { text-align: right; font-size: 1rem; }
+.gr-box .hint { margin: 0; }
+.gr-list { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 0 0 10px 44px; font-size: var(--fs-xs); color: var(--muted); } .gr-list b { color: var(--ink); font-weight: 600; }
+.gr-yr { display: grid; gap: 10px; } .gr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gr-stats > div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.gr-stats span { font-size: var(--fs-xs); color: var(--muted); } .gr-stats b { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; } .gr-stats small { font-size: 10.5px; color: var(--muted); }
+.gr-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 2px; } .gr-bar i { background: var(--in); } .gr-bar s { background: var(--out); opacity: .55; } .gr-bar s:nth-of-type(2n) { opacity: .35; }
+@media (max-width: 380px) { .gr-line { grid-template-columns: minmax(0, 1fr) 118px auto; } .gr-b, .gr-t { grid-template-columns: minmax(0, 1fr) 118px; } }
+.gr-imp { justify-self: start; cursor: pointer; }
+.gr-n, .gr-in input { font-size: var(--fs-sm); text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -2262,6 +2283,10 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       <span class="big num" id="aLeft">—</span>
       <span class="sub" id="aSub"></span>
       <div class="hero-stats" id="aStats"></div>
+    </section>
+    <section class="block" aria-labelledby="hGross" id="aGrossBox" hidden>
+      <div class="block-head"><h2 id="hGross">Salário bruto e descontos</h2><span class="hint" id="aGrossLg"></span></div>
+      <div id="aGross"></div>
     </section>
     <section class="block" aria-labelledby="hEvo" id="aEvoBox">
       <div class="block-head"><h2 id="hEvo">Evolução · últimos 12 meses</h2><span class="hint" id="aEvoLg"></span></div>
@@ -2445,6 +2470,17 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     </div>
     <p class="f-vlbl" id="fValLbl" hidden></p>
     <label class="f-amount"><b>R$</b><input id="fVal" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Valor"></label>
+    <div class="field gr-row" id="rowGross" hidden>
+      <button type="button" class="linkbtn gr-tog" id="fGrossTog">Detalhar salário bruto e descontos</button>
+      <div class="gr-box" id="fGrossBox" hidden>
+        <label class="gr-line gr-b"><span>Salário bruto</span><span class="gr-in"><b>R$</b><input id="fGross" inputmode="decimal" placeholder="0,00" autocomplete="off"></span></label>
+        <div id="fDed"></div>
+        <div class="chips gr-sug" id="fDedSug"></div>
+        <div class="gr-line gr-t"><span>Líquido (o que cai na conta)</span><b class="num" id="fNet">—</b></div>
+        <p class="hint" id="fGrossHint">O valor acima vira o líquido. As contas do app usam só o líquido.</p>
+        <label class="btn small gr-imp">Ler do holerite (PDF)<input type="file" id="fHol" accept="application/pdf,.pdf" hidden></label>
+      </div>
+    </div>
     <input id="fDesc" class="f-desc" list="descs" maxlength="80" autocomplete="off" placeholder="O que foi? Ex.: Mercado" aria-label="O que foi">
     <p class="f-guess" id="fGuess" hidden></p>
     <datalist id="descs"></datalist>
@@ -2941,7 +2977,9 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     // cada entrada com a data dela (o 13º de 18/12 aparece como 18/12, não no dia do salário)
     let h = v.income.slice().sort((a, b) => itemDate(a, v.M) - itemDate(b, v.M)).map(i => {
       const d = i.day ? itemDate(i, v.M) : v.payday;
-      return lineEdit(i, v.M, esc(i.desc), ddmm(d) + (d > t0 ? " · previsto" : ""), `<span class="g-ic" style="--c:#10b981">${ico("work")}</span>`);
+      const gd = i.gross > 0 ? ` · bruto ${fmt(i.gross)} − ${fmt(i.gross - i.amount)} de descontos` : "";
+      return lineEdit(i, v.M, esc(i.desc), ddmm(d) + (d > t0 ? " · previsto" : "") + gd, `<span class="g-ic" style="--c:#10b981">${ico("work")}</span>`) +
+        (i.gross > 0 && (i.ded || []).length ? `<div class="gr-list">${i.ded.map(x => `<span>${esc(x.n)} <b class="num">− ${fmt(x.v)}</b></span>`).join("")}</div>` : "");
     }).join("");
     if (!v.income.length) h += `<p class="empty">Nenhum salário lançado para ${ddmm(v.payday)}.</p>`;
     if (v.income.length) {
@@ -3494,7 +3532,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const pages = [data.text.split("\n").map((line, y) => line.trim().split(/\s+/).map((w, x) => ({ str: w.replace(/^R\$/, "").replace(/[Oo](?=\d)|(?<=\d)[Oo]/g, "0"), x, y: -y * 10 }))).flat()];
     return { lines: parseFatura(pages), text: data.text };
   }
-  async function readPdf(file) {
+  async function pdfPages(file) {
     await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
     pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     // alguns arquivos chegam com lixo antes do cabeçalho "%PDF": começa a leitura dele
@@ -3510,7 +3548,38 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       pages.push(c.items.map(i => ({ str: i.str, x: i.transform[4], y: i.transform[5], w: i.width })));
       text += " " + c.items.map(i => i.str).join(" ");
     }
-    return { lines: parseFatura(pages), text };
+    return { pages, text };
+  }
+  async function readPdf(file) { const { pages, text } = await pdfPages(file); return { lines: parseFatura(pages), text }; }
+  // holerite (demonstrativo de pagamento): proventos à esquerda, descontos à direita
+  function parseHolerite(pages) {
+    const it = pages[0] || [], M = /^\d{1,3}(?:\.\d{3})*,\d{2}$/, num = (t) => Math.round(+t.replace(/\./g, "").replace(",", ".") * 100);
+    // linhas pela altura; o PDF às vezes traz a mesma via duas vezes: fica só com a primeira
+    const rows = []; it.filter(i => i.str.trim()).sort((a, b) => b.y - a.y || a.x - b.x).forEach(i => { const r = rows.find(r => Math.abs(r.y - i.y) < 2.5); if (r) r.it.push(i); else rows.push({ y: i.y, it: [i] }); });
+    rows.forEach(r => { r.it.sort((a, b) => a.x - b.x); r.t = r.it.map(i => i.str.trim()).join(" ").replace(/\s+/g, " "); });
+    const end = rows.findIndex(r => /L[ií]quido a (Pagar|Receber)/i.test(r.t)), body = end >= 0 ? rows.slice(0, end + 1) : rows;
+    const all = body.map(r => r.t).join("\n"), grab = (re) => { const m = re.exec(all); return m ? num(m[1]) : 0; };
+    const gross = grab(/Total (?:de )?Proventos\s+([\d.]+,\d{2})/i) || grab(/Total (?:de )?Vencimentos\s+([\d.]+,\d{2})/i), dedT = grab(/Total (?:de )?Descontos\s+([\d.]+,\d{2})/i), net = grab(/L[ií]quido a (?:Pagar|Receber)\s+([\d.]+,\d{2})/i);
+    const ref = (/\b(\d{2}\/\d{4})\b/.exec(all) || [])[1] || "";
+    if (!gross || !net) return null;
+    // coluna dos descontos: começa no segundo "Ev"/"Cód" do cabeçalho (ou um pouco antes da palavra "Desconto")
+    const hi = body.findIndex(r => /Provento/i.test(r.t) && /Desconto/i.test(r.t)), hd = hi >= 0 ? body[hi].it : [];
+    const evs = hd.filter(i => /^(Ev|C[óo]d)/i.test(i.str.trim())), dk = hd.find(i => /^Desconto/i.test(i.str.trim()));
+    const xD = evs.length > 1 ? evs[1].x - 4 : dk ? dk.x - 40 : 1e9;
+    const ti = body.findIndex(r => /Total (?:de )?(Proventos|Descontos)/i.test(r.t));
+    const blocks = [];
+    body.slice(hi + 1, ti > hi ? ti : undefined).forEach(r => {
+      const t = r.it.filter(i => i.x >= xD).map(i => i.str.trim()).join(" ").replace(/\s+/g, " ").trim(); if (!t) return;
+      const m = /^(\d{2,5})\s+(.+)$/.exec(t);
+      if (m && !M.test(m[2])) blocks.push({ name: m[2], txt: t }); else if (blocks.length) blocks[blocks.length - 1].txt += " " + t;
+    });
+    const nice = (b) => { const t = b.txt; if (/\bINSS\b/i.test(t)) return "INSS"; if (/\bIRRF\b|imposto de renda/i.test(t)) return "IRRF"; if (/odonto/i.test(t)) return "Plano odontológico";
+      const n = b.name.split(" ").filter(w => !M.test(w) && !/^[\d.,:%]+(hs|%)?$/i.test(w)).join(" ").replace(/^mensalidade\s+/i, ""); return n ? n[0].toUpperCase() + n.slice(1).toLowerCase().replace(/\b(inss|irrf|fgts)\b/g, x => x.toUpperCase()) : "Desconto"; };
+    let ded = blocks.map(b => { const ms = b.txt.split(" ").filter(w => M.test(w)); return { n: nice(b).slice(0, 30), v: ms.length ? num(ms[ms.length - 1]) : 0 }; }).filter(d => d.v > 0);
+    // confere com o total; se a leitura não bater, fica um desconto só com o total
+    const want = dedT || gross - net;
+    if (ded.reduce((a, d) => a + d.v, 0) !== want) ded = [{ n: "Descontos", v: want }];
+    return { gross, ded, net: gross - want, okNet: gross - want === net, ref };
   }
   let recon = null, recon_img = false;
   // ---------- PDF dos gastos de cada cartão (crédito: a fatura do mês aberto; débito: as compras do mês) ----------
@@ -5140,6 +5209,17 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     countTo($("aLeft"), d.sobra, fmt0); $("aLeft").style.color = d.sobra < 0 ? "var(--out)" : "";
     $("aSub").innerHTML = (Y >= cur ? "Inclui o que está lançado como previsto até dezembro. " : "") + (!p ? "Primeiro ano com lançamentos." : nBoth === 12 ? `Em ${Y - 1} sobrou ${fmt0(p.sobra)}.` : nBoth ? `A comparação com ${Y - 1} usa só ${nBoth === 1 ? "o mês que existe" : `os ${nBoth} meses que existem`} nos dois anos.` : `${Y - 1} não tem os mesmos meses para comparar.`);
     $("aStats").innerHTML = `<div><span>Entrou</span><b>${fmt0(d.entra)}</b>${delta("entra", true)}</div><div><span>Gastou</span><b>${fmt0(d.gasta)}</b>${delta("gasta", false)}</div><div><span>Guardou</span><b>${fmt0(d.saved)}</b>${delta("saved", true)}</div>`;
+    // salário bruto e descontos do ano (só das entradas detalhadas; não muda nenhuma conta)
+    const gIt = d.rows.flatMap(r => monthView(r.N).income.filter(i => i.gross > 0)), gB = gIt.reduce((a, i) => a + i.gross, 0);
+    $("aGrossBox").hidden = !gB;
+    if (gB) {
+      const by = {}; gIt.forEach(i => (i.ded || []).forEach(x => { by[x.n] = (by[x.n] || 0) + x.v; }));
+      const dT = Object.values(by).reduce((a, x) => a + x, 0), net = gB - dT, ent = Object.entries(by).sort((a, b) => b[1] - a[1]);
+      $("aGrossLg").textContent = `${gIt.length} ${gIt.length === 1 ? "salário detalhado" : "salários detalhados"}`;
+      $("aGross").innerHTML = `<div class="gr-yr"><div class="gr-stats"><div><span>Bruto</span><b class="num">${fmt0(gB)}</b></div><div><span>Descontos</span><b class="num">− ${fmt0(dT)}</b><small>${Math.round(dT / gB * 100)}% do bruto</small></div><div><span>Líquido</span><b class="num">${fmt0(net)}</b></div></div>
+        <span class="gr-bar"><i style="width:${(net / gB * 100).toFixed(1)}%"></i>${ent.map(([, x]) => `<s style="width:${(x / gB * 100).toFixed(2)}%"></s>`).join("")}</span>
+        ${ent.map(([n, x]) => `<div class="line nocheck"><div><div class="name">${esc(n)}</div><div class="meta">${(x / gB * 100).toFixed(1).replace(".", ",")}% do bruto</div></div><span class="val num">${fmt(x)}</span></div>`).join("")}</div>`;
+    }
     // gráfico: gastos de cada mês, este ano x ano anterior
     const W = 340, H = 150, T = 10, B = 22, max = Math.max(1, ...d.rows.map(r => r.gasta), ...(p ? p.rows.map(r => r.gasta) : [])), cw = W / 12, bw = p ? cw * 0.32 : cw * 0.5;
     let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gastos de cada mês de ${Y}${p ? " comparados com " + (Y - 1) : ""}"><line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="var(--rule)"/>`;
@@ -5625,9 +5705,58 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   const SIMPLE_BASE = { settle: 1, guardar: 1, retirar: 1, devo: 1 };
   const simpleTitle = (k) => ({ settle: `Pagamento de ${P()}`, guardar: "Guardar na reserva", retirar: "Retirar da reserva", devo: `O que eu devo a ${P()}` })[k];
 
+  // ---------- salário bruto e descontos: só detalha a entrada; o valor salvo continua sendo o líquido ----------
+  const DED_SUG = ["INSS", "IRRF", "Plano de saúde", "Plano odontológico", "Vale-transporte", "Vale-refeição", "Previdência privada", "Pensão", "Adiantamento", "Faltas"];
+  const dedRow = (n = "", v = "") => `<div class="gr-line gr-d"><input class="gr-n" placeholder="Desconto" value="${esc(n)}" maxlength="30"><span class="gr-in"><b>− R$</b><input class="gr-v" inputmode="decimal" placeholder="0,00" value="${v}"></span><button type="button" class="gr-x" aria-label="Tirar desconto">×</button></div>`;
+  const grossRead = () => ({ gross: parseAmount($("fGross").value) || 0, ded: [...$("fDed").querySelectorAll(".gr-d")].map(r => ({ n: r.querySelector(".gr-n").value.trim() || "Desconto", v: parseAmount(r.querySelector(".gr-v").value) || 0 })).filter(d => d.v > 0) });
+  function grossSync() {
+    const on = !!form.grossOn; $("fGrossBox").hidden = !on; $("fGrossTog").textContent = on ? "Não detalhar" : "Detalhar salário bruto e descontos";
+    $("fVal").readOnly = on; $("fVal").closest(".f-amount").classList.toggle("ro", on);
+    const used = new Set([...$("fDed").querySelectorAll(".gr-n")].map(x => x.value.trim().toLowerCase()));
+    $("fDedSug").innerHTML = DED_SUG.filter(x => !used.has(x.toLowerCase())).slice(0, 6).map(x => `<button type="button" data-ded="${esc(x)}">+ ${esc(x)}</button>`).join("") + `<button type="button" data-ded="">+ Outro</button>`;
+    if (!on) return;
+    const { gross, ded } = grossRead(), net = gross - ded.reduce((a, d) => a + d.v, 0);
+    $("fNet").textContent = gross ? fmt(net) : "—"; $("fNet").style.color = net < 0 ? "var(--out)" : "";
+    if (gross) $("fVal").value = net > 0 ? toInput(net) : "";
+  }
+  function grossFill(i) {
+    form.grossOn = !!(i && i.gross > 0); $("fVal").readOnly = false; $("fVal").closest(".f-amount").classList.remove("ro");
+    $("fGross").value = form.grossOn ? toInput(i.gross) : "";
+    $("fDed").innerHTML = form.grossOn ? (i.ded || []).map(d => dedRow(d.n, toInput(d.v))).join("") : "";
+  }
+  $("fGrossTog").addEventListener("click", () => {
+    form.grossOn = !form.grossOn;
+    if (form.grossOn && !$("fGross").value) {
+      // começa pelo último salário detalhado (mesmo nome), se houver
+      const desc = $("fDesc").value.trim().toLowerCase(), last = allItems().filter(i => i.kind === "in" && i.gross > 0 && (!desc || i.desc.trim().toLowerCase() === desc)).pop();
+      if (last) { $("fGross").value = toInput(last.gross); $("fDed").innerHTML = (last.ded || []).map(d => dedRow(d.n, toInput(d.v))).join(""); }
+      else { $("fGross").value = ""; $("fDed").innerHTML = dedRow("INSS") + dedRow("IRRF"); }
+    }
+    if (!form.grossOn) { $("fVal").readOnly = false; }
+    grossSync(); if (form.grossOn) setTimeout(() => $("fGross").focus(), 30);
+  });
+  $("fGrossBox").addEventListener("input", (e) => { if (e.target.id !== "fHol") grossSync(); });
+  $("fHol").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    $("fGrossHint").textContent = "Lendo o holerite…";
+    let h = null; try { h = parseHolerite((await pdfPages(f)).pages); } catch (err) { h = null; }
+    if (!h) { $("fGrossHint").textContent = "Não consegui ler este holerite. Preencha o bruto e os descontos à mão."; return; }
+    $("fGross").value = toInput(h.gross); $("fDed").innerHTML = h.ded.map(d => dedRow(d.n, toInput(d.v))).join("");
+    if (!$("fDesc").value.trim()) $("fDesc").value = "Salário";
+    grossSync();
+    $("fGrossHint").textContent = `Holerite${h.ref ? " de " + h.ref : ""} lido: bruto ${fmt(h.gross)}, ${h.ded.length} ${h.ded.length === 1 ? "desconto" : "descontos"}, líquido ${fmt(h.net)}${h.okNet ? " (confere com o holerite)" : ""}. Confira antes de salvar.`;
+  });
+  $("fGrossBox").addEventListener("click", (e) => {
+    const x = e.target.closest(".gr-x"); if (x) { x.closest(".gr-d").remove(); grossSync(); return; }
+    const sg = e.target.closest("[data-ded]"); if (!sg) return;
+    $("fDed").insertAdjacentHTML("beforeend", dedRow(sg.dataset.ded)); grossSync();
+    const rows = $("fDed").querySelectorAll(".gr-d"), r = rows[rows.length - 1]; (sg.dataset.ded ? r.querySelector(".gr-v") : r.querySelector(".gr-n")).focus();
+  });
   function syncForm() {
     const vs = vaults(), isRes = form.kind === "guardar" || form.kind === "retirar";
     $("rowVault").hidden = !(isRes && vs.length);
+    $("rowGross").hidden = form.kind !== "entrada"; if (form.kind !== "entrada" && form.grossOn) { form.grossOn = false; $("fVal").readOnly = false; $("fVal").closest(".f-amount").classList.remove("ro"); }
+    if (form.kind === "entrada") grossSync();
     if (isRes && vs.length) $("fVault").innerHTML = [["", state.settings.reserveName || "Reserva"], ...vs.map(v => [v.id, v.name])].map(([id, n]) => `<button type="button" data-vid="${id}" aria-pressed="${(form.vault || "") === id}">${esc(n)}</button>`).join("");
     if (typeof syncDay === "function") try { syncDay(); } catch (e) {}
     const settle = !!SIMPLE_BASE[form.kind];
@@ -5772,6 +5901,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     if (id && !i) return;
     form.editing = i ? { ym, item: i } : null; form.paySal = null; form.instEdit = "parc"; form.catAll = false;
     form.cat = i && i.cat && i.kind !== "in" ? i.cat : null; form.catTouched = !!form.cat;
+    grossFill(i && i.kind === "in" ? i : null);
     $("fMsg").textContent = "";
     if (i) {
       form.kind = kindOf(i); form.how = howOf(i); form.vault = i.vault || null;
@@ -5948,6 +6078,13 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     if (kind !== "in" && !form.cat) { $("fMsg").textContent = "Escolha a categoria do lançamento."; const rc = $("rowCat"); rc.scrollIntoView({ behavior: "smooth", block: "center" }); rc.classList.remove("need-err"); void rc.offsetWidth; rc.classList.add("need-err"); setTimeout(() => rc.classList.remove("need-err"), 2400); return; }
     const base = { kind, desc, amount, method, renan };
     if (kind !== "in") base.cat = form.cat;
+    if (kind === "in") {
+      const g = form.grossOn ? grossRead() : null;
+      if (g && g.gross > 0) {
+        if (g.gross - g.ded.reduce((a, d) => a + d.v, 0) !== amount) { $("fMsg").textContent = "Os descontos não podem passar do salário bruto."; return; }
+        base.gross = g.gross; base.ded = g.ded;
+      } else { base.gross = undefined; base.ded = undefined; }
+    }
     // gasto no débito/PIX com salário escolhido: o acerto usa esse salário (não a data da compra)
     if (kind === "var" && !onCard) { if (p.sal && p.sal !== form.salDefault) base.paySal = p.sal; else if (!(form.editing && form.editing.item.paySal && p.ym === form.editing.ym)) base.paySal = undefined; }
     if (!keep) { base.day = p.d.getDate(); base.pm = ymOf(p.d) !== p.ym ? ymOf(p.d) : null; if (kind === "fixed") base.adv = false; }
@@ -5955,7 +6092,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     if (form.editing) {
       // lançamento que se repete e mudou nome, valor, forma de pagamento ou divisão: pergunta se vale para os próximos
       const { ym, item } = form.editing, n = seriesAfter(ym, item).length;
-      const changed = item.desc !== desc || item.amount !== amount || (item.method || null) !== (method || null) || (item.renan || 0) !== renan;
+      const changed = item.desc !== desc || item.amount !== amount || (item.gross || 0) !== (base.gross || 0) || JSON.stringify(item.ded || []) !== JSON.stringify(base.ded || []) || (item.method || null) !== (method || null) || (item.renan || 0) !== renan;
       if (n && changed) {
         const ans = await askScope("Alterar os próximos também?", `"${item.desc}" se repete em mais ${n} ${n === 1 ? "mês" : "meses"} depois deste.`, n, "Alterar");
         if (!ans) return;
@@ -5989,8 +6126,8 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
         }
         if (form.scope === "next") {
           // nos meses seguintes muda nome, valor, forma de pagamento e divisão; a data e o "pago" de cada mês ficam
-          const { desc: d2, amount: a2, method: m2, renan: r2 } = base;
-          more = await applyToSeries(ym, item, (list, ids) => list.map(i => ids.has(i.id) ? { ...i, desc: d2, amount: a2, method: m2, renan: r2 } : i));
+          const { desc: d2, amount: a2, method: m2, renan: r2, gross: g2, ded: e2 } = base;
+          more = await applyToSeries(ym, item, (list, ids) => list.map(i => ids.has(i.id) ? { ...i, desc: d2, amount: a2, method: m2, renan: r2, ...(kind === "in" ? { gross: g2, ded: e2 } : {}) } : i));
         }
         // repetir: lança nos meses seguintes que ainda não têm esta conta ou entrada
         let added = 0;

@@ -2116,6 +2116,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 .rc-pays { display: grid; gap: 6px; margin: 10px 0 4px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .rc-pays > div { display: flex; justify-content: space-between; gap: 10px; font-size: var(--fs-sm); } .rc-pays > div span { color: var(--muted); }
 .rc-pays > div.t { padding-top: 6px; border-top: 1px solid var(--rule); font-weight: 700; } .rc-pays > div.t span { color: var(--ink); } .rc-pays .hint { margin: 2px 0 0; }
+.rc-pays .btn { justify-self: start; margin-top: 4px; } .rc-pre-ok { font-size: var(--fs-sm); font-weight: 600; color: var(--in); }
 </style>
 </head>
 <body>
@@ -2844,7 +2845,13 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     // e aparece nas contas do dia junto com o cartão da outra pessoa ("Cartão de Fulana"): é dinheiro que você manda nesse dia
     v.oweYm = {}; v.owe = [-3, -2, -1, 0, 1].flatMap(k => { const ym = shiftMonth(M, k); return itemsOf(ym).filter(i => i.kind === "owe" && owePayM(i, ym) === M && (v.oweYm[i.id] = ym)); }); v.oweOut = full(v.owe);
     v.totBills += v.oweOut; v.myBills += v.oweOut;
-    v.left = v.totIn + v.renan - v.totBills - v.spent - full(v.saved) + full(v.taken);
+    // fatura paga adiantado (lançado pela conferência do PDF): sai do mês em que foi paga, e não no dia do salário.
+    // Não muda nenhum lançamento: só tira o valor da fatura de M e põe como saída no mês em que o dinheiro saiu
+    const pre = state.settings.cardPre || [];
+    v.preByCard = {}; pre.filter(e => e.M === M).forEach(e => { v.preByCard[e.method] = (v.preByCard[e.method] || 0) + e.v; });
+    v.preOff = Object.values(v.preByCard).reduce((a, x) => a + x, 0); v.totBills -= v.preOff; v.myBills -= v.preOff;
+    v.preOut = pre.filter(e => shiftMonth(salaryMonthOf(new Date(e.d + "T00:00")), 1) === N); v.preOutTot = v.preOut.reduce((a, e) => a + e.v, 0);
+    v.left = v.totIn + v.renan - v.totBills - v.spent - full(v.saved) + full(v.taken) - v.preOutTot;
     // quanto você quer guardar neste mês (bloco "Guardar no mês"): sai da sobra, só neste mês
     v.plan = (state.settings.savePlans || {})[N] || 0; // só o mês em que você definiu
     // o que já foi lançado como "Guardar" neste salário conta para o valor do mês: só a diferença ainda sai da sobra (sem descontar duas vezes)
@@ -2969,10 +2976,10 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     let cardsTot = pcGroup ? full(pcm ? (v.cards[pcm] || []) : []) - renanOf(pcm ? (v.cards[pcm] || []) : []) + v.oweOut : 0;
     const hc = names.map(m => {
       const list = v.cards[m], paid = list.filter(i => i.paid).length, st = paid === list.length ? "true" : paid ? "mixed" : "false";
-      const open = state.open["card:" + m], c = cardOf(m) || {}, mine = full(list) - renanOf(list);
+      const open = state.open["card:" + m], c = cardOf(m) || {}, preM = (v.preByCard || {})[m] || 0, mine = full(list) - renanOf(list) - preM;
       cardsTot += mine;
       const dates = [c.closing ? `fecha dia ${c.closing}` : "", c.due ? `vence dia ${c.due}` : ""].filter(Boolean).join(" · ");
-      return bankCard({ color: c.color, title: cardName(m), st, tickAttr: `data-card="${esc(m)}"`, tog: "card:" + m, total: mine, paidAmt: list.filter(i => i.paid).reduce((t, i) => t + i.amount - (i.renan || 0), 0), n: list.length, unit: ["compra", "compras"], sub: [dates, renanOf(list) ? `fatura toda ${fmt(full(list))}` : ""].filter(Boolean).join(" · "), open }) +
+      return bankCard({ color: c.color, title: cardName(m), st, tickAttr: `data-card="${esc(m)}"`, tog: "card:" + m, total: mine, paidAmt: list.filter(i => i.paid).reduce((t, i) => t + i.amount - (i.renan || 0), 0), n: list.length, unit: ["compra", "compras"], sub: [dates, renanOf(list) ? `fatura toda ${fmt(full(list))}` : "", preM ? `${fmt(preM)} já pago adiantado` : ""].filter(Boolean).join(" · "), open }) +
         (open ? `<div class="sublist fatura">${list.slice().sort((a, b) => (a.day ? itemDate(a, v.M) : 9e15) - (b.day ? itemDate(b, v.M) : 9e15)).map(i => dateRow(i, v.M, i.day ? itemDate(i, v.M) : null)).join("")}</div>` : "");
     }).join("") + pcGroup;
     // resumo só de exibição: quanto das faturas já foi pago
@@ -3023,6 +3030,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       return `<div class="gday"><span>${lbl}</span><span class="num">${fmt(l.reduce((t, i) => t + i.amount - (i.renan || 0), 0))}</span></div>` +
         l.map(i => { const k = catIco(i); return dateRow(i, v.N, null, t0, `<span class="g-ic" style="--c:${ICC[k] || ICC.gasto}">${ico(k)}</span>`); }).join("");
     }).join("") || (dd.length ? `<p class="empty">Nenhum gasto com esse filtro.</p>` : "") || `<div class="empty-cta"><p>Nenhum gasto lançado neste mês ainda.</p><button class="btn primary" type="button" data-addg="1">+ Lançar gasto</button></div>`;
+    if (v.preOut && v.preOut.length) $("listDaily").insertAdjacentHTML("afterbegin", `<div class="gday"><span>Fatura paga adiantado</span><span class="num">${fmt(v.preOutTot)}</span></div>` + v.preOut.map(e => `<div class="line nocheck"><div><div class="name">Fatura ${esc(cardName(e.method).replace(/^Fatura /, ""))} paga adiantado</div><div class="meta">${ddmm(new Date(e.d + "T00:00"))} · sai da fatura de ${ddmm(lastBizDay(e.M))} · <button type="button" class="linkbtn" style="padding:0" data-pre-del="${e.id}">desfazer</button></div></div><span class="val num">${fmt(e.v)}</span></div>`).join(""));
     $("totDaily").textContent = fmt(v.mySpent);
 
     $("descs").innerHTML = [...new Set(allItems().map(i => i.desc))].sort().map(d => `<option value="${esc(d)}">`).join("");
@@ -3600,6 +3608,11 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       const cents = (x) => Math.round(parseFloat(x.replace(/\./g, "").replace(",", ".")) * 100);
       const pm = /Total da fatura (?:de|do mês de) [a-zç]+(?:\/\d{4})?\s*(?:R\$\s*)?([\d.]+,\d{2})/i.exec(text), paid = (lines.pays || []).reduce((a, l) => a + l.amount, 0);
       recon.adv = pm && paid > cents(pm[1]) ? paid - cents(pm[1]) : 0;
+      if (recon.adv) {
+        const ps = [...(lines.pays || [])], k = ps.findIndex(l => l.amount === cents(pm[1])), toIso = (dm) => { const [dd, mm] = dm.split("/").map(Number), y = venc.getFullYear() - (mm > venc.getMonth() + 1 ? 1 : 0); return `${y}-${pad(mm)}-${pad(dd)}`; };
+        if (k >= 0) ps.splice(k, 1);
+        recon.prePays = ps.reduce((a, l) => a + l.amount, 0) === recon.adv ? ps.map(l => ({ v: l.amount, d: toIso(l.date) })) : [{ v: recon.adv, d: isoOf(today0()) }];
+      }
       // em que mês do app está essa fatura: o que tiver mais valores iguais
       const vym = ymOf(venc), cand = [shiftMonth(vym, -2), shiftMonth(vym, -1), vym];
       const score = (M) => { const pool = cardItemsOf(M, card).map(i => i.amount); return lines.filter(l => { const k = pool.indexOf(l.amount); if (k < 0) return false; pool.splice(k, 1); return true; }).length; };
@@ -3644,7 +3657,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const pick = cardsList().length > 1 ? `<label class="close-row rc-pick"><span>Comparar com</span><select id="rcCard">${cardsList().map(c => `<option value="${c.id}"${card && c.id === card.id ? " selected" : ""}>${esc(c.partner ? cardLabel(c) : "Cartão " + c.name)}</option>`).join("")}</select></label>` : "";
     let h = pick + (recon_img ? `<p class="where">Lido de imagem: confira se algum valor saiu trocado. O PDF é sempre mais preciso.${recon.total == null ? " Se o print não mostra a fatura inteira, só as compras que aparecem nele são comparadas." : ""}</p>` : "") + (tested ? "" : `<p class="where">Primeira vez com este banco: a leitura foi feita do jeito genérico. Se algo não bater, mande o PDF de exemplo para a Thais encaminhar ao suporte do app e a leitura ser ajustada.</p>`) + `<p class="hint">Vence ${ddmm(recon.venc)} · comparada com as compras de ${card ? cardName(card.method) : "cartão"} pagas em ${ddmm(lastBizDay(M))}.</p>
       <div class="rc-sum"><div><span>Na fatura</span><b class="num">${fmt(recon.total ?? pdfTot)}</b></div><div><span>No app</span><b class="num">${fmt(appTot)}</b></div></div>`;
-    if (recon.adv > 0) { const comp = recon.total ?? pdfTot; h += `<div class="rc-pays"><div><span>Compras do período</span><b class="num">${fmt(comp)}</b></div><div><span>Você pagou adiantado no mês</span><b class="num">− ${fmt(recon.adv)}</b></div><div class="t"><span>Fica para pagar no vencimento${recon.hasVenc ? ` (${ddmm(recon.venc)})` : ""}</span><b class="num">${fmt(Math.max(0, comp - recon.adv))}</b></div><p class="hint">A conferência abaixo compara as compras (${fmt(comp)}) com o que está no app. Os pagamentos adiantados não são compras, por isso ficam fora dela.</p></div>`; }
+    if (recon.adv > 0) { const comp = recon.total ?? pdfTot; h += `<div class="rc-pays"><div><span>Compras do período</span><b class="num">${fmt(comp)}</b></div><div><span>Você pagou adiantado no mês</span><b class="num">− ${fmt(recon.adv)}</b></div><div class="t"><span>Fica para pagar no vencimento${recon.hasVenc ? ` (${ddmm(recon.venc)})` : ""}</span><b class="num">${fmt(Math.max(0, comp - recon.adv))}</b></div><p class="hint">A conferência abaixo compara as compras (${fmt(comp)}) com o que está no app. Os pagamentos adiantados não são compras, por isso ficam fora dela.</p>${(() => { const done = (state.settings.cardPre || []).filter(e => e.M === recon.M && e.method === (recon.card || {}).method); return done.length ? `<div class="rc-pre-ok">✓ Já lançado no app: ${fmt(done.reduce((a, e) => a + e.v, 0))} pago adiantado · <button type="button" class="linkbtn" style="padding:0" data-pre-del="${done[0].grp || done[0].id}">desfazer</button></div>` : `<button type="button" class="btn small primary" data-rc-pre="1">Lançar pagamento adiantado</button><p class="hint">A fatura passa a sair ${fmt(Math.max(0, comp - recon.adv))} no dia do salário (${ddmm(lastBizDay(recon.M))}), e os ${fmt(recon.adv)} saem de quando você pagou (${recon.prePays.map(p => ddmm(new Date(p.d + "T00:00"))).join(" e ")}). Nenhum lançamento muda.</p>`; })()}</div>`; }
     if (!app.length && !pdfLeft.length && !diff.length) h += `<div class="rc-ok">✓ Tudo bateu: ${ok.length} compras iguais.</div>`;
     else h += `<div class="rc-diff">Diferença de ${fmt(Math.abs(appTot - (recon.total ?? pdfTot)))}. Veja abaixo o que não bateu.</div>`;
     if (app.length) h += `<div class="rc-sec"><h3>No app, mas não na fatura (${app.length})</h3>${app.map(({ i, d }) => row(`<span class="dchip">${d ? `<b>${pad(d.getDate())}</b>${MES3[d.getMonth()]}` : "—"}</span>`, esc(i.desc) + (i.inst ? ` <small>${esc(i.inst)}</small>` : ""), "pode ter sido cobrado em outro cartão ou em outra fatura", fmt(i.amount),
@@ -3658,6 +3671,15 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     $("rcBody").innerHTML = h;
   }
   $("rcClose").addEventListener("click", () => $("reconDlg").close());
+  // pagamento adiantado da fatura: grava à parte (settings.cardPre), um por pagamento, e pode ser desfeito
+  const preDel = async (id) => { if (!store || !confirm("Desfazer este pagamento adiantado? A fatura volta a sair inteira no dia do salário.")) return; await store.putSettings({ ...state.settings, cardPre: (state.settings.cardPre || []).filter(e => e.id !== id && e.grp !== id) }); toast("Pagamento adiantado desfeito."); };
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-pre-del]"); if (b) preDel(b.dataset.preDel); });
+  $("rcBody").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-rc-pre]"); if (!b || !store || !recon || !recon.card) return;
+    const grp = newId(), list = recon.prePays.map(p => ({ id: newId(), grp, M: recon.M, method: recon.card.method, v: p.v, d: p.d }));
+    await store.putSettings({ ...state.settings, cardPre: [...(state.settings.cardPre || []), ...list] });
+    toast(`Lançado: ${fmt(recon.adv)} pago adiantado. A fatura de ${ddmm(lastBizDay(recon.M))} fica em ${fmt(Math.max(0, (recon.total ?? recon.lines.reduce((a, l) => a + l.amount, 0)) - recon.adv))}.`); renderRecon();
+  });
   // ---------- pesquisa em todos os meses: nome, categoria, forma de pagamento ou valor ----------
   const fold = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const KLBL = { in: "Entrada", fixed: "Conta", var: "Gasto", invest: "Reserva", settle: "Pagamento", owe: "Devo" };

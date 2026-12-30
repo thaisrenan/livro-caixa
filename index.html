@@ -2174,6 +2174,12 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 .fer-ev > div > b { font-size: var(--fs-sm); } .fer-ev > div > small { font-size: var(--fs-xs); color: var(--muted); margin-bottom: 4px; }
 .fer-dt { align-self: start; padding: 6px 0; border-radius: 10px; text-align: center; font-size: var(--fs-xs); font-weight: 800; background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .fer-keep { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--in) 10%, transparent); font-size: var(--fs-sm); } .fer-keep p { margin: 6px 0 0; line-height: 1.45; }
+.fer-mm { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 700; vertical-align: 1px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.fer-bk { display: grid; gap: 4px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--sheet); border: 1px solid var(--rule); }
+.fer-bh { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-sm); } .fer-bh span { font-weight: 800; }
+.fer-bi { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); color: var(--muted); } .fer-bi span:last-child, .fer-bi b { white-space: nowrap; }
+.fer-bi.use, .fer-bi.save { margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--rule); color: var(--ink); font-weight: 600; } .fer-bi.use b { color: var(--in); } .fer-bi.save + .fer-bi.save, .fer-bi.use + .fer-bi.save { border-top: 0; padding-top: 0; } .fer-bi.save b { color: var(--accent-ink, var(--ink)); }
+.fer-bk small { font-size: 10.5px; color: var(--muted); line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -3040,7 +3046,9 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     let h = v.income.slice().sort((a, b) => itemDate(a, v.M) - itemDate(b, v.M)).map(i => {
       const d = i.day ? itemDate(i, v.M) : v.payday;
       const gd = i.gross > 0 ? ` · bruto ${fmt(i.gross)} − ${fmt(i.gross - i.amount)} de descontos` : "";
-      return lineEdit(i, v.M, esc(i.desc), ddmm(d) + (d > t0 ? " · previsto" : "") + gd, `<span class="g-ic" style="--c:#10b981">${ico("work")}</span>`) +
+      // caiu fora do dia do salário (férias, 13º…): deixa claro de que mês é esse dinheiro
+      const early = Math.abs(d - v.payday) > 3 * 864e5 ? ` · dinheiro de ${monthOnly(v.N)}` : "";
+      return lineEdit(i, v.M, esc(i.desc), ddmm(d) + (d > t0 ? " · previsto" : "") + early + gd, `<span class="g-ic" style="--c:#10b981">${ico("work")}</span>`) +
         (i.gross > 0 ? `<div class="gr-list">${provOf(i).map(x => `<span>${esc(x.n)} <b class="num gr-pv">+ ${fmt(x.v)}</b></span>`).join("")}${(i.ded || []).map(x => `<span>${esc(x.n)} <b class="num">− ${fmt(x.v)}</b> <small>${grPct(x.v, i.gross)}%${x.r ? ` · alíquota ${esc(x.r)}` : ""}</small></span>`).join("")}</div>` : "");
     }).join("");
     if (!v.income.length) h += `<p class="empty">Nenhum salário lançado para ${ddmm(v.payday)}.</p>`;
@@ -4063,22 +4071,33 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       const R = sal > 0 ? cltCalc(sal, dep, 0, 0, inssM) : { inss: 0, ir: 0, net: 0 };
       return { ...m, worked, sal, R, less: Math.max(0, normal.net - R.net), payDay: lastBizDay(m.ym) };
     });
-    const keep = rows.reduce((a, r) => a + r.less, 0), extra = Math.max(0, ferNet - keep);
+    // de que mês é cada dinheiro: o que cai até o dia do salário conta junto com esse salário (é o dinheiro do mês seguinte)
+    const mm = (d) => shiftMonth(salaryMonthOf(d), 1), bk = [];
+    const put = (d, t, v) => { const m = mm(d); let b = bk.find(x => x.m === m); if (!b) bk.push(b = { m, it: [] }); b.it.push({ t, v, d }); };
+    put(pay, "Férias", ferNet); rows.forEach(r => put(r.payDay, `Salário de ${monthOnly(r.ym)}`, r.R.net));
+    bk.sort((a, b) => a.m < b.m ? -1 : 1); bk.forEach(b => { b.tot = b.it.reduce((a, x) => a + x.v, 0); b.short = Math.max(0, normal.net - b.tot); });
+    const later = bk.slice(1), guard = later.reduce((a, b) => a + b.short, 0), first = bk[0], use = first.tot - guard;
+    const tag = (d) => `<span class="fer-mm">dinheiro de ${monthOnly(mm(d))}</span>`;
     const dd = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
     const ln = (t, v, cls = "", sub = "") => `<div class="clt-l ${cls}"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span><b class="num">${v}</b></div>`;
     form.ferCalc = { pay, b, fer, terco, ab, abT, d13, F, ferNet };
     out.innerHTML = `<div class="fer-tl">
-      <div class="fer-ev"><span class="fer-dt">${dd(pay)}</span><div><b>Pagamento das férias</b><small>${dias} dias, de ${dd(d0)} a ${dd(end)}</small>
+      <div class="fer-ev"><span class="fer-dt">${dd(pay)}</span><div><b>Pagamento das férias ${tag(pay)}</b><small>${dias} dias, de ${dd(d0)} a ${dd(end)}</small>
         ${ln(`Férias (${dias} dias)`, cltR(fer))}${ln("1/3 de férias", cltR(terco))}${ab ? ln("Abono (10 dias vendidos)", cltR(ab), "", "sem INSS e IR") + ln("1/3 do abono", cltR(abT)) : ""}
         ${ln("INSS", "− " + cltR(F.inss), "neg")}${ln("IRRF", "− " + cltR(F.ir), "neg")}${d13 ? ln("1ª parcela do 13º", cltR(d13), "", "sem descontos agora; saem na 2ª parcela") : ""}
         ${ln("Cai na conta", cltR(ferNet), "tot")}</div></div>
-      ${rows.map(r => `<div class="fer-ev"><span class="fer-dt">${dd(r.payDay)}</span><div><b>Salário de ${monthOnly(r.ym)}</b><small>${r.worked} ${r.worked === 1 ? "dia trabalhado" : "dias trabalhados"}; os outros ${30 - r.worked} já vieram nas férias</small>
+      ${rows.map(r => `<div class="fer-ev"><span class="fer-dt">${dd(r.payDay)}</span><div><b>Salário de ${monthOnly(r.ym)} ${tag(r.payDay)}</b><small>${r.worked} ${r.worked === 1 ? "dia trabalhado" : "dias trabalhados"}; os outros ${30 - r.worked} já vieram nas férias</small>
         ${ln("Salário dos dias trabalhados", cltR(r.sal))}${ln("INSS", "− " + cltR(r.R.inss), "neg", r.ym === months[0].ym ? "completa o INSS do mês junto com as férias" : "")}${ln("IRRF", "− " + cltR(r.R.ir), "neg")}
         ${ln("Cai na conta", cltR(r.R.net), "tot", `normal seria ${cltR(normal.net)}`)}</div></div>`).join("")}
     </div>
-    <div class="fer-keep"><b>Para não se confundir</b>
-      <p>Das férias, <b class="num">${cltR(keep)}</b> são o salário adiantado dos dias de férias: guarde esse valor para cobrir ${rows.length > 1 ? "os salários menores" : "o salário menor"} de ${rows.map(r => monthOnly(r.ym)).join(" e ")}.</p>
-      <p>O que sobra de verdade é <b class="num">${cltR(extra)}</b> (o 1/3${ab ? ", o abono" : ""}${d13 ? " e o 13º adiantado" : ""}).${d13 ? " Lembre que os descontos do 13º saem na 2ª parcela, em dezembro." : ""}</p></div>
+    <div class="fer-keep"><b>Para não se confundir: de que mês é cada valor</b>
+      <p>Cada valor mostra de que mês ele é. O salário que cai no fim do mês paga o mês seguinte; as férias pagam o mês em que caem.</p>
+      ${bk.map((b, k) => `<div class="fer-bk"><div class="fer-bh"><b>Dinheiro de ${monthOnly(b.m)}</b><span class="num">${cltR(b.tot)}</span></div>
+        ${b.it.map(x => `<div class="fer-bi"><span>${x.t} · cai ${dd(x.d)}</span><span class="num">${cltR(x.v)}</span></div>`).join("")}
+        ${k === 0 ? (guard > 0.005 ? `<div class="fer-bi use"><span>Pode usar em ${monthOnly(b.m)}</span><b class="num">${cltR(use)}</b></div><div class="fer-bi save"><span>Guarde para ${later.filter(x => x.short > 0.005).map(x => monthOnly(x.m)).join(" e ")}</span><b class="num">${cltR(guard)}</b></div>` : `<div class="fer-bi use"><span>Pode usar em ${monthOnly(b.m)}</span><b class="num">${cltR(b.tot)}</b></div>`) + `<small>Esse é o extra (1/3${ab ? ", abono" : ""}${d13 ? ", 13º adiantado" : ""}), além do salário de sempre de ${monthOnly(b.m)}.${d13 ? " Os descontos do 13º saem na 2ª parcela, em dezembro." : ""}</small>`
+          : b.short > 0.005 ? `<div class="fer-bi save"><span>Salário menor: junte os ${cltR(b.short)} guardados e fica com</span><b class="num">${cltR(normal.net)}</b></div>` : ""}
+      </div>`).join("")}
+    </div>
     <button type="button" class="btn primary clt-go" id="ferUse">Lançar as férias como entrada</button>
     <p class="hint">Estimativa pelas regras de 2026. O holerite pode variar alguns centavos. Os salários já lançados não mudam: ajuste os valores deles quando chegar o holerite.</p>`;
   }

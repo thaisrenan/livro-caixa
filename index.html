@@ -2242,6 +2242,41 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 @media (max-width: 999px) { #tabSal { display: none; } }
 .sal-wrap { padding-bottom: 22px; } #viewSal { grid-template-columns: minmax(0, 1fr) !important; } #viewSal > .block { grid-column: 1 / -1 !important; max-width: none; width: 100%; }
 @media (max-width: 999px) { .hm-tools:has(> :nth-child(7)) { grid-template-columns: repeat(4, 1fr) !important; } }
+/* painel do salário */
+.sd-grid { display: grid; gap: 12px; }
+.sd-empty, .sd-hero, .sd-k, .sd-chart, .sd-hist { background: var(--sheet); border: 1px solid var(--rule); border-radius: 22px; padding: 18px; }
+.sd-empty b { font-size: var(--fs-md); } .sd-empty p { margin: 6px 0 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.5; }
+.sd-hero { position: relative; overflow: hidden; display: grid; gap: 6px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%), var(--sheet); }
+.sd-lb { font-size: var(--fs-xs); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+.sd-v { font-size: clamp(2rem, 7vw, 2.75rem); letter-spacing: -.03em; line-height: 1.05; }
+.sd-when { font-size: var(--fs-sm); color: var(--muted); } .sd-when b { color: var(--ink); }
+.sd-prog { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; margin: 6px 0 2px; }
+.sd-prog i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width .6s var(--ease); }
+.sd-foot { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: var(--fs-xs); color: var(--muted); } .sd-foot b { color: var(--ink); font-weight: 600; }
+.sd-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sd-k { display: grid; gap: 4px; align-content: start; padding: 14px 16px; } .sd-k > span { font-size: var(--fs-xs); color: var(--muted); font-weight: 600; }
+.sd-k > b { font-size: 1.25rem; letter-spacing: -.02em; } .sd-k > b small { font-size: var(--fs-xs); color: var(--muted); font-weight: 500; } .sd-k > small { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.sd-ch { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; } .sd-ch > div { display: grid; gap: 2px; } .sd-ch small { font-size: var(--fs-xs); color: var(--muted); } .sd-ch > b { font-size: var(--fs-md); }
+.sd-lg { display: flex; gap: 14px; margin: 12px 0 4px; font-size: var(--fs-xs); color: var(--muted); } .sd-lg span { display: inline-flex; align-items: center; gap: 6px; }
+.sd-lg i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
+.sd-lg i.ex, .sd-st i.ex { background: repeating-linear-gradient(135deg, var(--accent-2) 0 3px, color-mix(in srgb, var(--accent-2) 55%, transparent) 3px 6px); }
+.sd-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; height: 170px; align-items: end; padding-top: 18px; border-bottom: 1px solid var(--rule); }
+.sd-col { position: relative; height: 100%; display: grid; grid-template-rows: 1fr; outline: none; cursor: default; }
+.sd-st { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; height: 100%; }
+.sd-st i { display: block; width: 100%; max-width: 30px; margin: 0 auto; border-radius: 4px; background: var(--accent); min-height: 2px; transition: opacity .15s; }
+.sd-st i + i { border-radius: 2px 2px 4px 4px; } .sd-st i.ex { border-radius: 4px 4px 2px 2px; }
+@media (hover: hover) { .sd-bars:hover .sd-col:not(:hover) .sd-st i { opacity: .45; } }
+.sd-st em { font-style: normal; font-size: 10px; color: var(--muted); white-space: nowrap; text-align: center; margin: 0 -8px 2px; }
+.sd-col > span { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; font-size: 10.5px; color: var(--muted); text-transform: capitalize; }
+.sd-col[data-tip]:hover::after, .sd-col[data-tip]:focus::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 3; width: max-content; max-width: 220px; padding: 7px 10px; border-radius: 10px; background: var(--ink); color: var(--sheet); font-size: 11.5px; line-height: 1.35; white-space: normal; pointer-events: none; box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
+.sd-col:first-child:hover::after, .sd-col:first-child:focus::after { left: 0; transform: none; } .sd-col:last-child:hover::after, .sd-col:last-child:focus::after { left: auto; right: 0; transform: none; }
+.sd-tip { margin: 30px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--muted); } .sd-tip b { color: var(--ink); }
+.sd-tb { display: grid; margin-top: 10px; } .sd-tr { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--rule); font-size: var(--fs-sm); }
+.sd-tr > :not(:first-child) { text-align: right; white-space: nowrap; } @media (max-width: 520px) { .sd-tr { grid-template-columns: 1fr auto auto auto; font-size: var(--fs-xs); } } .sd-tr.th { font-size: var(--fs-xs); color: var(--muted); border-top: 0; padding-top: 0; } .sd-tr span small { display: block; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sd-tr .neg { color: var(--out); }
+@media (min-width: 1000px) {
+  .sd-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } .sd-chart, .sd-hist { grid-column: 1 / -1; }
+  .sd-hero { padding: 24px 26px; align-content: center; } .sd-kpis { align-content: stretch; } .sd-bars { height: 200px; gap: 10px; } .sd-col > span, .sd-st em { font-size: 11.5px; }
+}
 </style>
 </head>
 <body>
@@ -2549,6 +2584,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   </div>
 
   <div id="viewSal" class="stack sal-view" hidden>
+    <div id="salDash" class="sd"></div>
     <section class="block sal-wrap" aria-labelledby="hSal">
       <div class="block-head"><h2 id="hSal">Salário líquido CLT</h2><span class="hint">INSS e IR 2026</span></div>
       <div id="salHost"></div>
@@ -3098,7 +3134,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     $("title").innerHTML = state.view === "home" ? homeHello() : state.view === "year" ? "12 meses" : state.view === "arch" ? "Anos" : state.view === "sal" ? "Salário" : state.view === "partner" ? esc(P()) : state.view === "plan" ? "Planejar" : `<button type="button" class="mp-open" id="mpOpen" aria-haspopup="dialog" aria-label="Escolher o mês">${monthOnly(v.N).replace(/^./, c => c.toUpperCase())}<svg class="mp-car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="yr">${v.N.slice(0, 4)}</span></button>`;
     if (state.view === "year") { renderYear(); renderEnds(); }
     if (state.view === "arch") renderArch();
-    if (state.view === "sal") { cltPrefill(); renderClt(); }
+    if (state.view === "sal") { cltPrefill(); renderClt(); renderSalDash(); }
     if (state.view === "home") renderHome();
     requestAnimationFrame(band);
     if (state.view === "plan") { if ($("plMonths").value === "" || $("plPct").value === "") { const c = planCfg(); $("plPct").value = c.pct; $("plMonths").value = c.months; $("plDay").value = c.day ? toInput(c.day) : ""; } renderDiag(); renderLimits(); renderMyPlans(); if (plan.last) runPlan(false); }
@@ -4301,8 +4337,8 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       <div class="fer-keep"><b>No ano</b><p>Aumento bruto de <b>${cltP(b2 / b - 1)}</b>, mas o líquido sobe <b>${cltP(B.net / A.net - 1)}</b> porque o INSS e o IR também sobem. No ano, com o 13º, entram cerca de <b class="num">${cltR(dm * 12 + (t2.net - t1.net) + (terco2 - terco))}</b> a mais${dm < 0 ? " (menos)" : ""}.</p></div>`;
   }
   // ---------- calendário dos próximos 12 meses ----------
-  function renderCal() {
-    const b = cltNum("cltB"); if (!(b > 0)) { $("calOut").innerHTML = `<p class="hint">Informe o salário bruto.</p>`; return; }
+  function calData() {
+    const b = cltNum("cltB"); if (!(b > 0)) return null;
     const N = cltCalc(b, cDep(), cltNum("cltO"), cltNum("cltDed")), t0 = today0(), ev = [], F = form.ferCalc && $("ferIni").value ? form.ferCalc : null;
     for (let k = 0; k < 12; k++) {
       const ym = shiftMonth(ymOf(t0), k), d = lastBizDay(ym); if (d < t0) continue;
@@ -4314,7 +4350,11 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const end = new Date(t0); end.setMonth(end.getMonth() + 12);
     const list = ev.filter(e => e.d <= end).sort((a, b2) => a.d - b2.d), by = [];
     list.forEach(e => { const m = cMm(e.d); let g = by.find(x => x.m === m); if (!g) by.push(g = { m, it: [] }); g.it.push(e); });
-    form.cCal = list;
+    return { N, list, by };
+  }
+  function renderCal() {
+    const C = calData(); if (!C) { $("calOut").innerHTML = `<p class="hint">Informe o salário bruto.</p>`; return; }
+    const { list, by } = C; form.cCal = list;
     $("calOut").innerHTML = by.map(g => { const tot = g.it.reduce((a, e) => a + e.v, 0), extra = g.it.filter(e => e.x).reduce((a, e) => a + e.v, 0);
       return `<div class="fer-bk"><div class="fer-bh"><b>Dinheiro de ${monthOnly(g.m)}</b><span class="num">${cltR(tot)}</span></div>
         ${g.it.map(e => `<div class="fer-bi${e.x ? " ex" : ""}"><span>${cDd(e.d)} · ${e.t}${e.sub ? ` <small>(${e.sub})</small>` : ""}</span><span class="cal-r"><span class="num">${cltR(e.v)}</span>${e.x ? `<button type="button" class="linkbtn" data-cal="${list.indexOf(e)}">Lançar</button>` : ""}</span></div>`).join("")}
@@ -4361,6 +4401,41 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     $("irR").value = toInput(Math.round(R * 100)); $("irInss").value = toInput(Math.round(inss * 100)); $("irRet").value = toInput(Math.round(ret * 100)); $("irDep").value = $("cltDep").value;
     renderIr(); $("irOut").insertAdjacentHTML("afterbegin", `<p class="hint">${note}</p>`);
   });
+  // ---------- painel da aba Salário (só leitura: usa a calculadora e os salários detalhados; não muda nenhuma conta) ----------
+  const WD = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  function renderSalDash() {
+    const host = $("salDash"), C = calData();
+    if (!C) { host.innerHTML = `<div class="sd-empty"><b>Seu painel do salário</b><p>Digite o salário bruto abaixo, ou lance uma entrada com o holerite, para ver o próximo pagamento, os descontos e o que entra nos próximos 12 meses.</p></div>`; return; }
+    const { N, list, by } = C, t0 = today0(), b = cltNum("cltB");
+    const sal = list.filter(e => !e.x), nx = sal[0], nxEx = list.find(e => e.x), days = nx ? Math.round((nx.d - t0) / 864e5) : 0;
+    const prev = lastBizDay(shiftMonth(ymOf(nx ? nx.d : t0), -1)), span = Math.max(1, (nx.d - prev) / 864e5), pct = Math.max(0, Math.min(100, (1 - days / span) * 100));
+    // salários detalhados lançados no app (holerites), do mais novo para o mais antigo
+    const det = []; for (const m of Object.keys(state.months || {})) for (const i of state.months[m]) if (i.kind === "in" && i.gross > 0) det.push({ i, d: itemDate(i, m) });
+    det.sort((a, c) => c.d - a.d);
+    const Y = t0.getFullYear(), yr = det.filter(x => x.d.getFullYear() === Y), fgY = Math.round(yr.reduce((a, x) => a + provOf(x.i).filter(p => !/abono|plr/i.test(p.n)).reduce((t, p) => t + p.v, 0), 0) * .08);
+    const disc = N.inss + N.ir, kpi = (t, v, sub) => `<div class="sd-k"><span>${t}</span><b class="num">${v}</b><small>${sub}</small></div>`;
+    // gráfico: dinheiro de cada mês, salário + extras
+    const mx = Math.max(...by.map(g => g.it.reduce((a, e) => a + e.v, 0))), tot12 = by.reduce((a, g) => a + g.it.reduce((t, e) => t + e.v, 0), 0);
+    const bars = by.map(g => { const s1 = g.it.filter(e => !e.x).reduce((a, e) => a + e.v, 0), s2 = g.it.filter(e => e.x).reduce((a, e) => a + e.v, 0), h = (v) => (v / mx * 86).toFixed(2);
+      const tip = `Dinheiro de ${monthOnly(g.m)}: ${cltR(s1 + s2)}${s2 ? ` · ${g.it.filter(e => e.x).map(e => e.t.replace("13º · ", "13º ")).join(" + ")} ${cltR(s2)}` : ""}`;
+      return `<div class="sd-col" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(tip)}"><div class="sd-st">${s2 ? `<em class="num">+${(s2 / 1000).toFixed(1).replace(".", ",")} mil</em><i class="ex" style="height:${h(s2)}%"></i>` : ""}<i style="height:${h(s1)}%"></i></div><span>${monthOnly(g.m).slice(0, 3)}</span></div>`; }).join("");
+    const tots = by.map(g => ({ m: g.m, v: g.it.reduce((a, e) => a + e.v, 0), fer: g.it.some(e => /férias/.test(e.sub || "")) })), lo = tots.reduce((a, x) => x.v < a.v ? x : a), hi = tots.reduce((a, x) => x.v > a.v ? x : a);
+    const tip = lo.v < N.net - 1 ? `<b>Atenção a ${monthOnly(lo.m)}:</b> entram só ${cltR(lo.v)}${lo.fer ? ", porque o salário vem menor depois das férias" : ""}. Guarde ${cltR(N.net - lo.v)} do mês anterior para não apertar.` : hi.v > N.net + 1 ? `<b>${monthOnly(hi.m)[0].toUpperCase() + monthOnly(hi.m).slice(1)} é o mês com mais dinheiro:</b> ${cltR(hi.v)}, ${cltR(hi.v - N.net)} além do salário. Bom momento para reforçar a reserva.` : `Todos os meses entram cerca de ${cltR(N.net)}.`;
+    host.innerHTML = `<div class="sd-grid">
+      <div class="sd-hero"><span class="sd-lb">Próximo salário</span>
+        <b class="num sd-v">${cltR(nx.v)}</b>
+        <div class="sd-when"><b>${cDd(nx.d)}</b> · ${WD[nx.d.getDay()]} · ${days === 0 ? "cai hoje" : days === 1 ? "falta 1 dia" : `faltam ${days} dias`}</div>
+        <div class="sd-prog" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Caminho até o próximo salário"><i style="width:${pct.toFixed(1)}%"></i></div>
+        <div class="sd-foot"><span class="fer-mm">dinheiro de ${monthOnly(cMm(nx.d))}</span>${nxEx ? `<span>Depois: <b>${nxEx.t}</b> em ${cDd(nxEx.d)}, ${cltR(nxEx.v)}</span>` : ""}</div></div>
+      <div class="sd-kpis">${kpi("Salário bruto", cltR(b), "base do cálculo abaixo")}${kpi("Líquido", cltR(N.net), `${cltP(N.net / b)} do bruto fica com você`)}${kpi("INSS + IR por mês", cltR(disc), `${cltP(disc / b)} do bruto · ${cltR(disc * 12)} no ano`)}${kpi("FGTS", cltR(b * .08) + "<small> /mês</small>", fgY ? `${cltR(fgY / 100)} em ${Y}, pelos holerites lançados` : "depositado pela empresa, fora do salário")}</div>
+      <div class="sd-chart"><div class="sd-ch"><div><b>O que entra nos próximos 12 meses</b><small>Agrupado pelo mês em que o dinheiro é usado</small></div><b class="num">${cltR(tot12)}</b></div>
+        <div class="sd-lg"><span><i></i>Salário</span>${list.some(e => e.x) ? `<span><i class="ex"></i>Extras (13º, férias)</span>` : ""}</div>
+        <div class="sd-bars">${bars}</div><p class="sd-tip">${tip}</p></div>
+      ${det.length ? `<div class="sd-hist"><div class="sd-ch"><div><b>Holerites lançados</b><small>Os últimos salários detalhados no app</small></div></div>
+        <div class="sd-tb"><div class="sd-tr th"><span>Pagamento</span><span>Bruto</span><span>Descontos</span><span>Líquido</span></div>
+        ${det.slice(0, 6).map(({ i, d }) => { const dd = (i.ded || []).reduce((a, x) => a + x.v, 0); return `<div class="sd-tr"><span>${cDd(d)}/${String(d.getFullYear()).slice(2)}<small>${esc(i.desc || "Salário")}</small></span><span class="num">${fmt(i.gross)}</span><span class="num neg">− ${fmt(dd)}</span><b class="num">${fmt(i.amount)}</b></div>`; }).join("")}</div></div>` : ""}
+    </div>`;
+  }
   // ---------- liga as seções ----------
   const cltSecs = { d13Box: render13, aumBox: renderAum, calBox: renderCal, irBox: renderIr };
   Object.entries(cltSecs).forEach(([id, fn]) => {
@@ -4369,7 +4444,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       if (id === "d13Box" && !$("d13Y").value) $("d13Y").value = today0().getFullYear();
       fn(); });
   });
-  const cltRefresh = () => Object.entries(cltSecs).forEach(([id, fn]) => { if ($(id).open && id !== "irBox") fn(); });
+  const cltRefresh = () => { Object.entries(cltSecs).forEach(([id, fn]) => { if ($(id).open && id !== "irBox") fn(); }); if (state.view === "sal") renderSalDash(); };
   function cltPrefill() {
     if ($("cltB").value) return;
     const last = allItems().filter(i => i.kind === "in" && i.gross > 0).pop();

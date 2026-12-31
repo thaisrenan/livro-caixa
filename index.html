@@ -2214,7 +2214,6 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 /* seções extras da calculadora CLT */
 .clt-x { margin-top: 12px; }
 .clt-in4 .clt-ck { align-self: center; }
-.he-2 input { text-align: center; } .he-2 b { padding: 0 2px; }
 .cal-r { display: inline-flex; align-items: baseline; gap: 10px; } .cal-r .linkbtn { font-size: 11.5px; padding: 0; }
 .fer-bi.ex > span:first-child { color: var(--ink); font-weight: 600; } .fer-bi small { font-weight: 400; color: var(--muted); }
 .clt-tr.aum { grid-template-columns: 1.2fr 1fr 1fr 1fr; cursor: default; }
@@ -2233,7 +2232,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 @media (min-width: 900px) {
   #cltPane .clt-fer.clt-x { grid-area: auto; grid-column: 1 / -1; padding: 0 22px 18px; } #cltPane .clt-x:not([open]) { padding-bottom: 0; }
   .clt-in4, .clt-fer.clt-x > .clt-in { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
-  #d13Out, #heOut, #aumOut { max-width: 760px; }
+  #d13Out, #aumOut { max-width: 760px; }
   #calOut { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; align-items: start; } #calOut > .hint { grid-column: 1 / -1; }
   .ir-how { columns: 2; column-gap: 28px; } .ir-how p, .ir-how ul { break-inside: avoid; }
   #irOut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 24px; align-items: start; } #irOut > .ir-res { grid-row: span 2; } #irOut > .hint, #irOut > p { grid-column: 1 / -1; }
@@ -2724,18 +2723,6 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
         </div>
         <p class="hint">Usa o salário bruto informado acima (com a média de horas extras, se tiver).</p>
         <div id="d13Out"></div>
-      </details>
-      <details class="clt-fer clt-x" id="heBox"><summary><span>Horas extras</span><small>Valor, DSR e quanto entra no salário</small></summary>
-        <div class="clt-in clt-in4">
-          <label class="clt-f"><span>Salário base</span><span class="gr-in"><b>R$</b><input id="heBase" inputmode="decimal" placeholder="0,00"></span><small>Sem horas extras e adicionais</small></label>
-          <label class="clt-f"><span>Horas por mês (jornada)</span><span class="gr-in"><input id="heJor" inputmode="numeric" value="220"></span><small>40h por semana: 200 · 44h: 220</small></label>
-          <label class="clt-f"><span>Mês das horas</span><span class="gr-in"><input id="heMes" type="month"></span></label>
-          <label class="clt-f"><span>Dias úteis · domingos e feriados</span><span class="gr-in he-2"><input id="heU" inputmode="numeric" aria-label="Dias úteis"><b>·</b><input id="heDsr" inputmode="numeric" aria-label="Domingos e feriados"></span><small>Vem do mês; ajuste se tiver feriado local</small></label>
-          <label class="clt-f"><span>Horas a 50%</span><span class="gr-in"><input id="he50" placeholder="0:00" inputmode="decimal"></span></label>
-          <label class="clt-f"><span>Horas a 60%</span><span class="gr-in"><input id="he60" placeholder="0:00" inputmode="decimal"></span></label>
-          <label class="clt-f"><span>Horas a 100%</span><span class="gr-in"><input id="he100" placeholder="0:00" inputmode="decimal"></span></label>
-        </div>
-        <div id="heOut"></div>
       </details>
       <details class="clt-fer clt-x" id="aumBox"><summary><span>Simular aumento</span><small>Quanto muda no líquido</small></summary>
         <div class="clt-in">
@@ -4260,7 +4247,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       ded: [{ n: "INSS", v: c(F.F.inss) }, { n: "IRRF", v: c(F.F.ir) }].filter(x => x.v > 0) });
     syncForm(); $("fGrossHint").textContent = "Valores da calculadora de férias. Confira com o recibo de férias antes de salvar.";
   });
-  // ---------- feriados nacionais (para o DSR) e dia útil anterior (13º) ----------
+  // ---------- feriados nacionais e dia útil anterior (13º) ----------
   function natHol(y) {
     const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
     const em = Math.floor((h + l - 7 * m + 114) / 31), ed = ((h + l - 7 * m + 114) % 31) + 1, gf = new Date(y, em - 1, ed - 2);
@@ -4304,26 +4291,6 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     if (k.dataset.c13 === "1") cltLaunch("13º salário (1ª parcela)", T.d1, [{ n: "1ª parcela do 13º", v: T.p1 }], [], "1ª parcela do 13º, sem descontos. Confira antes de salvar.");
     else cltLaunch("13º salário (2ª parcela)", T.d2, [{ n: "13º salário", v: T.bruto - T.p1 }], [{ n: "INSS do 13º", v: T.inss }, { n: "IR do 13º", v: T.ir }], "2ª parcela do 13º (bruto menos a 1ª parcela). Confira antes de salvar.");
   });
-  // ---------- horas extras: valor-hora = salário base ÷ jornada; DSR = horas extras ÷ dias úteis × domingos e feriados ----------
-  const hrs = (t) => { t = String(t || "").trim(); if (!t) return 0; const m = /^(\d+):(\d{1,2})$/.exec(t); return m ? +m[1] + +m[2] / 60 : parseFloat(t.replace(",", ".")) || 0; };
-  function heDays() {
-    const v = $("heMes").value; if (!/^\d{4}-\d{2}$/.test(v)) return;
-    const y = +v.slice(0, 4), m = +v.slice(5) - 1, n = new Date(y, m + 1, 0).getDate(); let dsr = 0;
-    for (let k = 1; k <= n; k++) { const d = new Date(y, m, k); if (d.getDay() === 0 || isHol(d)) dsr++; }
-    $("heU").value = n - dsr; $("heDsr").value = dsr;
-  }
-  function renderHe() {
-    const base = cltNum("heBase"), jor = parseFloat($("heJor").value.replace(",", ".")) || 0, u = parseInt($("heU").value, 10) || 0, ds = parseInt($("heDsr").value, 10) || 0;
-    if (!(base > 0) || !(jor > 0)) { $("heOut").innerHTML = `<p class="hint">Informe o salário base e a jornada.</p>`; return; }
-    try { localStorage.setItem("lc:heJor", JSON.stringify($("heJor").value)); } catch (e) {}
-    const vh = base / jor, rows = [[50, hrs($("he50").value)], [60, hrs($("he60").value)], [100, hrs($("he100").value)]].filter(r => r[1] > 0).map(([p, h]) => ({ p, h, v: cltR2(vh * (1 + p / 100) * h) }));
-    const he = rows.reduce((a, r) => a + r.v, 0), dsr = u ? cltR2(he / u * ds) : 0, tot = he + dsr;
-    const b = cltNum("cltB") || base, A = cltCalc(b, cDep()), B = cltCalc(b + tot, cDep()), hh = (h) => `${Math.floor(h)}:${pad(Math.round((h % 1) * 60))}`;
-    $("heOut").innerHTML = `<div class="clt-sum">${cLn("Valor da hora normal", cltR(vh), "", `${cltR(base)} ÷ ${jor} horas`)}
-      ${rows.map(r => cLn(`${hh(r.h)} h a ${r.p}%`, cltR(r.v), "", `hora extra = ${cltR(vh * (1 + r.p / 100))}`)).join("")}
-      ${tot ? cLn("DSR das horas extras", cltR(dsr), "", `${cltR(he)} ÷ ${u} dias úteis × ${ds} domingos e feriados`) + cLn("Horas extras + DSR (bruto)", cltR(tot), "tot") : ""}</div>
-      ${tot ? `<div class="fer-keep"><b>No salário</b><p>Com essas horas, o líquido vai de <b class="num">${cltR(A.net)}</b> para <b class="num">${cltR(B.net)}</b>: entram <b class="num">${cltR(B.net - A.net)}</b> a mais, já com INSS e IR.</p></div>` : `<p class="hint">Digite as horas, por exemplo 2:34 ou 2,5.</p>`}`;
-  }
   // ---------- simular aumento ----------
   function renderAum() {
     const b = cltNum("cltB"), p = parseFloat($("aumP").value.replace(",", ".")) || 0, nv = cltNum("aumV"), b2 = nv > 0 ? nv : b * (1 + p / 100);
@@ -4395,13 +4362,11 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     renderIr(); $("irOut").insertAdjacentHTML("afterbegin", `<p class="hint">${note}</p>`);
   });
   // ---------- liga as seções ----------
-  const cltSecs = { d13Box: render13, heBox: renderHe, aumBox: renderAum, calBox: renderCal, irBox: renderIr };
+  const cltSecs = { d13Box: render13, aumBox: renderAum, calBox: renderCal, irBox: renderIr };
   Object.entries(cltSecs).forEach(([id, fn]) => {
-    const box = $(id); box.addEventListener("input", (e) => { if (!e.target.closest("[id$='Out']")) { if (e.target.id === "heMes") heDays(); fn(); } });
+    const box = $(id); box.addEventListener("input", (e) => { if (!e.target.closest("[id$='Out']")) fn(); });
     box.addEventListener("toggle", () => { if (!box.open) return;
       if (id === "d13Box" && !$("d13Y").value) $("d13Y").value = today0().getFullYear();
-      if (id === "heBox") { if (!$("heMes").value) { $("heMes").value = ymOf(today0()); heDays(); } try { const j = JSON.parse(localStorage.getItem("lc:heJor")); if (j) $("heJor").value = j; } catch (er) {}
-        if (!$("heBase").value) { const last = allItems().filter(i => i.kind === "in" && i.prov && i.prov.length).pop(), pb = last && last.prov.find(x => /base|normais|salário/i.test(x.n)); if (pb) $("heBase").value = toInput(pb.v); } }
       fn(); });
   });
   const cltRefresh = () => Object.entries(cltSecs).forEach(([id, fn]) => { if ($(id).open && id !== "irBox") fn(); });

@@ -3013,7 +3013,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 
   // ---------- a conta de um mês ----------
   // o mês N é vivido com o salário de M = N − 1: nesse dia saem as faturas de M, as contas de M e as contas de N pagas adiantado
-  // saldo negativo passa para o mês seguinte: a partir do mês que acabou de fechar, o que ficou no vermelho sai do próximo salário
+  // saldo negativo NÃO passa para o mês seguinte: só aparece lá como aviso (prevNeg). A sobra positiva passa depois que o mês fecha
   const baseCache = new Map();
   // salário que paga uma dívida anotada: o primeiro que cai pelo menos 7 dias depois da data (como o fechamento do cartão:
   // até 23/11 sai no salário de 30/11; de 24/11 em diante, no de dezembro). Dá para trocar em cada dívida (payOn = mês em que cai esse salário)
@@ -3027,15 +3027,17 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   function monthView(N) {
     if (!baseCache.has(N)) baseCache.set(N, baseMonth(N));
     const v = { ...baseCache.get(N) }, cur = shiftMonth(salaryMonthOf(today0()), 1), from = shiftMonth(cur, -1);
-    let c = 0, cm = null;
+    let c = 0, cm = null, pl = 0;
     // o que falta passa sempre para o mês seguinte; o que sobra só passa depois que o mês virou (mês já encerrado)
     for (let k = CARRY_FROM < from ? CARRY_FROM : from; k < N; k = shiftMonth(k, 1)) {
       if (!baseCache.has(k)) baseCache.set(k, baseMonth(k));
       // mês sem salário lançado é dado incompleto, não saldo negativo de verdade: não passa adiante
-      const bk = baseCache.get(k); if (!bk.income.length) { c = 0; continue; }
-      const l = bk.left + c; c = k < cur && k >= CARRY_FROM ? l : Math.min(0, l); cm = c ? k : null;
+      const bk = baseCache.get(k); if (!bk.income.length) { c = 0; pl = 0; continue; }
+      // o que ficou negativo não é descontado do mês seguinte: só aparece como aviso (prevNeg)
+      const l = bk.left + c; pl = l; c = k < cur && k >= CARRY_FROM ? Math.max(0, l) : 0; cm = c ? k : null;
     }
     v.carry = c; v.carryFrom = cm; v.left += c;
+    v.prevNeg = pl < 0 ? pl : 0; v.prevNegFrom = shiftMonth(N, -1);
     return v;
   }
   function baseMonth(N) {
@@ -3116,10 +3118,10 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const curN = shiftMonth(salaryMonthOf(t0), 1), nxN = shiftMonth(v.N, 1), showNx = v.N === curN;
     $("nextNote").hidden = !showNx;
     if (showNx) {
-      const w = monthView(nxN), own = w.left - (w.carry || 0), start = own + v.left, nm = (m) => monthOnly(m).replace(/^./, c => c.toUpperCase());
+      const w = monthView(nxN), own = w.left - (w.carry || 0), start = own + Math.max(0, v.left), nm = (m) => monthOnly(m).replace(/^./, c => c.toUpperCase());
       $("nextNote").dataset.m = nxN;
       $("nextNote").innerHTML = `<span class="nn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="nn-tx"><small>Se ${esc(monthOnly(v.N))} fechar com a sobra de agora</small><b>${esc(nm(nxN))} começa com <span class="num${start < 0 ? " neg" : ""}">${fmt(start)}</span></b>
-        <em>${w.income.length ? `${fmt(v.left)} de ${esc(monthOnly(v.N))} ${own >= 0 ? "+" : "−"} ${fmt(Math.abs(own))} do próprio ${esc(monthOnly(nxN))}` : `${esc(nm(nxN))} ainda sem salário lançado: conta só a sobra de agora`}</em></span><span class="en-go">›</span>`;
+        <em>${w.income.length ? (v.left < 0 ? `${fmt(own)} do próprio ${esc(monthOnly(nxN))}; o negativo de ${esc(monthOnly(v.N))} não é descontado` : `${fmt(v.left)} de ${esc(monthOnly(v.N))} ${own >= 0 ? "+" : "−"} ${fmt(Math.abs(own))} do próprio ${esc(monthOnly(nxN))}`) : `${esc(nm(nxN))} ainda sem salário lançado: conta só a sobra de agora`}</em></span><span class="en-go">›</span>`;
     }
     const pool = Math.max(1, v.left + v.mySpent);
     const used = Math.min(100, Math.max(0, v.left < 0 ? 100 : v.mySpent / pool * 100));
@@ -3128,7 +3130,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     $("heroPct").innerHTML = future ? `<small>ainda não começou</small>` : v.left < 0 ? `!<small>passou</small>` : `${Math.round(used)}%<small>gasto</small>`;
     // por semana; na última semana antes do salário, o valor da semana é a própria sobra (nunca passa dela)
     const wk = daysLeft >= 7 ? ` · ${fmt(Math.floor(v.left / daysLeft * 7))} por semana` : daysLeft > 1 ? ` · ${fmt(v.left)} nesta última semana` : "";
-    $("heroSub").textContent = (v.carry < 0 ? `Já desconta ${fmt(-v.carry)} que ficou no vermelho em ${monthOnly(v.carryFrom)} · ` : v.carry > 0 ? `Inclui ${fmt(v.carry)} que sobrou de ${monthOnly(v.carryFrom)} · ` : "") + (v.plan ? (v.planToGo ? `Separei ${kfmt(v.planToGo)} para guardar${v.savedPlan ? ` (${kfmt(v.savedPlan)} já guardado)` : ""} · ` : `${kfmt(v.savedPlan)} já guardado · `) : "") + (v.left <= 0 ? "Não sobra para o mês." : living ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}, até o salário de ${ddmm(v.next)}` : future ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}` : "");
+    $("heroSub").textContent = (v.prevNeg < 0 ? `${monthOnly(v.prevNegFrom).replace(/^./, c => c.toUpperCase())} fechou ${fmt(-v.prevNeg)} no vermelho (não descontado aqui) · ` : "") + (v.carry > 0 ? `Inclui ${fmt(v.carry)} que sobrou de ${monthOnly(v.carryFrom)} · ` : "") + (v.plan ? (v.planToGo ? `Separei ${kfmt(v.planToGo)} para guardar${v.savedPlan ? ` (${kfmt(v.savedPlan)} já guardado)` : ""} · ` : `${kfmt(v.savedPlan)} já guardado · `) : "") + (v.left <= 0 ? "Não sobra para o mês." : living ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}, até o salário de ${ddmm(v.next)}` : future ? `${fmt(Math.floor(v.left / daysLeft))} por dia${wk}` : "");
 
     // entra
     // linha com etiqueta de data, divisão e valor inteiro (fatura e débito/PIX)
@@ -3172,7 +3174,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       const chips = [`<span><b>${v.income.length}</b> ${v.income.length === 1 ? "entrada" : "entradas"}</span>`, got ? `<span>recebido <b class="num">${fmt(got)}</b></span>` : "", fut ? `<span>previsto <b class="num">${fmt(fut)}</b></span>` : "", v.carry ? `<span>${v.carry > 0 ? "sobra" : "vermelho"} de ${esc(monthOnly(v.carryFrom))} <b class="num">${v.carry > 0 ? "+" : "−"} ${fmt(Math.abs(v.carry))}</b></span>` : ""].join("");
       h = `<div class="msum in"><div class="ms-top"><div><span>Entra no salário de ${ddmm(v.payday)}</span><b class="num">${fmt(v.totIn)}</b></div><span class="ms-ic">${ico("work")}</span></div><div class="ms-chips">${chips}</div></div><div class="mlist">${h}</div>`;
     }
-    if (v.carry < 0) h += `<div class="line nocheck carry"><div><div class="name">Saldo negativo de ${monthOnly(v.carryFrom)}</div><div class="meta">o que faltou no mês passado sai deste salário</div></div><span class="val num" style="color:var(--out)">− ${fmt(-v.carry)}</span></div>`;
+    if (v.prevNeg < 0) h += `<div class="line nocheck carry"><div><div class="name">${monthOnly(v.prevNegFrom).replace(/^./, c => c.toUpperCase())} fechou no vermelho</div><div class="meta">só um aviso: não é descontado da sobra deste mês</div></div><span class="val num" style="color:var(--muted)">− ${fmt(-v.prevNeg)}</span></div>`;
     if (v.carry > 0) h += `<div class="line nocheck carry"><div><div class="name">Sobrou de ${monthOnly(v.carryFrom)}</div><div class="meta">o que não foi gasto no mês passado passa para este</div></div><span class="val num" style="color:var(--in)">+ ${fmt(v.carry)}</span></div>`;
     $("listIn").innerHTML = h;
     $("totIn").textContent = fmt(v.totIn);
@@ -7128,7 +7130,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const cw = byCat(w), cp = byCat(pv), top = Object.entries(cw).sort((a, b) => b[1] - a[1])[0];
     const big = cycleOut(w).filter(i => i.kind === "var").sort((a, b) => mine(b) - mine(a))[0];
     const mF = monthOnly(F), mP = monthOnly(shiftMonth(F, -1));
-    const sub = w.left > 0 ? (v.carry > 0 ? `passou para ${monthOnly(N0)}` : "ficou na conta") : w.left < 0 ? `faltou: saiu do salário de ${ddmm(v.payday)}` : "fechou no zero";
+    const sub = w.left > 0 ? (v.carry > 0 ? `passou para ${monthOnly(N0)}` : "ficou na conta") : w.left < 0 ? `ficou no vermelho; não é descontado de ${monthOnly(N0)}` : "fechou no zero";
     return `<section class="hm-wrap"><div class="wr-h"><span><small>Fechamento do mês</small><b>${mF.replace(/^./, c => c.toUpperCase())} fechou</b></span><button type="button" class="wr-x" data-hgo="wrapok" aria-label="Fechar resumo">×</button></div>
       <div class="wr-big ${w.left < 0 ? "neg" : ""}"><span>${w.left < 0 ? "Faltou" : "Sobrou"}</span><b class="num">${fmt(Math.abs(w.left))}</b><small>${sub}</small></div>
       <div class="wr-k"><div><span>Entrou</span><b class="num">${kfmt(w.totIn)}</b></div><div><span>Gastou</span><b class="num">${kfmt(g)}</b>${dl(pc(g, gp), true)}</div><div><span>Guardou</span><b class="num">${kfmt(w.savedPlan || 0)}</b></div></div>

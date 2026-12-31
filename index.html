@@ -2242,6 +2242,28 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 @media (max-width: 999px) { #tabSal { display: none; } }
 .sal-wrap { padding-bottom: 22px; } #viewSal { grid-template-columns: minmax(0, 1fr) !important; } #viewSal > .block { grid-column: 1 / -1 !important; max-width: none; width: 100%; }
 @media (max-width: 999px) { .hm-tools:has(> :nth-child(7)) { grid-template-columns: repeat(4, 1fr) !important; } }
+/* parcelas: quando acabam */
+.pc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pc-k { display: grid; gap: 3px; align-content: start; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.pc-k > span { font-size: var(--fs-xs); color: var(--muted); font-weight: 600; } .pc-k > b { font-size: 1.125rem; letter-spacing: -.02em; } .pc-k > small { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.pc-chart { margin-top: 14px; } .pc-chart .hint { margin: 28px 0 0; }
+.pc-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; height: 140px; align-items: end; border-bottom: 1px solid var(--rule); padding-top: 14px; }
+.pc-col { position: relative; height: 100%; display: grid; grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr); outline: none; }
+.pc-st { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; width: 100%; }
+.pc-st i { display: block; width: 100%; max-width: 28px; min-height: 2px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--accent) 55%, transparent); transition: opacity .15s; }
+.pc-col.end .pc-st i { background: var(--accent); }
+.pc-st em { font-style: normal; font-size: 9.5px; color: var(--muted); white-space: nowrap; margin-bottom: 3px; }
+.pc-col > span { position: absolute; left: 0; right: 0; bottom: -19px; text-align: center; font-size: 10.5px; color: var(--muted); } .pc-col > span small { font-size: 9px; margin-left: 1px; }
+@media (hover: hover) { .pc-bars:hover .pc-col:not(:hover) .pc-st i { opacity: .45; } }
+.pc-col[data-tip]:hover::after, .pc-col[data-tip]:focus::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 3; width: max-content; max-width: 220px; padding: 7px 10px; border-radius: 10px; background: var(--ink); color: var(--sheet); font-size: 11.5px; line-height: 1.35; pointer-events: none; box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
+.pc-col:nth-child(-n+2):hover::after, .pc-col:nth-child(-n+2):focus::after { left: 0; transform: none; } .pc-col:nth-last-child(-n+2):hover::after, .pc-col:nth-last-child(-n+2):focus::after { left: auto; right: 0; transform: none; }
+.pc-list { display: grid; margin-top: 14px; }
+.pc-it { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--rule); }
+.pc-n { display: grid; gap: 3px; min-width: 0; flex: 1; } .pc-n b { font-size: var(--fs-sm); display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pc-n small, .pc-e small { font-size: var(--fs-xs); color: var(--muted); }
+.pc-bar { display: block; height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; max-width: 260px; margin-top: 3px; } .pc-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.pc-e { display: grid; gap: 2px; text-align: right; white-space: nowrap; } .pc-e b { font-size: var(--fs-sm); }
+@media (max-width: 520px) { .pc-kpis { grid-template-columns: 1fr 1fr; } .pc-kpis .pc-k:first-child { grid-column: 1 / -1; } }
+@media (min-width: 1000px) { #viewPlan .pl-parc { grid-column: 1 / -1; } .pc-bars { height: 170px; gap: 10px; } .pc-st em { font-size: 11px; } .pc-col > span { font-size: 11.5px; } .pc-list { grid-template-columns: 1fr 1fr; column-gap: 32px; } }
 </style>
 </head>
 <body>
@@ -2376,6 +2398,10 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     <section class="block pl-lim" aria-labelledby="hLimits">
       <div class="block-head"><h2 id="hLimits">Limite dos cartões</h2></div>
       <div id="limitsBox"></div>
+    </section>
+    <section class="block pl-parc" aria-labelledby="hParc">
+      <div class="block-head"><h2 id="hParc">Parcelas: quando acabam</h2><span class="hint" id="parcLg"></span></div>
+      <div id="parcBox"></div>
     </section>
   </div>
 
@@ -3101,7 +3127,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     if (state.view === "sal") { cltPrefill(); renderClt(); }
     if (state.view === "home") renderHome();
     requestAnimationFrame(band);
-    if (state.view === "plan") { if ($("plMonths").value === "" || $("plPct").value === "") { const c = planCfg(); $("plPct").value = c.pct; $("plMonths").value = c.months; $("plDay").value = c.day ? toInput(c.day) : ""; } renderDiag(); renderLimits(); renderMyPlans(); if (plan.last) runPlan(false); }
+    if (state.view === "plan") { if ($("plMonths").value === "" || $("plPct").value === "") { const c = planCfg(); $("plPct").value = c.pct; $("plMonths").value = c.months; $("plDay").value = c.day ? toInput(c.day) : ""; } renderDiag(); renderLimits(); renderParc(); renderMyPlans(); if (plan.last) runPlan(false); }
 
     // sobra
     const living = t0 >= v.payday && t0 < v.next, future = t0 < v.payday;
@@ -4496,6 +4522,35 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const pr = JSON.parse(JSON.stringify(profile()));
     pr.cards = pr.cards.map(c => c.id === id ? { ...c, ...patch } : c);
     await store.putSettings({ ...state.settings, profile: pr });
+  }
+  // parcelas que ainda vão ser pagas (só leitura): quanto cada fatura futura já tem preso e quando cada compra termina
+  function renderParc() {
+    const t0 = today0(), mine = (i) => Math.max(0, i.amount - (i.renan || 0)), months = Object.keys(state.months).filter(ym => lastBizDay(ym) >= t0).sort(), buys = new Map(), per = {};
+    for (const ym of months) for (const i of itemsOf(ym)) {
+      const m = /^(\d+)\/(\d+)$/.exec(i.inst || ""); if (!m || !isCard(i) || !(i.kind === "var" || i.kind === "fixed") || i.paid) continue;
+      const v = mine(i); if (!v) continue;
+      const k = i.group || [fold(cleanInstDesc(i.desc)), i.method, +m[2], i.amount].join("|");
+      let b = buys.get(k); if (!b) buys.set(k, b = { desc: cleanInstDesc(i.desc), method: i.method, n: +m[2], k0: +m[1], v, full: i.amount, rows: [] });
+      b.rows.push(ym); b.k0 = Math.min(b.k0, +m[1]); per[ym] = (per[ym] || 0) + v;
+    }
+    const L = [...buys.values()].map(b => ({ ...b, end: b.rows[b.rows.length - 1], left: b.rows.length, tot: b.v * b.rows.length })).sort((a, b) => a.end.localeCompare(b.end) || b.v - a.v);
+    $("parcLg").textContent = L.length ? `${L.length} ${L.length === 1 ? "compra parcelada" : "compras parceladas"}` : "";
+    if (!L.length) { $("parcBox").innerHTML = `<p class="empty">Nenhuma parcela para pagar nas próximas faturas.</p>`; return; }
+    const span = []; for (let ym = months.find(m => per[m]) || months[0], k = 0; k < 12; k++, ym = shiftMonth(ym, 1)) span.push(ym);
+    const mx = Math.max(...span.map(m => per[m] || 0)), mN = (ym) => MES3[+ym.slice(5) - 1], full = (ym) => monthOnly(ym)[0].toUpperCase() + monthOnly(ym).slice(1);
+    const ends = {}; L.forEach(b => { (ends[b.end] = ends[b.end] || []).push(b); });
+    const bars = span.map((ym, x) => { const v = per[ym] || 0, e = ends[ym] || [], drop = e.reduce((a, b) => a + b.v, 0);
+      const tip = `${full(ym)}: ${fmt(v)} em parcelas${e.length ? ` · última de ${e.map(b => b.desc).join(", ")}` : ""}`;
+      return `<div class="pc-col${e.length ? " end" : ""}" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(tip)}"><div class="pc-st">${v && v !== (per[span[x - 1]] || 0) ? `<em class="num">${v >= 100000 ? (v / 100000).toFixed(1).replace(".", ",") + " mil" : kfmt(v).replace(/R\$\s?/, "")}</em>` : ""}<i style="height:${(v / mx * 84).toFixed(2)}%"></i></div><span>${mN(ym)}${ym.slice(0, 4) !== span[0].slice(0, 4) && mN(ym) === "jan" ? `<small>${ym.slice(2, 4)}</small>` : ""}</span></div>`; }).join("");
+    // próximo alívio e quando zera
+    const nxEnd = Object.keys(ends).sort()[0], after = shiftMonth(nxEnd, 1), drop = ends[nxEnd].reduce((a, b) => a + b.v, 0), last = L.reduce((a, b) => b.end > a ? b.end : a, "");
+    const tot = L.reduce((a, b) => a + b.tot, 0), now = per[span[0]] || 0;
+    const kp = (t, v, sub) => `<div class="pc-k"><span>${t}</span><b class="num">${v}</b><small>${sub}</small></div>`;
+    $("parcBox").innerHTML = `<div class="pc-kpis">${kp(`Na fatura de ${monthOnly(span[0])}`, fmt(now), "só em parcelas, a sua parte")}${kp("Próximo alívio", `− ${fmt(drop)}`, `a partir de ${monthOnly(after)}, quando acaba${ends[nxEnd].length > 1 ? "m" : ""} ${ends[nxEnd].length === 1 ? esc(ends[nxEnd][0].desc) : ends[nxEnd].length + " compras"}`)}${kp("Livre de parcelas", full(shiftMonth(last, 1)), `ainda faltam ${fmt(tot)} no total`)}</div>
+      <div class="pc-chart"><div class="pc-bars">${bars}</div><p class="hint">Quanto das faturas de cada mês já está preso em parcelas. A barra marcada é o último mês de alguma compra.</p></div>
+      <div class="pc-list">${L.map(b => { const k = b.n - b.left + 1, pg = Math.max(0, k - 1);
+        return `<div class="pc-it"><div class="pc-n"><b>${badge(b.method)}${esc(b.desc)}</b><small>${fmt(b.v)} por mês${b.full !== b.v ? ` (sua parte de ${fmt(b.full)})` : ""} · faltam ${b.left} de ${b.n}</small><span class="pc-bar" aria-hidden="true"><i style="width:${(pg / b.n * 100).toFixed(1)}%"></i></span></div>
+          <div class="pc-e"><b>${b.left === 1 ? "última agora" : "até " + mN(b.end) + "/" + b.end.slice(2, 4)}</b><small class="num">${fmt(b.tot)} a pagar</small></div></div>`; }).join("")}</div>`;
   }
   function renderLimits() {
     $("limitsBox").innerHTML = limitCards().map(c => {

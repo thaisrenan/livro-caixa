@@ -2233,7 +2233,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 @media (min-width: 900px) {
   #cltPane .clt-fer.clt-x { grid-area: auto; grid-column: 1 / -1; padding: 0 22px 18px; } #cltPane .clt-x:not([open]) { padding-bottom: 0; }
   .clt-in4, .clt-fer.clt-x > .clt-in { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
-  #d13Out, #plrOut, #heOut, #aumOut { max-width: 760px; }
+  #d13Out, #heOut, #aumOut { max-width: 760px; }
   #calOut { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; align-items: start; } #calOut > .hint { grid-column: 1 / -1; }
   .ir-how { columns: 2; column-gap: 28px; } .ir-how p, .ir-how ul { break-inside: avoid; }
   #irOut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 24px; align-items: start; } #irOut > .ir-res { grid-row: span 2; } #irOut > .hint, #irOut > p { grid-column: 1 / -1; }
@@ -2725,16 +2725,6 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
         <p class="hint">Usa o salário bruto informado acima (com a média de horas extras, se tiver).</p>
         <div id="d13Out"></div>
       </details>
-      <details class="clt-fer clt-x" id="plrBox"><summary><span>PLR</span><small>IR com tabela própria e sem INSS</small></summary>
-        <div class="clt-in clt-in4">
-          <label class="clt-f"><span>Valor da PLR</span><span class="gr-in"><b>R$</b><input id="plrV" inputmode="decimal" placeholder="0,00"></span></label>
-          <label class="clt-f"><span>Data do pagamento</span><span class="gr-in"><input id="plrD" type="date"></span></label>
-          <label class="clt-f"><span>PLR já recebida neste ano</span><span class="gr-in"><b>R$</b><input id="plrJa" inputmode="decimal" placeholder="0,00"></span><small>As PLRs do mesmo ano são somadas</small></label>
-          <label class="clt-f"><span>IR já descontado dela</span><span class="gr-in"><b>R$</b><input id="plrJaIr" inputmode="decimal" placeholder="0,00"></span></label>
-        </div>
-        <p class="hint">Bônus ou gratificação que não é PLR entra como salário: some no salário bruto acima.</p>
-        <div id="plrOut"></div>
-      </details>
       <details class="clt-fer clt-x" id="heBox"><summary><span>Horas extras</span><small>Valor, DSR e quanto entra no salário</small></summary>
         <div class="clt-in clt-in4">
           <label class="clt-f"><span>Salário base</span><span class="gr-in"><b>R$</b><input id="heBase" inputmode="decimal" placeholder="0,00"></span><small>Sem horas extras e adicionais</small></label>
@@ -2755,7 +2745,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
         <div id="aumOut"></div>
       </details>
       <details class="clt-fer clt-x" id="calBox"><summary><span>Calendário de recebimentos</span><small>Próximos 12 meses, com o mês de cada dinheiro</small></summary>
-        <p class="hint">Junta os salários, o 13º e, se preenchidos acima, as férias e a PLR. Nada é lançado sozinho: use o botão de cada item.</p>
+        <p class="hint">Junta os salários, o 13º e, se preenchidas acima, as férias. Nada é lançado sozinho: use o botão de cada item.</p>
         <div id="calOut"></div>
       </details>
       <details class="clt-fer clt-x" id="irBox"><summary><span>IR anual (declaração)</span><small>Vai restituir ou pagar?</small></summary>
@@ -2764,13 +2754,13 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
           <p><b>O que diminui o imposto.</b> Vale um dos dois modelos, e o app escolhe o melhor:</p>
           <ul><li><b>Simplificado:</b> desconto automático de 20% do que você ganhou. Não precisa de comprovante.</li>
           <li><b>Completo:</b> soma os gastos que a lei aceita: INSS pago, dependentes, saúde (médico, dentista, plano, exames, sem limite), educação (escola e faculdade, até R$ 3.561,50 por pessoa), previdência PGBL (até 12% da renda) e pensão judicial. Compensa quando esses gastos passam de 20% da renda.</li></ul>
-          <p><b>Não entram:</b> 13º e PLR (já são tributados à parte), remédio de farmácia, academia, curso livre, cursinho e material escolar.</p>
+          <p><b>Não entram:</b> 13º (já é tributado à parte), remédio de farmácia, academia, curso livre, cursinho e material escolar.</p>
           <p><b>Novidade de 2026:</b> quem ganhou até R$ 60 mil no ano não paga IR. Até R$ 88,2 mil, paga menos.</p>
         </div>
         <div class="clt-in clt-in4">
-          <label class="clt-f"><span>Salários tributáveis no ano</span><span class="gr-in"><b>R$</b><input id="irR" inputmode="decimal" placeholder="0,00"></span><small>Sem 13º e PLR (está no informe de rendimentos)</small></label>
+          <label class="clt-f"><span>Salários tributáveis no ano</span><span class="gr-in"><b>R$</b><input id="irR" inputmode="decimal" placeholder="0,00"></span><small>Sem o 13º (está no informe de rendimentos)</small></label>
           <label class="clt-f"><span>INSS pago no ano</span><span class="gr-in"><b>R$</b><input id="irInss" inputmode="decimal" placeholder="0,00"></span></label>
-          <label class="clt-f"><span>IR descontado no ano</span><span class="gr-in"><b>R$</b><input id="irRet" inputmode="decimal" placeholder="0,00"></span><small>Sem o IR do 13º e da PLR</small></label>
+          <label class="clt-f"><span>IR descontado no ano</span><span class="gr-in"><b>R$</b><input id="irRet" inputmode="decimal" placeholder="0,00"></span><small>Sem o IR do 13º</small></label>
           <label class="clt-f"><span>Dependentes</span><span class="gr-in"><input id="irDep" inputmode="numeric" placeholder="0"></span></label>
           <label class="clt-f"><span>Saúde</span><span class="gr-in"><b>R$</b><input id="irSau" inputmode="decimal" placeholder="0,00"></span><small>Inclui o que você paga do plano</small></label>
           <label class="clt-f"><span>Educação</span><span class="gr-in"><b>R$</b><input id="irEdu" inputmode="decimal" placeholder="0,00"></span></label>
@@ -4270,7 +4260,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       ded: [{ n: "INSS", v: c(F.F.inss) }, { n: "IRRF", v: c(F.F.ir) }].filter(x => x.v > 0) });
     syncForm(); $("fGrossHint").textContent = "Valores da calculadora de férias. Confira com o recibo de férias antes de salvar.";
   });
-  // ---------- feriados nacionais (para o DSR) e dia útil anterior (13º, PLR) ----------
+  // ---------- feriados nacionais (para o DSR) e dia útil anterior (13º) ----------
   function natHol(y) {
     const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
     const em = Math.floor((h + l - 7 * m + 114) / 31), ed = ((h + l - 7 * m + 114) % 31) + 1, gf = new Date(y, em - 1, ed - 2);
@@ -4314,19 +4304,6 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     if (k.dataset.c13 === "1") cltLaunch("13º salário (1ª parcela)", T.d1, [{ n: "1ª parcela do 13º", v: T.p1 }], [], "1ª parcela do 13º, sem descontos. Confira antes de salvar.");
     else cltLaunch("13º salário (2ª parcela)", T.d2, [{ n: "13º salário", v: T.bruto - T.p1 }], [{ n: "INSS do 13º", v: T.inss }, { n: "IR do 13º", v: T.ir }], "2ª parcela do 13º (bruto menos a 1ª parcela). Confira antes de salvar.");
   });
-  // ---------- PLR: tabela exclusiva anual (as PLRs do mesmo ano somam), sem INSS e sem o redutor ----------
-  const PLR = [[8214.40, 0, 0], [9922.28, .075, 616.08], [13167.00, .15, 1360.25], [16380.38, .225, 2347.78], [Infinity, .275, 3166.80]];
-  const plrTax = (v) => { const f = PLR.find(x => v <= x[0]); return Math.max(0, cltR2(v * f[1] - f[2])); };
-  function renderPlr() {
-    const v = cltNum("plrV"), ja = cltNum("plrJa"), jaIr = cltNum("plrJaIr"), ds = $("plrD").value;
-    if (!(v > 0)) { $("plrOut").innerHTML = `<p class="hint">Digite o valor da PLR.</p>`; return; }
-    const tot = plrTax(v + ja), ir = Math.max(0, cltR2(tot - jaIr)), net = v - ir, d = /^\d{4}-\d{2}-\d{2}$/.test(ds) ? new Date(ds + "T00:00") : null;
-    form.cPlr = { v, ir, net, d };
-    $("plrOut").innerHTML = `<div class="clt-sum">${cLn("PLR bruta", cltR(v))}${cLn("IR da PLR", "− " + cltR(ir), "neg", ja ? `tabela sobre ${cltR(v + ja)} do ano, menos ${cltR(jaIr)} já descontados` : (v + ja <= PLR[0][0] ? "isenta até R$ 8.214,40 no ano" : "tabela própria da PLR"))}${cLn("INSS", cltR(0), "", "a PLR não tem INSS nem FGTS")}${cLn("Cai na conta" + (d ? ` em ${cDd(d)}` : ""), cltR(net), "tot", d ? `dinheiro de ${monthOnly(cMm(d))}` : "")}</div>
-      <p class="hint">A PLR não entra na declaração anual: o IR dela é definitivo.</p>
-      ${d ? `<div class="cl-acts"><button type="button" class="linkbtn" id="plrUse">Lançar a PLR como entrada</button></div>` : ""}`;
-  }
-  $("plrOut").addEventListener("click", (e) => { const P = form.cPlr; if (!e.target.closest("#plrUse") || !P || !P.d) return; cltLaunch("PLR", P.d, [{ n: "PLR", v: P.v }], [{ n: "IR sobre PLR", v: P.ir }], "PLR com o IR da tabela própria. Confira antes de salvar."); });
   // ---------- horas extras: valor-hora = salário base ÷ jornada; DSR = horas extras ÷ dias úteis × domingos e feriados ----------
   const hrs = (t) => { t = String(t || "").trim(); if (!t) return 0; const m = /^(\d+):(\d{1,2})$/.exec(t); return m ? +m[1] + +m[2] / 60 : parseFloat(t.replace(",", ".")) || 0; };
   function heDays() {
@@ -4367,7 +4344,6 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     }
     if (F && F.pay >= t0) ev.push({ d: F.pay, t: "Férias", v: F.ferNet, x: "fer", sub: "inclui o salário adiantado dos dias de férias" });
     [t0.getFullYear(), t0.getFullYear() + 1].forEach(y => { const T = calc13(b, y, 12, cDep()); if (!T) return; if (!$("d13Fer").checked || y !== t0.getFullYear()) { if (T.d1 >= t0) ev.push({ d: T.d1, t: "13º · 1ª parcela", v: T.p1, x: "13a:" + y }); } if (T.d2 >= t0) ev.push({ d: T.d2, t: "13º · 2ª parcela", v: T.p2, x: "13b:" + y }); });
-    if (form.cPlr && form.cPlr.d && form.cPlr.d >= t0) ev.push({ d: form.cPlr.d, t: "PLR", v: form.cPlr.net, x: "plr" });
     const end = new Date(t0); end.setMonth(end.getMonth() + 12);
     const list = ev.filter(e => e.d <= end).sort((a, b2) => a.d - b2.d), by = [];
     list.forEach(e => { const m = cMm(e.d); let g = by.find(x => x.m === m); if (!g) by.push(g = { m, it: [] }); g.it.push(e); });
@@ -4380,7 +4356,6 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   $("calOut").addEventListener("click", (e) => {
     const k = e.target.closest("[data-cal]"); if (!k || !form.cCal) return; const ev = form.cCal[+k.dataset.cal], b = cltNum("cltB");
     if (ev.x === "fer") { $("ferOut").querySelector("#ferUse").click(); return; }
-    if (ev.x === "plr") { const P = form.cPlr; cltLaunch("PLR", P.d, [{ n: "PLR", v: P.v }], [{ n: "IR sobre PLR", v: P.ir }]); return; }
     const y = +ev.x.split(":")[1], T = calc13(b, y, 12, cDep());
     if (ev.x.startsWith("13a")) cltLaunch("13º salário (1ª parcela)", T.d1, [{ n: "1ª parcela do 13º", v: T.p1 }], []);
     else cltLaunch("13º salário (2ª parcela)", T.d2, [{ n: "13º salário", v: T.bruto - T.p1 }], [{ n: "INSS do 13º", v: T.inss }, { n: "IR do 13º", v: T.ir }]);
@@ -4420,7 +4395,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     renderIr(); $("irOut").insertAdjacentHTML("afterbegin", `<p class="hint">${note}</p>`);
   });
   // ---------- liga as seções ----------
-  const cltSecs = { d13Box: render13, plrBox: renderPlr, heBox: renderHe, aumBox: renderAum, calBox: renderCal, irBox: renderIr };
+  const cltSecs = { d13Box: render13, heBox: renderHe, aumBox: renderAum, calBox: renderCal, irBox: renderIr };
   Object.entries(cltSecs).forEach(([id, fn]) => {
     const box = $(id); box.addEventListener("input", (e) => { if (!e.target.closest("[id$='Out']")) { if (e.target.id === "heMes") heDays(); fn(); } });
     box.addEventListener("toggle", () => { if (!box.open) return;

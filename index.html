@@ -4241,7 +4241,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     put(pay, "Férias", ferNet); rows.forEach(r => put(r.payDay, `Salário de ${monthOnly(r.ym)}`, r.R.net));
     bk.sort((a, b) => a.m < b.m ? -1 : 1); bk.forEach(b => { b.tot = b.it.reduce((a, x) => a + x.v, 0); b.short = Math.max(0, normal.net - b.tot); });
     const later = bk.slice(1), guard = later.reduce((a, b) => a + b.short, 0), first = bk[0], use = first.tot - guard;
-    const tag = (d) => `<span class="fer-mm">dinheiro de ${monthOnly(mm(d))}</span>`;
+    const tag = (d) => `<span class="fer-mm">dinheiro de ${cMmY(d)}</span>`;
     const dd = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
     const ln = (t, v, cls = "", sub = "") => `<div class="clt-l ${cls}"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span><b class="num">${v}</b></div>`;
     form.ferCalc = { pay, b, fer, terco, ab, abT, d13, F, ferNet, rows };
@@ -4285,7 +4285,9 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   const isHol = (d) => natHol(d.getFullYear()).has(`${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
   const bizBefore = (d) => { const x = new Date(d); while (x.getDay() === 0 || x.getDay() === 6 || isHol(x)) x.setDate(x.getDate() - 1); return x; };
   const cDd = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`, cMm = (d) => shiftMonth(salaryMonthOf(d), 1);
-  const cTag = (d) => `<span class="fer-mm">dinheiro de ${monthOnly(cMm(d))}</span>`;
+  // mês do dinheiro; com o ano quando não é o ano atual (para não confundir janeiro de um ano com o do outro)
+  const cMmY = (d) => { const m = cMm(d); return monthOnly(m) + (m.slice(0, 4) !== String(today0().getFullYear()) ? " de " + m.slice(0, 4) : ""); };
+  const cTag = (d) => `<span class="fer-mm">dinheiro de ${cMmY(d)}</span>`;
   const cLn = (t, v, cls = "", sub = "") => `<div class="clt-l ${cls}"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span><b class="num">${v}</b></div>`;
   const cDep = () => parseInt($("cltDep").value, 10) || 0;
   // abre o lançamento de entrada já preenchido (nada é salvo sem você confirmar)
@@ -4345,7 +4347,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     list.forEach(e => { const m = cMm(e.d); let g = by.find(x => x.m === m); if (!g) by.push(g = { m, it: [] }); g.it.push(e); });
     form.cCal = list;
     $("calOut").innerHTML = by.map(g => { const tot = g.it.reduce((a, e) => a + e.v, 0), extra = g.it.filter(e => e.x).reduce((a, e) => a + e.v, 0);
-      return `<div class="fer-bk"><div class="fer-bh"><b>Dinheiro de ${monthOnly(g.m)}</b><span class="num">${cltR(tot)}</span></div>
+      return `<div class="fer-bk"><div class="fer-bh"><b>Dinheiro de ${monthOnly(g.m)}${g.m.slice(0, 4) !== String(today0().getFullYear()) ? " de " + g.m.slice(0, 4) : ""}</b><span class="num">${cltR(tot)}</span></div>
         ${g.it.map(e => `<div class="fer-bi${e.x ? " ex" : ""}"><span>${cDd(e.d)} · ${e.t}${e.sub ? ` <small>(${e.sub})</small>` : ""}</span><span class="cal-r"><span class="num">${cltR(e.v)}</span>${e.x ? `<button type="button" class="linkbtn" data-cal="${list.indexOf(e)}">Lançar</button>` : ""}</span></div>`).join("")}
         ${extra && g.it.some(e => !e.x) ? `<small>Além do salário, entram ${cltR(extra)} a mais neste mês.</small>` : ""}</div>`; }).join("") + `<p class="hint">Valores líquidos estimados com o salário de hoje. Os salários lançados no app não mudam.</p>`;
   }
@@ -5832,11 +5834,15 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const s = state.sim, open = !!(s && s.open);
     $("simBody").hidden = !open; $("simIntro").hidden = open; $("simToggle").textContent = open ? "Fechar" : "Simular";
     $("hSim").closest("section").classList.toggle("on", open);
+    $("hSim").closest("section").hidden = `${N0.slice(0, 4)}-12` <= curN();
     if (!open) return;
-    const bills = simBills(N0), cur = bills.find(b => b.key === s.key);
+    // só dá para simular daqui para a frente, dentro do ano escolhido
+    const Nf = N0 > curN() ? N0 : shiftMonth(curN(), 1), yEnd = `${N0.slice(0, 4)}-12`;
+    if (s.from < Nf || s.from > yEnd) s.from = Nf;
+    const bills = simBills(Nf), cur = bills.find(b => b.key === s.key);
     const opts = `<option value="">Escolha uma conta…</option>${bills.map(b => `<option value="${esc(b.key)}"${b.key === s.key ? " selected" : ""}>${esc(b.desc)} · ${fmt0(b.amount)}</option>`).join("")}<option value="__new"${s.key === "__new" ? " selected" : ""}>+ Conta nova</option>`;
     if ($("simBill").innerHTML !== opts) $("simBill").innerHTML = opts;
-    const fo = Array.from({ length: 12 }, (_, k) => shiftMonth(N0, k)).map(N => `<option value="${N}"${N === s.from ? " selected" : ""}>${monthOnly(N)} ${N.slice(0, 4)}</option>`).join("");
+    const fo = Array.from({ length: 12 }, (_, k) => shiftMonth(Nf, k)).filter(N => N <= yEnd).map(N => `<option value="${N}"${N === s.from ? " selected" : ""}>${monthOnly(N)} ${N.slice(0, 4)}</option>`).join("");
     if ($("simFrom").innerHTML !== fo) $("simFrom").innerHTML = fo;
     $("simNameF").hidden = s.key !== "__new";
     if (document.activeElement !== $("simVal")) $("simVal").value = s.val || "";

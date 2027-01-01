@@ -2264,6 +2264,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 .pq-e { display: grid; gap: 2px; text-align: right; white-space: nowrap; } .pq-e b { font-size: var(--fs-sm); }
 @media (max-width: 520px) { .pq-kpis { grid-template-columns: 1fr 1fr; } .pq-kpis .pq-k:first-child { grid-column: 1 / -1; } }
 @media (min-width: 1000px) { #viewPlan .pl-parc { grid-column: 1 / -1; } .pq-bars { height: 170px; gap: 10px; } .pq-st em { font-size: 11px; } .pq-col > span { font-size: 11.5px; } .pq-list { grid-template-columns: 1fr 1fr; column-gap: 32px; } }
+.y12 button.past .pt i { opacity: .55; }
 </style>
 </head>
 <body>
@@ -2291,7 +2292,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
 
   <div id="viewYear" class="stack" hidden>
     <section class="hero" aria-labelledby="yLbl">
-      <span class="lbl" id="yLbl">Sobra nos próximos 12 meses</span>
+      <span class="lbl" id="yLbl">Sobra no ano</span>
       <span class="big num" id="yLeft">—</span>
       <span class="sub" id="ySub"></span>
       <div class="y12" id="yChart" role="img" aria-label="Sobra de cada mês"></div>
@@ -3122,8 +3123,8 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     if (!state.month) state.month = shiftMonth(salaryMonthOf(today0()), 1);
     const v = monthView(state.month), t0 = today0();
     $("tabPartnerTxt").textContent = hasPartner() ? P() : "Ajustes";
-    $("prev").hidden = $("next").hidden = state.view !== "month";
-    $("title").innerHTML = state.view === "home" ? homeHello() : state.view === "year" ? "12 meses" : state.view === "arch" ? "Anos" : state.view === "sal" ? "Salário" : state.view === "partner" ? esc(P()) : state.view === "plan" ? "Planejar" : `<button type="button" class="mp-open" id="mpOpen" aria-haspopup="dialog" aria-label="Escolher o mês">${monthOnly(v.N).replace(/^./, c => c.toUpperCase())}<svg class="mp-car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="yr">${v.N.slice(0, 4)}</span></button>`;
+    $("prev").hidden = $("next").hidden = state.view !== "month" && state.view !== "year";
+    $("title").innerHTML = state.view === "home" ? homeHello() : state.view === "year" ? yearN0().slice(0, 4) : state.view === "arch" ? "Anos" : state.view === "sal" ? "Salário" : state.view === "partner" ? esc(P()) : state.view === "plan" ? "Planejar" : `<button type="button" class="mp-open" id="mpOpen" aria-haspopup="dialog" aria-label="Escolher o mês">${monthOnly(v.N).replace(/^./, c => c.toUpperCase())}<svg class="mp-car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="yr">${v.N.slice(0, 4)}</span></button>`;
     if (state.view === "year") { renderYear(); renderEnds(); }
     if (state.view === "arch") renderArch();
     if (state.view === "sal") { cltPrefill(); renderClt(); }
@@ -5850,15 +5851,17 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const b = sum(base), a = sum(rows), d = a - b, nb = base.filter(r => r.sobra < 0).length, na = rows.filter(r => r.sobra < 0).length;
     const k = rows.findIndex((r, j) => r.sobra !== base[j].sobra), dm = k < 0 ? 0 : rows[k].sobra - base[k].sobra;
     const sg = (x) => x > 0 ? "up" : x < 0 ? "down" : "", pm = (x) => (x > 0 ? "+ " : x < 0 ? "− " : "") + fmt0(Math.abs(x));
-    $("simRes").innerHTML = `<div class="sim-kpi"><span>Sobra em 12 meses</span><b class="num">${fmt0(a)}</b><small class="${sg(d)}">${d ? `${pm(d)} · era ${fmt0(b)}` : "igual a hoje"}</small></div>
+    $("simRes").innerHTML = `<div class="sim-kpi"><span>Sobra no ano</span><b class="num">${fmt0(a)}</b><small class="${sg(d)}">${d ? `${pm(d)} · era ${fmt0(b)}` : "igual a hoje"}</small></div>
       <div class="sim-kpi"><span>Por mês</span><b class="num">${pm(dm)}</b><small>${k < 0 ? "nenhuma mudança" : `a partir de ${monthOnly(rows[k].N)}`}</small></div>
       <div class="sim-kpi"><span>No vermelho</span><b class="num">${na} ${na === 1 ? "mês" : "meses"}</b><small class="${sg(nb - na)}">${na === nb ? "igual a hoje" : `era ${nb}`}</small></div>`;
     document.querySelector("#viewYear .hero").classList.add("simu");
   }
+  // aba 12 meses: sempre o ano inteiro (janeiro a dezembro), sem misturar anos; as setas trocam o ano
+  const curN = () => shiftMonth(salaryMonthOf(today0()), 1);
+  const yearN0 = () => `${state.yYear || curN().slice(0, 4)}-01`;
   function renderYear() {
-    // os 12 meses depois do mês atual (o atual fica na aba Mês)
-    const N0 = shiftMonth(salaryMonthOf(today0()), 2);
-    if (state.sim && !state.sim.from) state.sim.from = N0;
+    const N0 = yearN0();
+    if (state.sim && !state.sim.from) state.sim.from = N0 > curN() ? N0 : shiftMonth(curN(), 1);
     renderSim(N0);
     document.querySelector("#viewYear .hero").classList.remove("simu");
     if (!simActive()) { simBase = null; renderYearCore(); return; }
@@ -5867,14 +5870,14 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     try { renderYearCore(); renderSimRes(N0); } finally { simOn = false; baseCache.clear(); }
   }
   function renderYearCore() {
-    const N0 = shiftMonth(salaryMonthOf(today0()), 2), rows = overview(N0);
+    const N0 = yearN0(), rows = overview(N0), cN = curN();
     // sugestão de guardar: uma parte da sobra de cada mês (arredondada para baixo em R$ 10); o que já foi lançado em "Guardar" vale
     const pct = state.settings.savePct ?? 0;
     // previsto: a sugestão calculada sobre a sobra antes de guardar; real: o que foi guardado no mês
     // com um valor planejado, ele já sai da sobra e vira o "previsto"; sem ele, vale a sugestão em %
     rows.forEach(r => {
       if (r.savePlan) { r.plan = r.savePlan; r.sug = 0; }
-      else { r.plan = Math.max(0, Math.floor((r.sobra + r.saved) * pct / 100 / 1000) * 1000); r.sug = r.saved ? 0 : r.plan; }
+      else { r.plan = Math.max(0, Math.floor((r.sobra + r.saved) * pct / 100 / 1000) * 1000); r.sug = r.saved || r.N < cN ? 0 : r.plan; }
     });
     $("ySavePct").innerHTML = [0, 30, 50, 70].map(v => `<button type="button" data-pct="${v}" aria-pressed="${v === pct}">${v ? v + "%" : "Nada"}</button>`).join("");
     const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
@@ -5882,7 +5885,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const toSave = rows.reduce((a, r) => a + (r.savedPlan || r.saved || 0) + (r.savePlan ? r.planToGo : r.sug), 0), resNow = reserveBalance();
     $("ySaveTot").textContent = fmt0(toSave);
     const sp = rows.filter(r => r.savePlan).length;
-    $("ySaveHint").textContent = (sp ? `${sp === 1 ? "Um mês tem" : `${sp} meses têm`} valor planejado no bloco "Guardar no mês" e ele vale lá; nos outros, a sugestão abaixo. ` : "Quanto da sobra de cada mês ir para a reserva. ") + `${fmt0(toSave)} em 12 meses`;
+    $("ySaveHint").textContent = (sp ? `${sp === 1 ? "Um mês tem" : `${sp} meses têm`} valor planejado no bloco "Guardar no mês" e ele vale lá; nos outros, a sugestão abaixo. ` : "Quanto da sobra de cada mês ir para a reserva. ") + `${fmt0(toSave)} em ${N0.slice(0, 4)}`;
     // projeção da reserva: o que já está lá + o que vai entrar (programado ou sugestão), rendendo até o fim do 12º mês
     const t0 = today0(), end = lastBizDay(rows[11].M), endTxt = `${monthOnly(rows[11].N)} de ${rows[11].N.slice(0, 4)}`;
     const now = resNow == null ? [] : reserveBalance.lots.slice(), fut = [];
@@ -5917,6 +5920,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       const saldo = (resNow || 0) + inLots.reduce((a, l) => a + l.v, 0) + netK + va.bal, earn = netK - prevNet; prevNet = netK;
       return { N: r.N, at, put: put + va.put, earn, saldo, real: r.savedPlan || r.saved || 0, entra: r.entra, gasta: r.gasta, sobra: r.sobra + (r.planLeft || 0) + (r.saved || 0) };
     });
+    const projAll = proj.slice();
     // meses cujo salário já passou viram uma linha só: "hoje"
     const projF = proj.filter(x => x.at >= t0); if (resNow != null || vNow.length) { const P0 = lotsYield(now, t0); projF.unshift({ N: null, at: t0, put: 0, earn: 0, saldo: (resNow == null ? 0 : resNow + P0.gross - sofar - P0.ir) + vaultsAt(t0).bal }); }
     proj.length = 0; proj.push(...projF);
@@ -5933,32 +5937,35 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
       <div class="line nocheck total"><span class="name">${resNow == null && !vNow.length ? "A mais" : "Total"} em ${endTxt}</span><span class="val num">${fmt0(totalEnd)}</span></div>
 
       <details class="how"><summary>Como é calculado</summary><p class="hint">${String(yc.pct).replace(".", ",")}% do CDI, com CDI de ${String(yc.cdi).replace(".", ",")}% ao ano (${yc.src}). O IR segue a tabela regressiva, contado para cada valor desde que entrou (o saldo conta desde a última correção), e inclui o do que já rendeu. "Vai guardar" usa, em cada mês, o valor de "Guardar no mês"; sem ele, ${pct}% da sobra daquele mês; e soma o que já foi lançado como guardar.</p></details>`;
-    const pm2 = Math.max(1, ...proj.filter(x => x.N).map(x => Math.max(x.entra, x.gasta)));
+    const pm2 = Math.max(1, ...projAll.map(x => Math.max(x.entra, x.gasta)));
     const n0 = (c) => Math.round((c || 0) / 100).toLocaleString("pt-BR");
     // meses seguidos sem nada lançado viram uma linha só
     const isEmpty = (x) => (rows.find(r => r.N === x.N) || {}).noIncome && !x.entra && !x.gasta && !(x.real || x.put);
-    const pl = proj.filter(x => x.N), runs = []; for (const x of pl) { const e = isEmpty(x), last = runs[runs.length - 1]; if (e && last && last.e) last.l.push(x); else runs.push({ e, l: [x] }); }
+    const isCurY = N0.slice(0, 4) === cN.slice(0, 4);
+    if (!isCurY) $("yYieldTot").textContent = "";
+    if (!isCurY) $("yYield").innerHTML = `<p class="ym-none">${+N0.slice(0, 4) < +cN.slice(0, 4) ? "Ano encerrado: a projeção da reserva aparece no ano atual." : "A projeção da reserva aparece no ano atual. Aqui ficam só os valores de cada mês."}</p>`;
+    const pl = projAll.map(x => (isCurY && proj.find(y => y.N === x.N)) || { ...x, past: true, earn: 0, saldo: null }), runs = []; for (const x of pl) { const e = isEmpty(x), last = runs[runs.length - 1]; if (e && last && last.e) last.l.push(x); else runs.push({ e, l: [x] }); }
     const yrOf = (x) => x.N.slice(0, 4), span = (l) => l.length === 1 ? `${monthOnly(l[0].N)} ${yrOf(l[0])}` : `${monthOnly(l[0].N)}${yrOf(l[0]) !== yrOf(l[l.length - 1]) ? " " + yrOf(l[0]) : ""} a ${monthOnly(l[l.length - 1].N).toLowerCase()} ${yrOf(l[l.length - 1])}`;
     $("yMonths").innerHTML = runs.map(({ e, l }) => e && l.length > 1 ? `<div class="ym-empty"><b>${span(l).replace(/^./, c => c.toUpperCase())}</b><span>${l.length} meses sem nada lançado ainda</span></div>` : l.map(x => { const noInc = (rows.find(r => r.N === x.N) || {}).noIncome, g = x.real || x.put || 0;
       // o que fica para o dia a dia do mês: sobra menos o que vai guardar
       const free = x.sobra - g, sb = simBase && simBase.get(x.N), bx = sb ? sb.sobra + (sb.planLeft || 0) + (sb.saved || 0) - g : free;
       return `<button type="button" class="ym-card" data-month="${x.N}"><span class="ym-top"><span class="m">${monthOnly(x.N)} <small>${x.N.slice(0, 4)} · ${noInc ? "sem salário lançado" : `salário ${ddmm(x.at)}`}</small></span><span class="s${free < 0 ? " neg" : ""}"><small>pro mês</small> <b class="num">${fmt0(free)}</b>${bx !== free ? `<em class="${free > bx ? "up" : "down"}">antes ${fmt0(bx)}</em>` : free < 0 ? `<em>falta dinheiro</em>` : ""}</span></span>
         <span class="ym-bars"><i style="width:${Math.max(1.5, x.entra / pm2 * 100).toFixed(1)}%"></i><i style="width:${Math.max(1.5, x.gasta / pm2 * 100).toFixed(1)}%"></i></span>
-        <span class="ym-grid"><span><small>Entra</small><b class="num in">${n0(x.entra)}</b></span><span><small>Gasta</small><b class="num">${n0(x.gasta)}</b></span><span><small>Sobra</small><b class="num">${n0(x.sobra)}</b></span><span><small>Guarda</small><b class="num acc">${g ? n0(g) : "—"}</b></span><span><small>Rende</small><b class="num">${x.earn ? (x.earn > 0 ? "+" : "−") + n0(Math.abs(x.earn)) : "—"}</b></span><span><small>Vai ter</small><b class="num">${n0(x.saldo)}</b></span></span></button>`;
+        <span class="ym-grid"><span><small>Entra</small><b class="num in">${n0(x.entra)}</b></span><span><small>Gasta</small><b class="num">${n0(x.gasta)}</b></span><span><small>Sobra</small><b class="num">${n0(x.sobra)}</b></span><span><small>Guarda</small><b class="num acc">${g ? n0(g) : "—"}</b></span><span><small>Rende</small><b class="num">${x.earn ? (x.earn > 0 ? "+" : "−") + n0(Math.abs(x.earn)) : "—"}</b></span><span><small>Vai ter</small><b class="num">${x.saldo == null ? "—" : n0(x.saldo)}</b></span></span></button>`;
     }).join("")).join("") + `<p class="hint" style="margin:8px 0 0">${resNow == null ? "Sem o saldo de hoje da caixinha: \"Vai ter\" mostra só o que vai juntar a partir de agora. " : ""}"Pro mês" é o que fica para o dia a dia: Entra − Gasta − Guarda. "Sobra" é antes de guardar. "Guarda" é o valor de "Guardar no mês"; se estiver vazio, ${pct ? pct + "% da sobra daquele mês" : "nada (escolha uma % acima)"}. "Vai ter" é o saldo no dia do salário, já sem o IR.</p>`;
     const ymax = Math.max(1, ...rows.map(r => Math.abs(r.sobra))), hasNeg = rows.some(r => r.sobra < 0);
     // linha da sobra: um ponto por mês (toca para abrir o mês), o mês atual em destaque
     { const vs = rows.map(r => r.sobra), hi = Math.max(1, ...vs), lo = Math.min(0, ...vs), yOf = (v) => 6 + (hi - v) / (hi - lo || 1) * 88, n = rows.length, xOf = (k) => (k + .5) / n * 100;
       const pts = rows.map((r, k) => `${xOf(k).toFixed(2)},${yOf(r.sobra).toFixed(2)}`).join(" ");
-      $("yChart").innerHTML = `<svg class="y12-l" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="y12g" x1="0" x2="1"><stop offset="0" stop-color="var(--ring-b)"/><stop offset="1" stop-color="var(--ring-a)"/></linearGradient><linearGradient id="y12f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ring-b)" stop-opacity=".22"/><stop offset="1" stop-color="var(--ring-b)" stop-opacity="0"/></linearGradient></defs>${lo < 0 ? `<line x1="0" x2="100" y1="${yOf(0).toFixed(2)}" y2="${yOf(0).toFixed(2)}" class="y12-z" vector-effect="non-scaling-stroke"/>` : ""}<polygon points="${xOf(0).toFixed(2)},100 ${pts} ${xOf(n - 1).toFixed(2)},100" fill="url(#y12f)"/><polyline points="${pts}" fill="none" stroke="url(#y12g)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>` + rows.map((r, k) => `<button type="button" data-month="${r.N}" title="${monthOnly(r.N)}: ${fmt0(r.sobra)}" class="${r.sobra < 0 ? "neg" : ""}${k ? "" : " now"}"><span class="pt"><i style="top:${yOf(r.sobra).toFixed(1)}%"></i></span><small>${MES3[+r.N.slice(5) - 1][0]}</small></button>`).join(""); }
-    $("yLbl").textContent = "Sobra nos próximos 12 meses";
+      $("yChart").innerHTML = `<svg class="y12-l" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="y12g" x1="0" x2="1"><stop offset="0" stop-color="var(--ring-b)"/><stop offset="1" stop-color="var(--ring-a)"/></linearGradient><linearGradient id="y12f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ring-b)" stop-opacity=".22"/><stop offset="1" stop-color="var(--ring-b)" stop-opacity="0"/></linearGradient></defs>${lo < 0 ? `<line x1="0" x2="100" y1="${yOf(0).toFixed(2)}" y2="${yOf(0).toFixed(2)}" class="y12-z" vector-effect="non-scaling-stroke"/>` : ""}<polygon points="${xOf(0).toFixed(2)},100 ${pts} ${xOf(n - 1).toFixed(2)},100" fill="url(#y12f)"/><polyline points="${pts}" fill="none" stroke="url(#y12g)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>` + rows.map((r, k) => `<button type="button" data-month="${r.N}" title="${monthOnly(r.N)}: ${fmt0(r.sobra)}" class="${r.sobra < 0 ? "neg" : ""}${r.N === cN ? " now" : r.N < cN ? " past" : ""}"><span class="pt"><i style="top:${yOf(r.sobra).toFixed(1)}%"></i></span><small>${MES3[+r.N.slice(5) - 1][0]}</small></button>`).join(""); }
+    $("yLbl").textContent = `Sobra em ${N0.slice(0, 4)}`;
     countTo($("yLeft"), tot.sobra, fmt0);
     $("yLeft").style.color = tot.sobra < 0 ? "var(--out)" : "";
-    const neg = rows.filter(r => r.sobra < 0).length, miss = rows.filter(r => r.noIncome);
+    const neg = rows.filter(r => r.sobra < 0).length, miss = rows.filter(r => r.noIncome && r.N > cN);
     $("ySub").textContent = (tot.sug ? `Guardando a sugestão (${fmt0(tot.sug)}), sobram ${fmt0(tot.sobra - tot.sug)}` : `Média de ${fmt0(tot.sobra / 12)} por mês`) + (neg ? ` · ${neg} ${neg === 1 ? "mês fecha" : "meses fecham"} no vermelho` : " · todos os meses fecham no azul");
     $("yIn").textContent = fmt0(tot.entra); $("yOut").textContent = fmt0(tot.gasta); $("ySaved").textContent = fmt0(toSave);
     // na tabela, só o número (o título diz que é em R$), para caber no celular
-    const sal = lastSalary(N0), mf = missingFixed(N0);
+    const sal = lastSalary(shiftMonth(cN, 1)), mf = missingFixed(shiftMonth(cN, 1));
     $("yFix").hidden = !(miss.length && sal);
     if (miss.length && sal) {
       $("yFixText").textContent = `${miss.length} ${miss.length === 1 ? "mês ainda não tem" : "meses ainda não têm"} salário lançado (${miss.map(r => monthOnly(r.N).slice(0, 3)).join(", ")}). Por isso ${miss.length === 1 ? "ele aparece" : "eles aparecem"} mais no vermelho.`;
@@ -5992,10 +5999,10 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     toast(`${mf[0].i.desc} incluída em ${mf.length} ${mf.length === 1 ? "mês" : "meses"}.`);
   });
   $("yFixBtn").addEventListener("click", async () => {
-    const N0 = shiftMonth(salaryMonthOf(today0()), 2), sal = lastSalary(N0);
+    const sal = lastSalary(shiftMonth(curN(), 1));
     if (!sal || !store) return;
     const group = newId(); let n = 0;
-    for (const r of overview(N0).filter(r => r.noIncome)) {
+    for (const r of overview(yearN0()).filter(r => r.noIncome && r.N > curN())) {
       const { pm, ...copy } = sal;
       await save(r.M, itemsOf(r.M).concat({ ...copy, id: newId(), group, paid: false, day: lastBizDay(r.M).getDate() }));
       n++;
@@ -6041,7 +6048,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     $("tabPlan").setAttribute("aria-selected", String(vw === "plan"));
     $("tabPartner").setAttribute("aria-selected", String(vw === "partner"));
     $("tabYear").setAttribute("aria-selected", String(vw === "year")); $("tabMonth").setAttribute("aria-selected", String(vw === "month")); $("tabArch").setAttribute("aria-selected", String(vw === "arch"));
-    $("prev").hidden = $("next").hidden = vw !== "month";
+    $("prev").hidden = $("next").hidden = vw !== "month" && vw !== "year";
     render(); window.scrollTo(0, 0);
   }
   $("tabHome").addEventListener("click", () => setView("home"));
@@ -6175,8 +6182,8 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   });
   document.addEventListener("click", (e) => { if (!$("mPick").hidden && !e.composedPath().some(n => n.id === "mPick" || n.id === "mpOpen")) mpClose(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("mPick").hidden) mpClose(); });
-  $("prev").addEventListener("click", () => { state.month = shiftMonth(state.month, -1); state.open = {}; render(); });
-  $("next").addEventListener("click", () => { state.month = shiftMonth(state.month, 1); state.open = {}; render(); });
+  $("prev").addEventListener("click", () => { if (state.view === "year") { state.yYear = +yearN0().slice(0, 4) - 1; render(); return; } state.month = shiftMonth(state.month, -1); state.open = {}; render(); });
+  $("next").addEventListener("click", () => { if (state.view === "year") { state.yYear = +yearN0().slice(0, 4) + 1; render(); return; } state.month = shiftMonth(state.month, 1); state.open = {}; render(); });
 
   // ---------- lançar ----------
   // divisão de um item: nenhuma, metade, tudo ou outra porcentagem (ex.: 20%)

@@ -4583,15 +4583,20 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     const all = [...Object.values(v.cards).flat(), ...v.bills.map(x => x[0]), ...v.daily], mine = (i) => Math.max(0, i.amount - (i.renan || 0));
     const pc = (x) => Math.round(x / renda * 100);
     // 1) poupança (meta 20%)
-    const poup = full(v.saved) + v.planLeft, tp = pc(poup);
-    out.push({ k: "poup", st: tp >= 20 ? "ok" : tp >= 10 ? "warn" : "bad", t: `Você guarda ${tp}% da renda`, d: tp >= 20 ? "Acima dos 20% recomendados. Excelente disciplina." : `O ideal é 20% (${kfmt(Math.round(renda * 0.2))}). ${tp ? `Faltam ${kfmt(Math.round(renda * 0.2) - poup)} por mês.` : "Comece com um valor fixo no bloco \"Guardar no mês\", mesmo pequeno: o hábito vale mais que o valor."}` });
+    // hábito, não um mês só: soma o que foi guardado nos últimos 6 meses com salário (incluindo este) e divide pela renda deles
+    const hist = [0, 1, 2, 3, 4, 5].map(k => monthView(shiftMonth(N0, -k))).filter(w => w.income.length);
+    const hIn = hist.reduce((a, w) => a + w.totIn + full(w.taken), 0), hSv = hist.reduce((a, w) => a + full(w.saved) + (w.N === N0 ? w.planLeft : 0), 0);
+    const tp = hIn ? Math.round(hSv / hIn * 100) : 0, poup = Math.round(hSv / Math.max(1, hist.length)), tNow = pc(full(v.saved) + v.planLeft);
+    const rendaM = Math.round(hIn / Math.max(1, hist.length)), meta = Math.round(rendaM * 0.2), nH = hist.length;
+    const span = nH > 1 ? ` em média nos últimos ${nH} meses` : "";
+    out.push({ k: "poup", st: tp >= 20 ? "ok" : tp >= 10 ? "warn" : "bad", t: `Você guarda ${tp}% da renda${span}`, d: (nH > 1 ? `Cerca de ${kfmt(poup)} por mês; neste mês, ${tNow}%. ` : "") + (tp >= 20 ? "Acima dos 20% recomendados. Excelente disciplina." : `O ideal é 20% (${kfmt(meta)} por mês). ${tp ? `Faltam ${kfmt(Math.max(0, meta - poup))} por mês.` : "Comece com um valor fixo no bloco \"Guardar no mês\", mesmo pequeno: o hábito vale mais que o valor."}`) });
     // 2) parcelas e dívidas (até 30%)
     const parc = all.filter(i => i.inst).reduce((a, i) => a + mine(i), 0), tparc = pc(parc);
     out.push({ k: "parc", st: tparc <= 30 ? "ok" : tparc <= 40 ? "warn" : "bad", t: `Parcelas comprometem ${tparc}% da renda`, d: tparc <= 15 ? "Folga boa para imprevistos." : tparc <= 30 ? "Dentro do limite saudável de 30%. Evite novas parcelas longas até algumas acabarem." : tparc <= 40 ? "Acima dos 30% recomendados. Segure compras parceladas até as atuais terminarem." : "Acima de 40%: zona de risco. Priorize quitar parcelas e não assuma novas." });
     // 3) necessidades x desejos (50/30)
     const need = all.filter(isNeed).reduce((a, i) => a + mine(i), 0), want = all.filter(i => !isNeed(i)).reduce((a, i) => a + mine(i), 0);
     const tn = pc(need), tw = pc(want);
-    out.push({ k: "5030", st: tn <= 50 && tw <= 30 ? "ok" : tn <= 60 && tw <= 35 ? "warn" : "bad", t: `Necessidades ${tn}% · desejos ${tw}%`, d: tw > 30 ? `Desejos passaram dos 30% (${kfmt(want)}). É onde está a maior chance de economia.` : tn > 50 ? "As necessidades passam de 50%: vale renegociar contas fixas (plano de celular, internet, seguros)." : "Equilíbrio dentro da regra 50/30/20." });
+    out.push({ k: "5030", st: tn <= 50 && tw <= 30 ? "ok" : tn <= 60 && tw <= 35 ? "warn" : "bad", t: `Neste mês: necessidades ${tn}% · desejos ${tw}%`, d: tw > 30 ? `Desejos passaram dos 30% (${kfmt(want)}). É onde está a maior chance de economia.` : tn > 50 ? "As necessidades passam de 50%: vale renegociar contas fixas (plano de celular, internet, seguros)." : "Equilíbrio dentro da regra 50/30/20." });
     // 4) reserva de emergência (3 a 6 meses)
     const rows = overview(N0), custo = Math.max(1, Math.round(rows.slice(0, 3).reduce((a, r) => a + r.gasta, 0) / 3)), res = totalSaved(), meses = res / custo;
     out.push({ k: "res", st: meses >= 6 ? "ok" : meses >= 3 ? "ok" : meses >= 1 ? "warn" : "bad", t: `A reserva cobre ${meses.toFixed(1).replace(".", ",")} ${meses >= 1 && meses < 2 ? "mês" : "meses"}`, d: meses >= 6 ? "Reserva sólida. O que passar de 6 meses pode ir para objetivos de médio prazo." : meses >= 3 ? `Dentro do recomendado (3 a 6 meses). Para chegar a 6, faltam ${kfmt(Math.round(custo * 6 - res))}.` : `Abaixo do mínimo de 3 meses (${kfmt(custo * 3)}). Antes de compras grandes, priorize completar a reserva.` });

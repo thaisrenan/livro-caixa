@@ -4574,10 +4574,11 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
   });
 
   // ---------- diagnóstico: as regras clássicas aplicadas ao mês atual ----------
+  // renda = entradas líquidas (o valor que cai na conta; o bruto do holerite não entra). Dinheiro tirado da reserva não é renda
   const NEED_RE = /moradia|aluguel|condom|mercado|supermerc|sa[uú]de|farm|rem[eé]dio|educa|faculd|escola|transporte|combust|gasolina|uber|[oô]nibus|celular|internet|luz|energia|[aá]gua|g[aá]s|seguro|pet|ra[cç][aã]o|plano/i;
   const isNeed = (i) => NEED_RE.test((i.cat || "") + " " + i.desc);
   function diagnose() {
-    const N0 = shiftMonth(salaryMonthOf(today0()), 1), v = monthView(N0), renda = v.totIn + full(v.taken);
+    const N0 = shiftMonth(salaryMonthOf(today0()), 1), v = monthView(N0), renda = v.totIn;
     const out = [];
     if (!renda) return { out: [{ st: "info", t: "Sem salário lançado", d: "Lance o salário do mês para o app avaliar a sua saúde financeira." }], score: null };
     const all = [...Object.values(v.cards).flat(), ...v.bills.map(x => x[0]), ...v.daily], mine = (i) => Math.max(0, i.amount - (i.renan || 0));
@@ -4585,7 +4586,7 @@ html:not([data-accent="aurora"]) .lock-body:has(.lk-info) .lk-info .lk-t { color
     // 1) poupança (meta 20%)
     // hábito, não um mês só: soma o que foi guardado nos últimos 6 meses com salário (incluindo este) e divide pela renda deles
     const hist = [0, 1, 2, 3, 4, 5].map(k => monthView(shiftMonth(N0, -k))).filter(w => w.income.length);
-    const hIn = hist.reduce((a, w) => a + w.totIn + full(w.taken), 0), hSv = hist.reduce((a, w) => a + full(w.saved) + (w.N === N0 ? w.planLeft : 0), 0);
+    const hIn = hist.reduce((a, w) => a + w.totIn, 0), hSv = hist.reduce((a, w) => a + full(w.saved) + (w.N === N0 ? w.planLeft : 0), 0);
     const tp = hIn ? Math.round(hSv / hIn * 100) : 0, poup = Math.round(hSv / Math.max(1, hist.length)), tNow = pc(full(v.saved) + v.planLeft);
     const rendaM = Math.round(hIn / Math.max(1, hist.length)), meta = Math.round(rendaM * 0.2), nH = hist.length;
     const span = nH > 1 ? ` em média nos últimos ${nH} meses` : "";
